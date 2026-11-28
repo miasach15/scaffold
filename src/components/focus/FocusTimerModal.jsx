@@ -176,7 +176,7 @@ function DurationDial({ minutes, onChange, size, color }) {
   );
 }
 
-export default function FocusTimerModal({ task, tasks, eduItems, profile, setView, onToggleStepDone, onCheckOffNoteStep, onClose, onComplete, onOpenDetail, onSwitchTask, portalTarget, resumeState }) {
+export default function FocusTimerModal({ task, tasks, eduItems, profile, setView, onToggleStepDone, onCheckOffNoteStep, onClose, onComplete, onOpenDetail, onSwitchTask, onUpdateEstimate, portalTarget, resumeState }) {
   const CATEGORY_COLORS = useCategoryColors();
   const catColor = CATEGORY_COLORS[task.category] || ACCENT;
   // Adjustable via the dial below (idle, before a round starts) — this is just the
@@ -301,6 +301,10 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
   // on its own): you can mark complete at any point, timer running or not.
   const [celebrating, setCelebrating] = useState(false);
   const [completedAt, setCompletedAt] = useState(null);
+  // Dismissing the "update your estimate?" prompt below (or already acting on it) hides
+  // it for the rest of this celebration screen — a one-time, no-guilt offer, not
+  // something that lingers or reappears.
+  const [estimatePromptClosed, setEstimatePromptClosed] = useState(false);
   const intervalRef = useRef(null);
   // Created on the first Start (or Mark complete) click — a real user gesture, not
   // lazily when the timer actually ends minutes later — some browsers (Safari
@@ -592,7 +596,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
     ensureAudioCtx();
     setRunning(false);
     setCompletedAt(new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
-    onComplete(investedMin);
+    onComplete(totalSessionMin);
     setCelebrating(true);
     // Task's done — nothing left to resume if the tab reloads from here.
     clearFocusSession();
@@ -614,6 +618,11 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
   };
 
   const investedMin = Math.round(Math.max(0, totalSeconds - remaining) / 60);
+  // The real total across every chained round this session, not just the current one —
+  // investedMin alone undercounts whenever a round already finished before this one (see
+  // resolveZero/keepGoing), which would both lowball "Time invested" below and throw off
+  // the estimate-recalibration comparison just past it.
+  const totalSessionMin = blocksCompleted * roundMinutes + investedMin;
   const stepsDoneInfo = task.groupId ? { done: steps.filter((s) => s.done).length, total: steps.length } : null;
   // How many tasks you've actually finished today — real data, not a made-up daily quota.
   const todayISO = toISO(new Date());
@@ -1004,7 +1013,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
               <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 10, display: "flex", gap: 28 }}>
                 <div>
                   <div style={{ fontSize: 11.5, color: MUTED, marginBottom: 2 }}>Time invested</div>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: INK }}>{investedMin > 0 ? `${investedMin} minute${investedMin === 1 ? "" : "s"}` : "Under a minute"}</div>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: INK }}>{totalSessionMin > 0 ? `${totalSessionMin} minute${totalSessionMin === 1 ? "" : "s"}` : "Under a minute"}</div>
                 </div>
                 {stepsDoneInfo && (
                   <div>
@@ -1014,6 +1023,31 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                 )}
               </div>
             </div>
+
+            {/* Closing the estimate feedback loop — this is actually different from what
+                you figured it'd take, so it's a real chance to recalibrate for next time,
+                not a correction. One tap to accept, one to dismiss; never reappears once
+                either happens. */}
+            {onUpdateEstimate && task.id && task.duration && totalSessionMin > 0 && Math.abs(totalSessionMin - task.duration) / task.duration > 0.5 && !estimatePromptClosed && (
+              <div style={{ textAlign: "left", background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 12, marginBottom: 16, display: "flex", alignItems: "center", gap: 10 }}>
+                <div style={{ flex: 1, fontSize: 12.5, color: INK }}>
+                  This took {totalSessionMin}m, not the ~{task.duration}m you figured — update the estimate for next time?
+                </div>
+                <button
+                  onClick={() => { onUpdateEstimate(task.id, totalSessionMin); setEstimatePromptClosed(true); }}
+                  style={{ flexShrink: 0, padding: "6px 12px", borderRadius: 999, border: "none", background: PRIMARY_DARK, color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+                >
+                  Update
+                </button>
+                <button
+                  onClick={() => setEstimatePromptClosed(true)}
+                  title="Dismiss"
+                  style={{ flexShrink: 0, background: "none", border: "none", color: MUTED, cursor: "pointer", padding: 2, display: "flex" }}
+                >
+                  <X size={14} strokeWidth={2.2} />
+                </button>
+              </div>
+            )}
 
             {/* A small, physical-feeling tally of the actual wins today — same idea as
                 Dashboard's own checked-off "Done today" list, just surfaced right at the

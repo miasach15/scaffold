@@ -1362,6 +1362,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
           onComplete={(investedMin) => { if (focusTask.id) setTaskDone(focusTask.id, true, investedMin); }}
           onOpenDetail={openTaskDetail}
           onSwitchTask={openFocus}
+          onUpdateEstimate={setTaskDuration}
           portalTarget={view === "dashboard" ? dashboardFocusSlot : null}
         />
       )}
