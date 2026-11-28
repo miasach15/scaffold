@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { ChevronUp, Plus } from "lucide-react";
-import { BORDER, MUTED, SURFACE } from "../../lib/constants";
+import { BORDER, MUTED, SURFACE, serifFont } from "../../lib/constants";
 import { useCategoryColors, useCategoryKeys } from "../../hooks/CategoryColorsContext";
 import { supabase } from "../../lib/supabase";
 import { inputStyle, primaryBtn } from "../../lib/styles";
 import { DatePickerButton, EmptyState, FilterPill, SectionHeader } from "../shared/Misc";
+import FreehandIcon from "../shared/FreehandIcon";
 import GoalCard from "./GoalCard";
 import GoalCoachModal from "./GoalCoachModal";
 
@@ -92,6 +93,18 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
     <div>
       <div style={{ marginBottom: 10 }}>
         <SectionHeader title="Goals" subtitle="Big projects, broken into a clear, day-by-day path." />
+        {/* The one page in the app that's about something months out, not today's list —
+            worth a beat of its own tone instead of reading exactly like every other
+            page. Same hand-drawn icon the onboarding tour already uses for "Scaffold
+            breaks it down" (ascending steps — the one visual idea this whole feature is
+            built on), and the same italic-serif "a line worth saying" treatment the
+            Focus Timer's own celebration screen already uses. */}
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
+          <FreehandIcon name="stairs-ascend" size={22} />
+          <div style={{ fontFamily: serifFont, fontStyle: "italic", fontSize: 14.5, color: "#FF9286" }}>
+            "small steps, but the kind that actually add up"
+          </div>
+        </div>
       </div>
 
       {!atGoalLimit && (
