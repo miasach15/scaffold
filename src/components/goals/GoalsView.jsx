@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronUp, Plus } from "lucide-react";
-import { BORDER, MUTED, SURFACE, serifFont } from "../../lib/constants";
+import { BORDER, MUTED, PRIMARY_DARK, SURFACE, serifFont } from "../../lib/constants";
 import { useCategoryColors, useCategoryKeys } from "../../hooks/CategoryColorsContext";
 import { supabase } from "../../lib/supabase";
 import { inputStyle, primaryBtn } from "../../lib/styles";
@@ -101,7 +101,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
             Focus Timer's own celebration screen already uses. */}
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
           <FreehandIcon name="stairs-ascend" size={22} />
-          <div style={{ fontFamily: serifFont, fontStyle: "italic", fontSize: 14.5, color: "#FF9286" }}>
+          <div style={{ fontFamily: serifFont, fontStyle: "italic", fontSize: 14.5, color: PRIMARY_DARK }}>
             "small steps, but the kind that actually add up"
           </div>
         </div>
