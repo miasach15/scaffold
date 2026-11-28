@@ -8,6 +8,7 @@ import { DatePickerButton, EmptyState, FilterPill, SectionHeader } from "../shar
 import FreehandIcon from "../shared/FreehandIcon";
 import GoalCard from "./GoalCard";
 import GoalCoachModal from "./GoalCoachModal";
+import ProposalCard from "./ProposalCard";
 
 const toggleBtn = {
   display: "inline-flex", alignItems: "center", gap: 5, background: SURFACE,
@@ -71,6 +72,13 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
     resetForm();
   };
 
+  // The plan this stages for review before anything lands — [{title, category,
+  // milestones}], same shape ProposalCard (shared with GoalCoachModal's own chat
+  // proposal) already expects. Only ever one entry here (one outcome in, one goal out),
+  // unlike the chat path which can propose several at once.
+  const [pendingPlan, setPendingPlan] = useState(null);
+  const [creatingPlan, setCreatingPlan] = useState(false);
+
   const breakItDown = async () => {
     const desc = outcome.trim();
     if (!desc || planning) return;
@@ -79,8 +87,8 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
     try {
       // The "why" sub-question folds straight into the same outcome text the planner
       // already takes — no separate field on its own, just more context for the exact
-      // same call, so milestone order can actually reflect it (see goal-coach-chat's own
-      // system prompt, which reasons about this the same way for the chat path).
+      // same call, so milestone order can reflect it (see goal-coach-chat's own system
+      // prompt, which reasons about this the same way for the chat path).
       const outcomeWithWhy = why.trim() ? `${desc}\n\nWhy this matters to them: ${why.trim()}` : desc;
       const { data, error } = await supabase.functions.invoke("generate-goal-plan", {
         body: { outcome: outcomeWithWhy, category },
@@ -89,24 +97,61 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
       if (data?.error) throw new Error(data.error);
       const milestones = data?.milestones || [];
       if (milestones.length === 0) throw new Error("No plan came back. Try rephrasing.");
-
-      const goalId = await onAddGoal(desc, category, deadline || null);
-      for (const m of milestones) {
-        if (!m.title) continue;
-        const milestoneId = await onAddMilestone(goalId, m.title);
-        for (const a of m.actions || []) {
-          if (a.title) await onAddAction(goalId, milestoneId, a.title, null, a.daysNeeded);
-        }
-      }
-      // With an end date given, spread dates across every milestone and action that
-      // just got created undated — same cascade as setting/changing a goal's deadline
-      // manually.
-      if (deadline && onSetGoalDeadline) await onSetGoalDeadline(goalId, deadline);
-      resetForm();
+      // Used to create everything the instant the plan came back, with no chance to fix
+      // a wrong step or drop one before it landed — this stages it for review instead
+      // (same ProposalCard the chat path already uses), same "nothing lands until you
+      // confirm" rule BreakdownPreviewModal uses for tasks.
+      setPendingPlan({ goals: [{ title: desc, category, milestones }] });
     } catch (e) {
       setPlanError(e.message || "Couldn't reach the planner. It may not be set up yet.");
     } finally {
       setPlanning(false);
+    }
+  };
+
+  const updatePlanGoals = (updater) => setPendingPlan((p) => ({ goals: updater(p.goals) }));
+  const setPlanGoalField = (gi, field, value) => updatePlanGoals((goals) => goals.map((g, j) => (j !== gi ? g : { ...g, [field]: value })));
+  const removePlanGoal = (gi) => updatePlanGoals((goals) => goals.filter((_, j) => j !== gi));
+  const setPlanMilestoneTitle = (gi, mj, title) =>
+    updatePlanGoals((goals) => goals.map((g, j) => (j !== gi ? g : { ...g, milestones: g.milestones.map((m, k) => (k !== mj ? m : { ...m, title })) })));
+  const removePlanMilestone = (gi, mj) =>
+    updatePlanGoals((goals) => goals.map((g, j) => (j !== gi ? g : { ...g, milestones: g.milestones.filter((_, k) => k !== mj) })));
+  const setPlanActionTitle = (gi, mj, aj, title) =>
+    updatePlanGoals((goals) =>
+      goals.map((g, j) =>
+        j !== gi ? g : { ...g, milestones: g.milestones.map((m, k) => (k !== mj ? m : { ...m, actions: m.actions.map((a, l) => (l !== aj ? a : { ...a, title })) })) }
+      )
+    );
+  const removePlanAction = (gi, mj, aj) =>
+    updatePlanGoals((goals) =>
+      goals.map((g, j) => (j !== gi ? g : { ...g, milestones: g.milestones.map((m, k) => (k !== mj ? m : { ...m, actions: m.actions.filter((_, l) => l !== aj) })) }))
+    );
+
+  const confirmPlan = async () => {
+    if (!pendingPlan || pendingPlan.goals.length === 0) return;
+    setCreatingPlan(true);
+    setPlanError(null);
+    try {
+      for (const g of pendingPlan.goals) {
+        const goalId = await onAddGoal(g.title, g.category, deadline || null);
+        for (const m of g.milestones) {
+          if (!m.title) continue;
+          const milestoneId = await onAddMilestone(goalId, m.title);
+          for (const a of m.actions || []) {
+            if (a.title) await onAddAction(goalId, milestoneId, a.title, null, a.daysNeeded);
+          }
+        }
+        // With an end date given, spread dates across every milestone and action that
+        // just got created undated — same cascade as setting/changing a goal's deadline
+        // manually.
+        if (deadline && onSetGoalDeadline) await onSetGoalDeadline(goalId, deadline);
+      }
+      setPendingPlan(null);
+      resetForm();
+    } catch (e) {
+      setPlanError(e.message || "Couldn't create that. Try again.");
+    } finally {
+      setCreatingPlan(false);
     }
   };
 
@@ -137,6 +182,28 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
 
       {!atGoalLimit && (
         <div data-tour="goals-add" style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: "24px 26px", marginBottom: 20 }}>
+          {pendingPlan ? (
+            // Used to create everything the instant "Break it down for me" came back —
+            // this stages it for review first (edit or drop any step), same ProposalCard
+            // the chat path already uses, same "nothing lands until you confirm" rule
+            // BreakdownPreviewModal uses for tasks.
+            <ProposalCard
+              goals={pendingPlan.goals}
+              categoryKeys={categoryKeys}
+              created={false}
+              creating={creatingPlan}
+              onSetGoalField={setPlanGoalField}
+              onRemoveGoal={removePlanGoal}
+              onSetMilestoneTitle={setPlanMilestoneTitle}
+              onRemoveMilestone={removePlanMilestone}
+              onSetActionTitle={setPlanActionTitle}
+              onRemoveAction={removePlanAction}
+              onCreate={confirmPlan}
+              onDismiss={() => setPendingPlan(null)}
+              dismissLabel="Discard"
+            />
+          ) : (
+          <>
           {/* Same question the AI coach opens with (GoalCoachModal's own greeter) — one
               voice for "what do you want" everywhere it's asked, not a blunter form-field
               label here and a warmer one over there. */}
@@ -206,7 +273,6 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
               />
             </div>
           )}
-          {planError && <div style={{ fontSize: 12, color: "#B03A3A", marginTop: 8 }}>{planError}</div>}
 
           <div style={{ borderTop: `1px solid ${BORDER}`, marginTop: 16, paddingTop: 12 }}>
             <button
@@ -220,6 +286,9 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
               Not sure yet? Talk it through with AI instead
             </button>
           </div>
+          </>
+          )}
+          {planError && <div style={{ fontSize: 12, color: "#B03A3A", marginTop: 8 }}>{planError}</div>}
         </div>
       )}
 
