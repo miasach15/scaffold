@@ -378,6 +378,16 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   // Finished today, across whatever kind of item it was — its own quiet "wins" list
   // below Habits, and the count "Today's steps" shows next to the finish-time estimate.
   const doneTodayTasks = tasks.filter((t) => t.date === todayISO && t.done);
+  // A single streak number is the only multi-day progress signal anywhere in the app —
+  // this is a plain win count across the last 7 days (today included), same "done" data
+  // doneTodayTasks above already reads, just widened from one day to a week. Tasks only
+  // ever carry a due date, not a real completed-at timestamp, so "done this week" is the
+  // same date-as-proxy assumption doneTodayTasks already makes for "today" — nothing new
+  // being assumed, just the same approximation over a longer window.
+  const weekAgoISO = toISO(addDays(new Date(todayISO + "T00:00:00"), -6));
+  const tasksDoneThisWeek = tasks.filter((t) => t.done && t.date && t.date >= weekAgoISO && t.date <= todayISO).length;
+  const habitChecksThisWeek = (habits || []).reduce((sum, h) => sum + h.doneDates.filter((d) => d >= weekAgoISO && d <= todayISO).length, 0);
+  const thisWeekWinCount = tasksDoneThisWeek + habitChecksThisWeek;
   // "Looking ahead" — a read-only glance at what's coming, not another queue to manage:
   // no drag, no Start button, no carry-forward collapsing (that's specifically a "today"
   // concept for stuff that already slipped by, and none of these days have happened
@@ -959,7 +969,12 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
               morning, so there's nothing to scroll past before you've done anything yet. */}
           {doneTodayTasks.length > 0 && (
             <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 16, flexShrink: 0 }}>
-              <div style={{ fontSize: 12.5, fontWeight: 700, color: MUTED, marginBottom: 8 }}>Done today</div>
+              <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
+                <div style={{ fontSize: 12.5, fontWeight: 700, color: MUTED }}>Done today</div>
+                {thisWeekWinCount > 0 && (
+                  <div style={{ fontSize: 11, color: MUTED }}>{thisWeekWinCount} win{thisWeekWinCount === 1 ? "" : "s"} this week</div>
+                )}
+              </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {doneTodayTasks.map((t) => (
                   <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 10 }}>
