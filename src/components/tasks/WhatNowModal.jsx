@@ -11,9 +11,16 @@ import FreehandIcon from "../shared/FreehandIcon";
 // makes the decision for you. "Something else" skips to the next item for this session
 // only (doesn't change anything about the task itself), "Not today" actually pushes its
 // date forward, and completing it moves straight to whatever's next.
+//
+// "Something quick instead" re-sorts the same pool by duration — the most PRESSING
+// thing is often also the most daunting one, which is exactly the wrong lead for actual
+// task-initiation paralysis. A short, easy win first can be what actually gets you
+// moving; this is a second view of the same data, not a different feature.
 export default function WhatNowModal({ items, onClose, onOpenFocus }) {
   const [skipped, setSkipped] = useState(() => new Set());
-  const queue = items.filter((it) => !skipped.has(it.id));
+  const [mode, setMode] = useState("urgent"); // "urgent" (as given) | "quick" (shortest duration first)
+  const ordered = mode === "quick" ? [...items].sort((a, b) => (a.duration ?? 30) - (b.duration ?? 30)) : items;
+  const queue = ordered.filter((it) => !skipped.has(it.id));
   const item = queue[0];
 
   return (
@@ -72,6 +79,14 @@ export default function WhatNowModal({ items, onClose, onOpenFocus }) {
                   <SkipForward size={13} strokeWidth={2.3} /> Something else
                 </button>
               </div>
+              {items.length > 1 && (
+                <button
+                  onClick={() => setMode((m) => (m === "quick" ? "urgent" : "quick"))}
+                  style={{ background: "none", border: "none", padding: "2px 0 0", fontSize: 12, fontWeight: 600, color: "#93A0AD", cursor: "pointer", textDecoration: "underline" }}
+                >
+                  {mode === "quick" ? "Back to what's due" : "Something quick instead"}
+                </button>
+              )}
             </div>
           </>
         )}
