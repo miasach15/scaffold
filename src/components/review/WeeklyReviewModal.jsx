@@ -73,7 +73,7 @@ export default function WeeklyReviewModal({ tasks, goals, habits, onClose }) {
   const paceInsight = (() => {
     if (tracked.length === 0) return null;
     const avgRatio = tracked.reduce((sum, t) => sum + t.actualMinutes / t.duration, 0) / tracked.length;
-    if (avgRatio >= 0.85 && avgRatio <= 1.15) return "Your estimates were close to how long things actually took this week.";
+    if (avgRatio >= 0.85 && avgRatio <= 1.15) return "Your estimates were close to how long things took this week.";
     if (avgRatio > 1.15) return `Tracked sessions ran about ${Math.round((avgRatio - 1) * 100)}% longer than planned this week. Worth padding your estimates a little.`;
     return `Tracked sessions wrapped up about ${Math.round((1 - avgRatio) * 100)}% faster than planned this week.`;
   })();

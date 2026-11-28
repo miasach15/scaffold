@@ -28,7 +28,7 @@ const STEPS = [
     bullets: ["Don't know where to start? One button picks the next thing for you, every time."],
   },
   {
-    view: "dashboard", title: "Make it a real app", lucideIcon: MonitorSmartphone,
+    view: "dashboard", title: "Make it its own app", lucideIcon: MonitorSmartphone,
     bullets: [
       "iPhone: open this site in Safari, tap the Share icon in the toolbar, then tap \"Add to Home Screen.\" It opens full-screen from your home screen, no browser bar.",
       "Android: open this site in Chrome, tap the ⋮ menu in the top right, then tap \"Add to Home screen\" (it may say \"Install app\" instead).",

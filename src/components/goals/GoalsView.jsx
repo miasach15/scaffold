@@ -102,7 +102,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
           <FreehandIcon name="stairs-ascend" size={22} />
           <div style={{ fontFamily: serifFont, fontStyle: "italic", fontSize: 14.5, color: PRIMARY_DARK }}>
-            "small steps, but the kind that actually add up"
+            "small steps, but the kind that add up"
           </div>
         </div>
       </div>

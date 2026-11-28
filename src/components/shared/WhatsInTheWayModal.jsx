@@ -13,7 +13,7 @@ export default function WhatsInTheWayModal({ taskTitle, onClose, onSnooze, onBre
     {
       key: "logistics",
       label: "Don't have what I need",
-      detail: "It's in my backpack, at school, whatever — not actually reachable right now.",
+      detail: "It's in my backpack, at school, whatever. Not reachable right now.",
       action: () => { onSnooze(); onClose(); },
     },
     {
@@ -26,7 +26,7 @@ export default function WhatsInTheWayModal({ taskTitle, onClose, onSnooze, onBre
     {
       key: "friction",
       label: "Just hard to start",
-      detail: "No real blocker — just get moving on a small piece of it.",
+      detail: "Nothing in the way. Just get moving on a small piece of it.",
       action: () => { onQuickStart(); onClose(); },
     },
   ];

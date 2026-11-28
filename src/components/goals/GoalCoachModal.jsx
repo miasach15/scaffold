@@ -37,7 +37,7 @@ export default function GoalCoachModal({ categoryKeys, defaultCategory, existing
 
   const greeter = existingGoal
     ? `Let's figure out what's next for "${existingGoal.title}". What have you gotten done so far, or what's tripping you up?`
-    : "What's something you want to work toward? Tell me as much or as little as you've got — we'll figure out the real shape of it together.";
+    : "What's something you want to work toward? Tell me as much or as little as you've got. We'll figure out the shape of it together.";
 
   const send = async (overrideText) => {
     const text = (overrideText ?? input).trim();
