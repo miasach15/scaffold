@@ -15,6 +15,22 @@ const toggleBtn = {
   fontSize: 11.5, fontWeight: 700, color: "#7B8794", cursor: "pointer",
 };
 
+// A handful of varied examples instead of the one static placeholder every visit — a
+// different one landing by chance each time this page loads reads as "here's what's
+// possible," not "fill out this field," the same difference between a form and an
+// invitation. One is picked once per mount (see the lazy useState below), not on every
+// keystroke.
+const GOAL_EXAMPLES = [
+  "Build an art portfolio by the end of the school year",
+  "Get in shape for track season",
+  "Learn to play three songs on guitar",
+  "Start a small business selling something you make",
+  "Raise my GPA this semester",
+  "Run a 5k without stopping",
+  "Get into my first-choice college",
+  "Launch a podcast with a friend",
+];
+
 export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveGoal, onRenameGoal, onSetGoalDeadline, onAddMilestone, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRenameAction, onSetActionDueDate }) {
   const CATEGORY_COLORS = useCategoryColors();
   // Goals used to hardcode Personal/Health/Social (deliberately leaving out Education,
@@ -34,6 +50,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
   // Category + deadline stay tucked behind a toggle by default — one textarea and two
   // clear actions up front, not several decisions before you can start typing.
   const [showOptions, setShowOptions] = useState(false);
+  const [exampleGoal] = useState(() => GOAL_EXAMPLES[Math.floor(Math.random() * GOAL_EXAMPLES.length)]);
 
   const resetForm = () => {
     setOutcome("");
@@ -109,13 +126,21 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
 
       {!atGoalLimit && (
         <div data-tour="goals-add" style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: "24px 26px", marginBottom: 20 }}>
-          <div style={{ fontSize: 14.5, fontWeight: 700, marginBottom: 16 }}>What's your goal?</div>
+          {/* Same question the AI coach opens with (GoalCoachModal's own greeter) — one
+              voice for "what do you want" everywhere it's asked, not a blunter form-field
+              label here and a warmer one over there. */}
+          <div style={{ fontFamily: serifFont, fontSize: 19, fontWeight: 500, letterSpacing: -0.2, marginBottom: 4 }}>
+            What's something you want to work toward?
+          </div>
+          <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 14 }}>
+            Big or small, vague or clear. We'll shape it together.
+          </div>
           <textarea
             value={outcome}
             onChange={(e) => setOutcome(e.target.value)}
-            placeholder="e.g. Build an art portfolio by the end of the school year"
+            placeholder={`e.g. ${exampleGoal}`}
             rows={3}
-            style={{ ...inputStyle, width: "100%", resize: "vertical", background: SURFACE, padding: "12px 14px" }}
+            style={{ ...inputStyle, width: "100%", resize: "vertical", background: SURFACE, padding: "12px 14px", fontSize: 14.5, borderRadius: 12 }}
           />
 
           <div style={{ display: "flex", gap: 8, marginTop: 16, alignItems: "center", flexWrap: "wrap" }}>
