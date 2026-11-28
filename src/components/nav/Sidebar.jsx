@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Home, Calendar as CalendarIcon, CheckSquare, GraduationCap, Percent, Target, Repeat,
   Search, ListChecks, List, Settings, LogOut, Menu, X,
@@ -33,8 +33,14 @@ const TAB_BAR_ITEMS = [
 ];
 const MORE_DRAWER_VIEWS = ["goals", "habits", "grades", "lists"];
 
-export default function Sidebar({ view, setView, onOpenWeeklyReview, onOpenSettings, onOpenSearch, onSignOut }) {
+export default function Sidebar({ view, setView, onOpenWeeklyReview, onOpenSettings, onOpenSearch, onSignOut, highlightTarget }) {
   const [open, setOpen] = useState(false);
+  // The tour's last step points at the real Settings button instead of just describing
+  // it — on a phone the rail is a closed drawer by default, so there's nothing to point
+  // at until it's actually open.
+  useEffect(() => {
+    if (highlightTarget === "nav-settings") setOpen(true);
+  }, [highlightTarget]);
   // The bottom bar's own Menu/"More" tab stands in for whichever page it's covering —
   // active either while the drawer is actually open, or while sitting on one of the
   // pages that only lives inside it.
@@ -52,6 +58,16 @@ export default function Sidebar({ view, setView, onOpenWeeklyReview, onOpenSetti
         .sb-backdrop { display: none; }
         .sb-icon-btn:hover { background: #F0F1F4 !important; color: ${INK} !important; }
         .sb-menu-row:hover { background: #F0F1F4 !important; }
+        /* The tour's "one more thing" step points at this exact button instead of just
+           describing it — a pulsing ring, not a static one, so it still reads as "look
+           here" even sitting still in a row of otherwise-identical icon buttons. Backs
+           off to a plain static ring under the app's existing catch-all reduced-motion
+           rule (App.jsx), same as every other animation. */
+        .sb-tour-spotlight { position: relative; z-index: 201; border-radius: 10px; animation: sbSpotlightPulse 1.4s ease-in-out infinite; }
+        @keyframes sbSpotlightPulse {
+          0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, ${PRIMARY_DARK} 45%, transparent); }
+          50% { box-shadow: 0 0 0 6px color-mix(in srgb, ${PRIMARY_DARK} 0%, transparent); }
+        }
         @media (max-width: 860px) {
           .sb-rail {
             position: fixed; top: 0; bottom: 0; left: 0; z-index: 200; width: 250px;
@@ -149,7 +165,13 @@ export default function Sidebar({ view, setView, onOpenWeeklyReview, onOpenSetti
             <ListChecks size={16} />
           </button>
           <div style={{ flex: 1 }} />
-          <button data-tour="nav-settings" onClick={() => { setOpen(false); onOpenSettings(); }} title="Settings" className="sb-icon-btn" style={iconBtnStyle}>
+          <button
+            data-tour="nav-settings"
+            onClick={() => { setOpen(false); onOpenSettings(); }}
+            title="Settings"
+            className={`sb-icon-btn${highlightTarget === "nav-settings" ? " sb-tour-spotlight" : ""}`}
+            style={iconBtnStyle}
+          >
             <Settings size={16} />
           </button>
           <button onClick={onSignOut} title="Sign out" className="sb-icon-btn" style={iconBtnStyle}>

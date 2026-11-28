@@ -202,6 +202,11 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
   const [showSettings, setShowSettings] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   const [tourStarted, setTourStarted] = useState(false);
+  // Which real nav element the tour wants highlighted right now, if any (see
+  // TourOverlay's spotlightTarget) — passed straight through to Sidebar, which owns the
+  // actual button and knows how to reveal/highlight it (open the mobile drawer, glow the
+  // right icon).
+  const [tourSpotlight, setTourSpotlight] = useState(null);
   const [showSearch, setShowSearch] = useState(false);
 
   useEffect(() => {
@@ -1151,6 +1156,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
         onOpenSettings={() => setShowSettings(true)}
         onOpenSearch={() => setShowSearch(true)}
         onSignOut={onSignOut}
+        highlightTarget={tourSpotlight}
       />
 
       <div
@@ -1515,6 +1521,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
           setView={setView}
           onCloseModals={() => { setShowSettings(false); setShowWeeklyReview(false); }}
           onFinish={finishTour}
+          onSpotlightChange={setTourSpotlight}
         />
       )}
     </div>

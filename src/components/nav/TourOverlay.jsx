@@ -37,11 +37,12 @@ const STEPS = [
   },
   {
     view: "dashboard", title: "One more thing worth doing now", icon: "alert-alarm-bell",
-    bullets: ["Tap the gear icon in the sidebar to open Settings, then turn on reminders so Scaffold can nudge you toward what's next, even when the app isn't open."],
+    bullets: ["Turn on reminders in Settings so Scaffold can nudge you toward what's next, even when the app isn't open — that's the gear icon, highlighted in the sidebar right now."],
+    spotlightTarget: "nav-settings",
   },
 ];
 
-export default function TourOverlay({ setView, onCloseModals, onFinish }) {
+export default function TourOverlay({ setView, onCloseModals, onFinish, onSpotlightChange }) {
   const steps = STEPS;
   const [i, setI] = useState(0);
   const step = steps[i];
@@ -74,11 +75,19 @@ export default function TourOverlay({ setView, onCloseModals, onFinish }) {
   useEffect(() => {
     onCloseModals();
     setView(step.view);
+    onSpotlightChange?.(step.spotlightTarget || null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i]);
 
+  // Clears the spotlight the instant the tour itself goes away (Skip tour, Done, or
+  // this component unmounting some other way) — without this, finishing the tour on the
+  // spotlighted step would leave the Settings button glowing forever. Mount/unmount only
+  // by design (onSpotlightChange is a plain setState setter, stable across renders).
+  useEffect(() => () => onSpotlightChange?.(null), [onSpotlightChange]);
+
   const finish = () => {
     onCloseModals();
+    onSpotlightChange?.(null);
     onFinish();
   };
 
