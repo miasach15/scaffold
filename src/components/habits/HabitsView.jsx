@@ -120,6 +120,7 @@ export default function HabitsView({ habits, onAddHabit, onRemoveHabit, onSetDon
                       <button
                         onClick={() => setHistoryHabitId(h.id)}
                         title="View history"
+                        className="habit-title-row"
                         style={{ flex: 1, minWidth: 0, textAlign: "left", background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex", alignItems: "baseline", gap: 7 }}
                       >
                         <span style={{ flex: "0 1 auto", minWidth: 0, fontFamily: serifFont, fontSize: 15, color: INK, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{h.title}</span>
@@ -174,11 +175,17 @@ export default function HabitsView({ habits, onAddHabit, onRemoveHabit, onSetDon
               .habits-grid-row { grid-template-columns: minmax(92px, 1.3fr) repeat(7, minmax(0, 1fr)) !important; }
               .habits-name-cell { padding-left: 10px !important; padding-right: 2px !important; gap: 4px !important; }
               .habits-day-cell { padding-left: 1px !important; padding-right: 1px !important; }
-              /* The streak flame badge is a nice-to-have next to the title, not essential
-                 (the history modal still shows a total day count) — on a narrow column it
-                 was crowding the title down to just a couple of characters, so it's
-                 dropped here in favor of actually being able to read the habit's name. */
-              .habit-streak-badge { display: none !important; }
+              /* The streak flame badge used to just be dropped entirely on a narrow phone
+                 — it was crowding the title down to just a couple of characters sharing
+                 one line with it. Stacking it on its own line below the title instead
+                 keeps the streak actually visible (it's real motivation signal, not just
+                 decoration) without taking any width away from the name itself. */
+              .habit-title-row { flex-direction: column !important; align-items: flex-start !important; gap: 1px !important; }
+              /* A column-direction flex container doesn't stretch its children to its own
+                 width by default the way a row one does — without this, the title's own
+                 nowrap+ellipsis has nothing to actually truncate against and just grows
+                 past the row instead. */
+              .habit-title-row > span:first-child { width: 100%; }
               /* Hover-to-reveal doesn't exist on touch, so without this the delete button
                  was invisible AND undiscoverable on a phone — it needs to just stay
                  visible here instead of only showing up on a hover that will never fire. */
