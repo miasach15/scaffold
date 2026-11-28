@@ -24,6 +24,7 @@ const fromRow = (row) => ({
   orderIndex: row.order_index == null ? null : Number(row.order_index),
   orderSetDate: row.order_set_date || null,
   actualMinutes: row.actual_minutes == null ? null : Number(row.actual_minutes),
+  createdAt: row.created_at,
 });
 
 export function useTasks(userId) {

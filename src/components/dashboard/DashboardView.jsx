@@ -16,7 +16,7 @@ const flatSection = { background: "transparent", border: "none", borderRadius: 0
 // white slab on a dark page.
 const HERO_BG = "var(--card, #fff)";
 import { addDays, currentStreak as habitStreak, decimalToTimeLabel, defaultLeadDays, formatShortDate, pad, toISO } from "../../lib/dateHelpers";
-import { compareTaskPriority, staleSessionCount, STALE_SESSION_THRESHOLD } from "../../lib/taskPriority";
+import { compareTaskPriority, isStalePlainTask, staleSessionCount, STALE_SESSION_THRESHOLD } from "../../lib/taskPriority";
 import UrgencyBadge from "../shared/UrgencyBadge";
 import Checkbox from "../shared/Checkbox";
 import { EmptyState } from "../shared/Misc";
@@ -55,7 +55,7 @@ function greeting() {
   return "Good evening";
 }
 
-export default function DashboardView({ profile, events, tasks, habits, eduItems, loading, onSetHabitDone, onToggleDone, setView, onSelectDay, onStartFocus, onAddTask, onPushTomorrow, onReorderTasks, autoOpenBrainDump, onAutoOpenBrainDumpHandled, hasActiveFocusSession, focusSlotRef, onCheckOffStep, onCheckOffNoteStep, goalActionChips, goalMilestoneChips, onToggleGoalChip }) {
+export default function DashboardView({ profile, events, tasks, habits, eduItems, loading, onSetHabitDone, onToggleDone, setView, onSelectDay, onStartFocus, onAddTask, onPushTomorrow, onReorderTasks, autoOpenBrainDump, onAutoOpenBrainDumpHandled, hasActiveFocusSession, focusSlotRef, onCheckOffStep, onCheckOffNoteStep, onOpenWhatsInTheWay, goalActionChips, goalMilestoneChips, onToggleGoalChip }) {
   const CATEGORY_COLORS = useCategoryColors();
   // Reordering "Anytime today" uses pointer events, not native HTML5 drag-and-drop —
   // native drag doesn't work at all on touch in most mobile browsers, and gives no
@@ -636,7 +636,11 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                         // Several of this same assignment's own sessions already came and went
                         // undone — not "a lot left to do," specifically "stuck on this one
                         // thing a while" — worth a nudge to switch to something else for now.
-                        const stuckOnThis = staleSessionCount(tasks, { eduId: t.eduId, groupId: t.groupId }, todayISO) >= STALE_SESSION_THRESHOLD;
+                        const stuckOnThis = staleSessionCount(tasks, { eduId: t.eduId, groupId: t.groupId }, todayISO) >= STALE_SESSION_THRESHOLD || isStalePlainTask(t, todayISO);
+                        // Only a plain task gets the tappable "What's in the way?" picker — a
+                        // group/Education item is already broken into steps, so "break it
+                        // down" doesn't apply the same way; its nudge stays plain text.
+                        const stuckIsActionable = stuckOnThis && !t.groupId && !t.eduId && onOpenWhatsInTheWay;
                         return (
                           <div key={t.id}>
                           <div
@@ -700,9 +704,18 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                                 </div>
                                 <StepNotes notes={t.notes} title={t.title} taskId={t.id} checkedSteps={t.checkedSteps} onCheckOffStep={onCheckOffNoteStep ? (step) => onCheckOffNoteStep(t.id, step) : undefined} color={isTop ? PRIMARY_DARK : undefined} />
                                 {stuckOnThis && (
-                                  <div style={{ fontSize: 11, color: TONE.warn.text, marginTop: 1 }}>
-                                    Stuck on this a while — maybe switch for a bit.
-                                  </div>
+                                  stuckIsActionable ? (
+                                    <button
+                                      onClick={(e) => { e.stopPropagation(); onOpenWhatsInTheWay(t.id); }}
+                                      style={{ background: "none", border: "none", padding: 0, fontSize: 11, color: TONE.warn.text, marginTop: 1, cursor: "pointer", textDecoration: "underline", textAlign: "left" }}
+                                    >
+                                      Stuck on this a while — what's in the way?
+                                    </button>
+                                  ) : (
+                                    <div style={{ fontSize: 11, color: TONE.warn.text, marginTop: 1 }}>
+                                      Stuck on this a while — maybe switch for a bit.
+                                    </div>
+                                  )
                                 )}
                               </div>
                             </div>

@@ -5,7 +5,7 @@
 // tomorrow, and an upcoming assignment outranks upcoming homework even if the homework's
 // actual due date is sooner. A manual drag from earlier today wins over all of it.
 import { describe, it, expect } from "vitest";
-import { compareTaskPriority, isUrgentSoon, taskKindRank } from "./taskPriority";
+import { compareTaskPriority, isStalePlainTask, isUrgentSoon, taskKindRank } from "./taskPriority";
 
 const TODAY = "2026-10-16";
 
@@ -124,5 +124,29 @@ describe("compareTaskPriority", () => {
     ];
     const sorted = items.slice().sort((a, b) => compareTaskPriority(a, b, TODAY));
     expect(sorted.map((it) => it.id)).toEqual(["short", "long"]);
+  });
+});
+
+describe("isStalePlainTask — a plain task that's been quietly sitting for a while", () => {
+  it("is stale once it's been visible 3+ days without being done", () => {
+    const task = { done: false, groupId: null, eduId: null, createdAt: "2026-10-22T14:00:00Z" };
+    expect(isStalePlainTask(task, "2026-10-25")).toBe(true);
+  });
+
+  it("is not stale yet with fewer than 3 days passed", () => {
+    const task = { done: false, groupId: null, eduId: null, createdAt: "2026-10-23T14:00:00Z" };
+    expect(isStalePlainTask(task, "2026-10-25")).toBe(false);
+  });
+
+  it("is never stale once done", () => {
+    const task = { done: true, groupId: null, eduId: null, createdAt: "2026-10-01T14:00:00Z" };
+    expect(isStalePlainTask(task, "2026-10-25")).toBe(false);
+  });
+
+  it("is never stale for a group step or Education session — staleSessionCount covers those", () => {
+    const groupTask = { done: false, groupId: "g1", eduId: null, createdAt: "2026-10-01T14:00:00Z" };
+    const eduTask = { done: false, groupId: null, eduId: "e1", createdAt: "2026-10-01T14:00:00Z" };
+    expect(isStalePlainTask(groupTask, "2026-10-25")).toBe(false);
+    expect(isStalePlainTask(eduTask, "2026-10-25")).toBe(false);
   });
 });

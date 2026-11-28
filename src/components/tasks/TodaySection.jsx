@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { BORDER, INK, SURFACE, TONE, serifFont } from "../../lib/constants";
 import { addDays, defaultLeadDays, formatShortDate, urgencyInfo, getLocalToday, isOverdueTask, sortOverdueOldestFirst, toISO } from "../../lib/dateHelpers";
-import { compareTaskPriority, staleSessionCount, STALE_SESSION_THRESHOLD } from "../../lib/taskPriority";
+import { compareTaskPriority, isStalePlainTask, staleSessionCount, STALE_SESSION_THRESHOLD } from "../../lib/taskPriority";
 import { deleteBtn, inputStyle, noTypeDateProps } from "../../lib/styles";
 import Checkbox from "../shared/Checkbox";
 import UrgencyBadge from "../shared/UrgencyBadge";
@@ -35,7 +35,7 @@ const VISIBLE_CAP = 5; // more than this and it stops being a glance — collaps
 //      slipped by undone, only the most recent shows — never a pile of identically-
 //      titled rows for the days you missed.
 // The full Tasks list below has all the editing controls; this is just the glance one.
-export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRemove, onOpenFocus, onSetDate, onRescheduleTask, eduItems, onSetEduDone, onGoToEducation, goalChips, onToggleGoalChip, onGoToGoals, educationCategory }) {
+export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRemove, onOpenFocus, onSetDate, onRescheduleTask, eduItems, onSetEduDone, onGoToEducation, goalChips, onToggleGoalChip, onGoToGoals, educationCategory, onOpenWhatsInTheWay }) {
   const CATEGORY_COLORS = useCategoryColors();
   const [expanded, setExpanded] = useState(false);
   const [whatNowOpen, setWhatNowOpen] = useState(false);
@@ -76,7 +76,7 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
     .filter((t) => (!t.done || justDone.has(t.id)) && !t.groupId && !t.eduId && !isOverdueTask(t, todayISO) && (!t.date || defaultLeadDays(t) || t.date <= todayISO))
     .map((t) => ({
       id: t.id, title: t.title, date: t.date, leadDays: defaultLeadDays(t), isGroup: false, focusId: t.id, done: t.done, duration: t.duration,
-      orderIndex: t.orderIndex, orderSetDate: t.orderSetDate,
+      orderIndex: t.orderIndex, orderSetDate: t.orderSetDate, createdAt: t.createdAt,
       category: t.category || "Personal",
       col: CATEGORY_COLORS[t.category || "Personal"] || CATEGORY_COLORS.Personal,
       onToggle: () => { if (!t.done) markJustDone(t.id); onToggleDone(t.id, !t.done); }, onOpen: () => onOpenFocus(t.id, t.title),
@@ -368,7 +368,11 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
             // Several of this same assignment's own sessions already came and went undone
             // — worth a nudge to switch to something else for a while, same as Dashboard's
             // own "Anytime today" row gives it.
-            const stuckOnThis = !it.done && staleSessionCount(tasks, { eduId: it.eduId, groupId: it.groupId }, todayISO) >= STALE_SESSION_THRESHOLD;
+            const stuckOnThis = !it.done && (staleSessionCount(tasks, { eduId: it.eduId, groupId: it.groupId }, todayISO) >= STALE_SESSION_THRESHOLD || isStalePlainTask(it, todayISO));
+            // Only a plain task (no groupId/eduId) gets the tappable picker — those are
+            // the only rows here whose `id` is a real task id, not a synthetic group/edu
+            // composite one, and the only case "break it down" actually applies to.
+            const stuckIsActionable = stuckOnThis && !it.groupId && !it.eduId && onOpenWhatsInTheWay;
             return (
               <div key={it.id} style={{ display: "flex", alignItems: "center", gap: 10, opacity: it.done ? 0.5 : active ? 1 : 0.65 }}>
                 <Checkbox
@@ -392,9 +396,18 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
                   </button>
                   {it.subLabel && <div style={{ fontSize: 11, color: "#B4BCC5", marginTop: 1 }}>{it.subLabel}</div>}
                   {stuckOnThis && (
-                    <div style={{ fontSize: 11, color: TONE.warn.text, marginTop: 1 }}>
-                      Stuck on this a while — maybe switch for a bit.
-                    </div>
+                    stuckIsActionable ? (
+                      <button
+                        onClick={(e) => { e.stopPropagation(); onOpenWhatsInTheWay(it.id); }}
+                        style={{ background: "none", border: "none", padding: 0, fontSize: 11, color: TONE.warn.text, marginTop: 1, cursor: "pointer", textDecoration: "underline", textAlign: "left" }}
+                      >
+                        Stuck on this a while — what's in the way?
+                      </button>
+                    ) : (
+                      <div style={{ fontSize: 11, color: TONE.warn.text, marginTop: 1 }}>
+                        Stuck on this a while — maybe switch for a bit.
+                      </div>
+                    )
                   )}
                 </div>
                 {!it.done && tagLabel && (

@@ -81,3 +81,17 @@ export function staleSessionCount(tasks, { eduId, groupId }, todayISO) {
     (t) => !t.done && t.date && t.date <= todayISO && ((eduId && t.eduId === eduId) || (groupId && t.groupId === groupId))
   ).length;
 }
+
+// Same "worth a nudge" idea as staleSessionCount above, but for a plain task (no
+// groupId/eduId) — there's no "sessions" to count for a single row, so this counts days
+// since it was actually created instead (a plain task now shows up every day from
+// creation, not just a short lead window — see defaultLeadDays — so "days visible" and
+// "days since created" are the same thing for one of these). Three-plus days of quietly
+// showing up without being touched is the same signal a persistent reminder risks being
+// tuned out through sheer habituation, same STALE_SESSION_THRESHOLD as the session case.
+export function isStalePlainTask(task, todayISO) {
+  if (!task || task.done || task.groupId || task.eduId || !task.createdAt) return false;
+  const createdISO = task.createdAt.slice(0, 10);
+  const daysSince = Math.round((new Date(todayISO) - new Date(createdISO)) / 86400000);
+  return daysSince >= STALE_SESSION_THRESHOLD;
+}

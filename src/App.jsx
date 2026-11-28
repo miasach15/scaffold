@@ -46,7 +46,12 @@ const ListsView = lazy(() => import("./components/lists/ListsView"));
 const EducationView = lazy(() => import("./components/education/EducationView"));
 const GradesView = lazy(() => import("./components/grades/GradesView"));
 
-import { addDays, assessmentStudyDates, dateRangeISO, dayBefore, distributeDatesByLoad, repeatDates, sessionMinutesByLoad, startOfWeek, studyRampMinutes, timeToDecimal, toISO } from "./lib/dateHelpers";
+import { addDays, assessmentStudyDates, dateRangeISO, dayBefore, distributeDatesByLoad, groupItemsByDate, repeatDates, sessionMinutesByLoad, startOfWeek, studyRampMinutes, timeToDecimal, toISO } from "./lib/dateHelpers";
+import { sanitizeStepTitle } from "./lib/text";
+import { reportSaveError } from "./lib/saveErrors";
+import { uid } from "./lib/id";
+import BreakdownPreviewModal from "./components/shared/BreakdownPreviewModal";
+import WhatsInTheWayModal from "./components/shared/WhatsInTheWayModal";
 import { applyEarlyCompletionShift, applyOverdueSessionOps, planEarlyCompletionShift, planOverdueSessionReflow, planPushTaskToNextDay } from "./lib/overdueSessions";
 import { applyOverloadRebalance, planOverloadRebalance } from "./lib/overloadRebalance";
 import { DEFAULT_CATEGORY_COLOR_KEYS, FALLBACK_CATEGORY_COLOR_ROTATION, INK, PAPER_BG, PRIMARY, resolveCategoryColor, resolveTheme } from "./lib/constants";
@@ -286,6 +291,69 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
     },
     [profile, setTaskDate, setTaskNotes, removeTask]
   );
+
+  // "Not sure where to start" on the stale-task "What's in the way?" picker — the one
+  // that actually breaks initiation paralysis: runs the SAME AI breakdown pipeline
+  // TasksView's own "Break it down with AI" uses (generate-task-plan + load-aware date
+  // spreading), just starting from an already-existing plain task instead of the
+  // create-task form's own local state. Shows the same BreakdownPreviewModal to review/
+  // edit before committing — nothing lands until confirmed. Confirming inserts the new
+  // grouped steps and removes the original single task through the usual undo-safe
+  // delete, so "stuck on one big thing" becomes "here's today's actual first step."
+  const [breakdownForExisting, setBreakdownForExisting] = useState(null); // { taskId, title, date, category, items } | null
+  const [breakingDownExisting, setBreakingDownExisting] = useState(false);
+  // Which stale task's "What's in the way?" picker is open, if any.
+  const [stuckTaskId, setStuckTaskId] = useState(null);
+  const startBreakdownForExisting = async (taskId) => {
+    const t = tasks.find((x) => x.id === taskId);
+    if (!t || breakingDownExisting) return;
+    setBreakingDownExisting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-task-plan", {
+        body: { title: t.title, details: t.notes || "", dueDate: t.date || toISO(addDays(new Date(), 7)) },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      const rawSteps = (data?.steps || []).filter((s) => s.title);
+      if (rawSteps.length === 0) throw new Error("No steps came back. Try adding a bit more detail.");
+      const steps = rawSteps.map((s) => sanitizeStepTitle(s.title));
+      const stepMinutes = rawSteps.map((s) => (typeof s.minutes === "number" ? s.minutes : 60));
+      const todayISODate = toISO(new Date());
+      // A stale task with no due date of its own (or one already behind) gets a
+      // reasonable week-out window to spread steps across, same fallback a fresh
+      // breakdown with no date picked yet would get.
+      const dueDate = t.date && t.date > todayISODate ? t.date : toISO(addDays(new Date(), 7));
+      const lastWorkDay = dayBefore(dueDate);
+      const endISO = lastWorkDay < todayISODate ? todayISODate : lastWorkDay;
+      const dates = distributeDatesByLoad(todayISODate, endISO, steps.length, tasks, events);
+      const dateCounts = {};
+      dates.forEach((d) => { dateCounts[d] = (dateCounts[d] || 0) + 1; });
+      const singleIdxs = dates.map((_, i) => i).filter((i) => dateCounts[dates[i]] === 1);
+      const singleMinutes = sessionMinutesByLoad(singleIdxs.map((i) => dates[i]), tasks, events, singleIdxs.map((i) => stepMinutes[i]), { min: 45, max: 90 });
+      const minutesByDate = {};
+      singleIdxs.forEach((i, j) => { minutesByDate[dates[i]] = singleMinutes[j]; });
+      dates.forEach((d, i) => { if (dateCounts[d] > 1) minutesByDate[d] = Math.min(90, (minutesByDate[d] || 0) + stepMinutes[i]); });
+      const items = groupItemsByDate(steps.map((stepTitle, i) => ({ title: stepTitle, date: dates[i] })), t.title)
+        .map((it) => ({ ...it, duration: minutesByDate[it.date] }));
+      setBreakdownForExisting({ taskId, title: t.title, date: dueDate, category: t.category, items });
+    } catch (e) {
+      reportSaveError(e.message || "Couldn't reach the planner. It may not be set up yet.");
+    } finally {
+      setBreakingDownExisting(false);
+      // Either the preview modal is taking over (success) or an error toast just showed
+      // (failure) — either way, the picker itself is done being useful.
+      setStuckTaskId(null);
+    }
+  };
+  const confirmBreakdownForExisting = () => {
+    if (!breakdownForExisting || breakdownForExisting.items.length === 0) return;
+    const { taskId, title, date, category, items } = breakdownForExisting;
+    const groupId = items.length > 1 ? uid() : null;
+    const groupTitle = groupId ? title : null;
+    items.forEach((it) => addTask({ title: it.title, date: it.date, start: null, duration: it.duration ?? null, category, groupId, groupTitle, groupDueDate: groupId ? date : null, groupDueStart: null, notes: it.notes || null }));
+    requestRemoveTask(taskId);
+    setBreakdownForExisting(null);
+  };
 
   // Cmd/Ctrl+K opens search from anywhere; "/" does too, as long as you're not already
   // typing into something. Each modal still handles its own Escape-to-close.
@@ -1120,6 +1188,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
             goalActionChips={goalActionChips}
             goalMilestoneChips={goalMilestoneChips}
             onToggleGoalChip={onChipClick}
+            onOpenWhatsInTheWay={setStuckTaskId}
           />
         )}
         {view === "calendar" && monthView && (
@@ -1181,6 +1250,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
             onToggleGoalChip={onChipClick}
             onGoToGoals={() => setView("goals")}
             educationCategory={profile.educationCategory}
+            onOpenWhatsInTheWay={setStuckTaskId}
           />
         )}
         {view === "goals" && (
@@ -1364,6 +1434,27 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
           onSwitchTask={openFocus}
           onUpdateEstimate={setTaskDuration}
           portalTarget={view === "dashboard" ? dashboardFocusSlot : null}
+        />
+      )}
+
+      {breakdownForExisting && (
+        <BreakdownPreviewModal
+          heading={breakdownForExisting.title}
+          items={breakdownForExisting.items}
+          onChangeItems={(items) => setBreakdownForExisting((b) => ({ ...b, items }))}
+          onConfirm={confirmBreakdownForExisting}
+          onCancel={() => setBreakdownForExisting(null)}
+        />
+      )}
+
+      {stuckTaskId && (
+        <WhatsInTheWayModal
+          taskTitle={tasks.find((t) => t.id === stuckTaskId)?.title || ""}
+          breakingDown={breakingDownExisting}
+          onClose={() => setStuckTaskId(null)}
+          onSnooze={() => pushTaskForward(stuckTaskId)}
+          onBreakDown={() => startBreakdownForExisting(stuckTaskId)}
+          onQuickStart={() => { const t = tasks.find((x) => x.id === stuckTaskId); if (t) openFocus(t.id, t.title); }}
         />
       )}
 
