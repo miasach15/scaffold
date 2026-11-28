@@ -681,7 +681,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
     const card = (
       <div style={{ background: SURFACE, borderRadius: 20, border: `1px solid ${BORDER}`, boxShadow: portalTarget ? "0 4px 24px rgba(26,26,46,0.05)" : "0 20px 50px rgba(26,26,46,0.18)", padding: compact ? "14px 16px" : "18px 20px", height: portalTarget ? undefined : "100%", overflowY: portalTarget ? undefined : "auto", boxSizing: "border-box" }}>
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
-            <div style={{ fontSize: 12.5, color: PRIMARY, fontWeight: 700 }}>
+            <div style={{ fontSize: 12.5, color: phase === "work" ? catColor.text : PRIMARY, fontWeight: 700 }}>
               {phase === "work" ? (maxBlocks > 1 ? `Focus Session · Round ${blocksCompleted + 1} of ${maxBlocks}` : "Focus Session") : "Break"}
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
@@ -735,7 +735,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
               <svg width={ringSize} height={ringSize} viewBox={`0 0 ${ringSize} ${ringSize}`} style={{ transform: "rotate(-90deg)" }}>
                 <circle cx={ringSize / 2} cy={ringSize / 2} r={ringRadius} fill="none" stroke={BORDER} strokeWidth={ringStroke} />
                 <circle
-                  cx={ringSize / 2} cy={ringSize / 2} r={ringRadius} fill="none" stroke={phase === "work" ? PRIMARY_DARK : TONE.soon.text} strokeWidth={ringStroke} strokeLinecap="round"
+                  cx={ringSize / 2} cy={ringSize / 2} r={ringRadius} fill="none" stroke={phase === "work" ? catColor.accent : TONE.soon.text} strokeWidth={ringStroke} strokeLinecap="round"
                   strokeDasharray={2 * Math.PI * ringRadius}
                   strokeDashoffset={2 * Math.PI * ringRadius * (1 - (totalSeconds > 0 ? remaining / totalSeconds : 0))}
                   style={{ transition: "stroke-dashoffset 1s linear" }}
@@ -805,7 +805,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                 onClick={keepGoing}
                 style={{
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%",
-                  padding: compact ? "10px" : "13px", borderRadius: 999, border: "none", background: PRIMARY_DARK, color: "#fff",
+                  padding: compact ? "10px" : "13px", borderRadius: 999, border: "none", background: catColor.text, color: "#fff",
                   fontSize: 14.5, fontWeight: 500, cursor: "pointer", marginBottom: compact ? 8 : 12,
                 }}
               >
@@ -903,7 +903,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                   disabled={finished}
                   style={{
                     flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                    padding: compact ? "10px" : "13px", borderRadius: 999, border: "none", background: phase === "work" ? PRIMARY_DARK : TONE.soon.text, color: "#fff",
+                    padding: compact ? "10px" : "13px", borderRadius: 999, border: "none", background: phase === "work" ? catColor.text : TONE.soon.text, color: "#fff",
                     fontSize: 14.5, fontWeight: 500, opacity: finished ? 0.4 : 1, cursor: finished ? "default" : "pointer",
                   }}
                 >
