@@ -373,10 +373,6 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
   // actually exhausted, or a break ending) — the moment that genuinely wants your
   // attention, paired with a real OS notification (see the effect above).
   const playChime = () => playNotes([{ freq: 880, start: 0 }, { freq: 1174.66, start: 0.18 }]);
-  // A single soft blip marking 20 minutes passing mid-chain — deliberately quieter and
-  // shorter than playChime, and never paired with an OS notification, since the session
-  // is just continuing on its own, not actually asking you to decide anything yet.
-  const playCheckpointChime = () => playNotes([{ freq: 740, start: 0 }]);
   // A brighter three-note ascending run for "you did it" — distinct from the time's-up
   // chime so the two moments don't sound the same.
   const playSuccessChime = () => playNotes([{ freq: 523.25, start: 0 }, { freq: 659.25, start: 0.1 }, { freq: 783.99, start: 0.2 }]);
@@ -393,25 +389,31 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
     });
   };
 
-  // What happens when a countdown hits 0 — on a work round with rounds still left in the
-  // budget, this chains straight into the next one (same roundMinutes length) with no
-  // prompt at all; everything else (the budget's actually exhausted, or a break ending)
-  // stops for real and lets the render below ask what's next.
+  // What happens when a countdown hits 0 — always stops for real now and lets the render
+  // below ask what's next, same as the budget actually being exhausted or a break ending.
+  // Used to chain straight into the next round with no prompt at all whenever the budget
+  // had rounds left — but that assumed you were actually still working the whole round,
+  // which silently isn't always true (stepped away, got distracted, finished early).
+  // Asking first (see keepGoing) costs one tap when you genuinely were still at it, and
+  // saves falsely crediting a round you weren't.
   const resolveZero = () => {
-    if (phase === "work" && !task.done && blocksCompletedRef.current + 1 < maxBlocks) {
-      blocksCompletedRef.current += 1;
-      setBlocksCompleted(blocksCompletedRef.current);
-      playCheckpointChime();
-      const secs = roundMinutes * 60;
-      endTimeRef.current = Date.now() + secs * 1000;
-      setTotalSeconds(secs);
-      setRemaining(secs);
-      persistSession({ totalSeconds: secs, blocksCompleted: blocksCompletedRef.current, running: true, endTime: endTimeRef.current, remaining: secs });
-      return;
-    }
     setRemaining(0);
     setRunning(false);
     persistSession({ running: false, endTime: null, remaining: 0 });
+  };
+
+  // "Keep going" on the mid-budget checkpoint above — does what resolveZero's old
+  // auto-chain used to do unconditionally, now only on an explicit tap.
+  const keepGoing = () => {
+    ensureAudioCtx();
+    blocksCompletedRef.current += 1;
+    setBlocksCompleted(blocksCompletedRef.current);
+    const secs = roundMinutes * 60;
+    endTimeRef.current = Date.now() + secs * 1000;
+    setTotalSeconds(secs);
+    setRemaining(secs);
+    setRunning(true);
+    persistSession({ totalSeconds: secs, blocksCompleted: blocksCompletedRef.current, running: true, endTime: endTimeRef.current, remaining: secs });
   };
 
   useEffect(() => {
@@ -791,12 +793,48 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                 </button>
               )}
             </>
+          ) : finished && phase === "work" && !task.done && blocksCompleted + 1 < maxBlocks ? (
+            // A round just ended with budget still left — checks in instead of silently
+            // chaining into the next one, since that used to just assume you were still
+            // actually working the whole round (see resolveZero/keepGoing above).
+            <>
+              <div style={{ textAlign: "center", fontSize: 13, color: TONE.soon.text, fontWeight: 700, marginTop: compact ? 8 : 0, marginBottom: compact ? 10 : 12 }}>
+                Round {blocksCompleted + 1} done. Still on it?
+              </div>
+              <button
+                onClick={keepGoing}
+                style={{
+                  display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%",
+                  padding: compact ? "10px" : "13px", borderRadius: 999, border: "none", background: PRIMARY_DARK, color: "#fff",
+                  fontSize: 14.5, fontWeight: 500, cursor: "pointer", marginBottom: compact ? 8 : 12,
+                }}
+              >
+                <Play size={16} color="#fff" /> Keep going — {roundMinutes}m more
+              </button>
+              {otherTask && (
+                <button
+                  onClick={() => onSwitchTask?.(otherTask.id, otherTask.title)}
+                  style={{
+                    display: "block", width: "100%", textAlign: "center", marginBottom: compact ? 8 : 10,
+                    padding: compact ? "8px" : "10px", borderRadius: 14, border: `1px solid ${BORDER}`, background: SURFACE, color: PRIMARY_DARK,
+                    fontSize: 12.5, fontWeight: 600, cursor: "pointer",
+                  }}
+                >
+                  Switch to "{otherTask.title}" instead
+                </button>
+              )}
+              <button
+                onClick={startBreak}
+                style={{ display: "block", width: "100%", background: "none", border: "none", padding: compact ? "0 0 8px" : "0 0 10px", fontSize: 12.5, fontWeight: 600, color: MUTED, cursor: "pointer", textDecoration: "underline" }}
+              >
+                Or take a {BREAK_MIN}m break
+              </button>
+            </>
           ) : finished && !task.done ? (
-            // The budget (see maxBlocks/maxSessionMin) is actually exhausted now — this is
-            // the one moment that interrupts and asks you to decide, unlike every round
-            // before it, which just quietly chained into the next one (see resolveZero).
-            // Switching is the headline action when there's something else waiting;
-            // staying on this one — to finish it, or just to rest first — is still right
+            // The budget (see maxBlocks/maxSessionMin) is actually exhausted now — no more
+            // rounds left to offer, unlike the mid-budget checkpoint above. Switching is
+            // the headline action when there's something else waiting; staying on this
+            // one — to finish it, or just to rest first — is still right
             // there, just not what the app leads with.
             <>
               <div style={{ textAlign: "center", fontSize: 13, color: TONE.warn.text, fontWeight: 700, marginTop: compact ? 8 : 0, marginBottom: compact ? 10 : 12 }}>
