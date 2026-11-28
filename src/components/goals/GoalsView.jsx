@@ -22,14 +22,14 @@ const toggleBtn = {
 // invitation. One is picked once per mount (see the lazy useState below), not on every
 // keystroke.
 const GOAL_EXAMPLES = [
-  "Build an art portfolio by the end of the school year",
+  "Build a 10-piece art portfolio",
   "Get in shape for track season",
   "Learn to play three songs on guitar",
   "Start a small business selling something you make",
-  "Raise my GPA this semester",
   "Run a 5k without stopping",
-  "Get into my first-choice college",
+  "Get my driver's license",
   "Launch a podcast with a friend",
+  "Save up for a car",
 ];
 
 export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveGoal, onRenameGoal, onSetGoalDeadline, onAddMilestone, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRenameAction, onSetActionDueDate }) {
