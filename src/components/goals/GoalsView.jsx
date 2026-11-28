@@ -51,10 +51,16 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
   // clear actions up front, not several decisions before you can start typing.
   const [showOptions, setShowOptions] = useState(false);
   const [exampleGoal] = useState(() => GOAL_EXAMPLES[Math.floor(Math.random() * GOAL_EXAMPLES.length)]);
+  // A single light, clearly-optional sub-question instead of folding everything into
+  // the one big outcome box — one thing at a time, easier to answer than one broad
+  // prompt asking for the whole picture at once. Only feeds the AI breakdown (there's
+  // nowhere for it to live on a plain manually-added goal); never required either way.
+  const [why, setWhy] = useState("");
 
   const resetForm = () => {
     setOutcome("");
     setDeadline("");
+    setWhy("");
   };
 
   // The small "Just add it" escape hatch — same input, no AI call, no milestones.
@@ -71,8 +77,13 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
     setPlanning(true);
     setPlanError(null);
     try {
+      // The "why" sub-question folds straight into the same outcome text the planner
+      // already takes — no separate field on its own, just more context for the exact
+      // same call, so milestone order can actually reflect it (see goal-coach-chat's own
+      // system prompt, which reasons about this the same way for the chat path).
+      const outcomeWithWhy = why.trim() ? `${desc}\n\nWhy this matters to them: ${why.trim()}` : desc;
       const { data, error } = await supabase.functions.invoke("generate-goal-plan", {
-        body: { outcome: desc, category },
+        body: { outcome: outcomeWithWhy, category },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
@@ -139,8 +150,19 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
             value={outcome}
             onChange={(e) => setOutcome(e.target.value)}
             placeholder={`e.g. ${exampleGoal}`}
-            rows={3}
+            rows={2}
             style={{ ...inputStyle, width: "100%", resize: "vertical", background: SURFACE, padding: "12px 14px", fontSize: 14.5, borderRadius: 12 }}
+          />
+
+          {/* Light-touch on purpose — a dashed border and a muted placeholder, same
+              "optional, skip it if you want" visual language the Category/deadline
+              toggle below already uses, not a second required field stacked under the
+              first one. */}
+          <input
+            value={why}
+            onChange={(e) => setWhy(e.target.value)}
+            placeholder="Why does this matter to you? (optional)"
+            style={{ ...inputStyle, width: "100%", marginTop: 8, background: SURFACE, border: "1.5px dashed #D1D5DB", fontSize: 13, padding: "9px 12px", borderRadius: 12 }}
           />
 
           <div style={{ display: "flex", gap: 8, marginTop: 16, alignItems: "center", flexWrap: "wrap" }}>
