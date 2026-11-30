@@ -1,0 +1,148 @@
+// Supabase Edge Function: generates ONE milestone (with its own actions) at a time for
+// "Break it down for me" on the Goals page, instead of generate-goal-plan's one-shot
+// "here's the whole thing" approach. The client walks through milestones one by one —
+// review/edit/accept each before asking for the next — rather than reviewing a whole
+// batch after the fact. The first call decides how many milestones this deserves and
+// hands back the first one; every call after that is told the total already decided and
+// asked for the next in line, given what's already been accepted.
+//
+// Deploy with:  supabase functions deploy generate-goal-milestone
+// Requires an ANTHROPIC_API_KEY secret:  supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
+
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+
+const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
+
+const MILESTONE_SCHEMA = {
+  type: "object",
+  properties: {
+    totalMilestones: { type: "integer", description: "How many milestones this whole goal deserves, decided once on the first call and never changed after." },
+    milestone: {
+      type: "object",
+      properties: {
+        title: { type: "string" },
+        actions: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              title: { type: "string" },
+              daysNeeded: { type: "integer", description: "Realistic calendar days this needs end to end, not minutes of focused work — see the prompt." },
+            },
+            required: ["title", "daysNeeded"],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ["title", "actions"],
+      additionalProperties: false,
+    },
+  },
+  required: ["totalMilestones", "milestone"],
+  additionalProperties: false,
+};
+
+type PriorMilestone = { title: string; actions: { title: string }[] };
+
+function buildPrompt(outcome: string, category: string | undefined, priorMilestones: PriorMilestone[], milestoneIndex: number, totalMilestones: number | null) {
+  const priorLine = priorMilestones.length === 0
+    ? "This is the FIRST milestone — nothing's been decided yet."
+    : `Already locked in, in order: ${priorMilestones.map((m, i) => `${i + 1}. "${m.title}" (${m.actions.map((a) => a.title).join(", ") || "no actions yet"})`).join("; ")}. Give the NEXT one in the sequence — don't repeat or overlap with any of these.`;
+
+  const countLine = totalMilestones == null
+    ? "Decide how many milestones this whole goal deserves (3-5 — lean toward 5, each reading like a real project phase in order, for a substantial undertaking: starting a business, building and shipping something, launching a club, a real research or portfolio project; lean toward 3 for something smaller). This number is final — it won't change on later calls, so pick it carefully now."
+    : `The total was already decided as ${totalMilestones}. You're generating milestone ${milestoneIndex} of ${totalMilestones} — echo totalMilestones back unchanged.`;
+
+  return `The user wants to achieve this outcome: "${outcome}"${category ? ` (category: ${category})` : ""}.
+
+You're building this goal's milestones ONE AT A TIME, not all at once — the student reviews and accepts each one before you're asked for the next, so get this one right rather than rushing toward a full plan.
+
+${priorLine}
+
+${countLine}
+
+Order milestones so an early one is reachable within the first week or two — most long-term goals die from losing momentum before the first visible win, not from a bad plan, so don't front the hardest or slowest-to-show-results phase first unless it genuinely has to come first (e.g. it's a hard prerequisite for everything after it).
+
+For the milestone you're giving now: 2-3 next actions (things that could go on a to-do list, not vague advice). Fewer, bigger actions beat many small ones. HARD FLOOR: every action must represent at least 45 minutes of focused work by itself — most should land closer to 1-1.5 hours. Before finalizing each action, sanity-check it: could a person plausibly spend 45+ minutes doing just this? If the honest answer is no, merge it into a bigger adjacent piece of work instead of listing it alone. Concretely too small on their own: "check email", "look something up", "make a list", "read the instructions", "send a message", "set a reminder", "pick a date".
+
+For each action, give daysNeeded — your honest estimate of how many calendar days it needs end to end, not how long one focused sitting on it takes. Most multi-step or wait-on-someone/something actions (drafting something that needs revision, recruiting/outreach, building a guide or handbook, running a multi-day thing) often span several days even if no single session is long — don't default everything to 1. A same-day, one-sitting action (send a form, host an event, make a decision) is genuinely 1. Be honest and varied; this directly controls how far apart due dates land.
+
+Titles matter because they're shown as small chips on a calendar:
+- Milestone title: max ~6 words.
+- Action titles: max ~4-5 words (aim under 30 characters). Lead with a verb ("Book flights", "Email advisor", "Draft outline") — no filler words like "consider" or "try to", no sub-clauses, no trailing detail after a comma or "for"/"about".`;
+}
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  try {
+    const { outcome, category, priorMilestones, milestoneIndex, totalMilestones } = await req.json();
+    if (!outcome || !outcome.trim()) {
+      return new Response(JSON.stringify({ error: "missing outcome" }), { status: 400, headers: corsHeaders });
+    }
+    if (!ANTHROPIC_API_KEY) {
+      return new Response(JSON.stringify({ error: "ANTHROPIC_API_KEY not set" }), { status: 500, headers: corsHeaders });
+    }
+
+    const prompt = buildPrompt(outcome.trim(), category, Array.isArray(priorMilestones) ? priorMilestones : [], milestoneIndex || 1, totalMilestones ?? null);
+
+    // Anthropic's API occasionally returns a transient overloaded_error / 429 —
+    // retry a couple times with backoff before giving up.
+    let res: Response | null = null;
+    let lastErrText = "";
+    for (let attempt = 0; attempt < 3; attempt++) {
+      res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "x-api-key": ANTHROPIC_API_KEY,
+          "anthropic-version": "2023-06-01",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "claude-opus-5",
+          max_tokens: 1200,
+          output_config: {
+            effort: "medium",
+            format: { type: "json_schema", schema: MILESTONE_SCHEMA },
+          },
+          messages: [{ role: "user", content: prompt }],
+        }),
+      });
+
+      if (res.ok) break;
+
+      lastErrText = await res.text();
+      const retryable = res.status === 429 || res.status === 529 || lastErrText.includes("overloaded_error");
+      if (!retryable || attempt === 2) break;
+      await new Promise((r) => setTimeout(r, 600 * (attempt + 1) * (attempt + 1))); // 600ms, 2400ms
+    }
+
+    if (!res || !res.ok) {
+      const friendly = lastErrText.includes("overloaded_error")
+        ? "Claude is a bit overloaded right now. Try again in a few seconds."
+        : lastErrText;
+      return new Response(JSON.stringify({ error: friendly }), { status: 502, headers: corsHeaders });
+    }
+
+    const data = await res.json();
+
+    if (data.stop_reason === "refusal") {
+      return new Response(JSON.stringify({ error: "The request was declined. Try rephrasing the outcome." }), { status: 422, headers: corsHeaders });
+    }
+
+    const textBlock = (data.content || []).find((b: { type: string }) => b.type === "text");
+    if (!textBlock) {
+      return new Response(JSON.stringify({ error: "no milestone returned" }), { status: 502, headers: corsHeaders });
+    }
+
+    const parsed = JSON.parse(textBlock.text);
+    return new Response(JSON.stringify(parsed), { status: 200, headers: { ...corsHeaders, "content-type": "application/json" } });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: String(e) }), { status: 500, headers: corsHeaders });
+  }
+});

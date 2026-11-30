@@ -8,6 +8,7 @@ import { DatePickerButton, EmptyState, FilterPill, SectionHeader } from "../shar
 import FreehandIcon from "../shared/FreehandIcon";
 import GoalCard from "./GoalCard";
 import GoalCoachModal from "./GoalCoachModal";
+import MilestoneBuilderCard from "./MilestoneBuilderCard";
 import ProposalCard from "./ProposalCard";
 
 const toggleBtn = {
@@ -45,7 +46,6 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
   const [outcome, setOutcome] = useState("");
   const [category, setCategory] = useState(defaultCategory || "Personal");
   const [deadline, setDeadline] = useState("");
-  const [planning, setPlanning] = useState(false);
   const [planError, setPlanError] = useState(null);
   const [coachOpen, setCoachOpen] = useState(false);
   // Category + deadline stay tucked behind a toggle by default — one textarea and two
@@ -67,7 +67,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
   // The small "Just add it" escape hatch — same input, no AI call, no milestones.
   const addGoalManually = () => {
     const tt = outcome.trim();
-    if (!tt || planning) return;
+    if (!tt || builderActive) return;
     onAddGoal(tt, category, deadline || null);
     resetForm();
   };
@@ -75,38 +75,102 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
   // The plan this stages for review before anything lands — [{title, category,
   // milestones}], same shape ProposalCard (shared with GoalCoachModal's own chat
   // proposal) already expects. Only ever one entry here (one outcome in, one goal out),
-  // unlike the chat path which can propose several at once.
+  // unlike the chat path which can propose several at once. It's populated either
+  // directly (manual "Just add it" skips this) or once the one-at-a-time builder below
+  // finishes every milestone.
   const [pendingPlan, setPendingPlan] = useState(null);
   const [creatingPlan, setCreatingPlan] = useState(false);
 
-  const breakItDown = async () => {
-    const desc = outcome.trim();
-    if (!desc || planning) return;
-    setPlanning(true);
-    setPlanError(null);
+  // "Break it down for me" builds milestones ONE AT A TIME instead of handing back a
+  // whole plan to review after the fact — each one is reviewed/edited/accepted before
+  // the next gets generated, so a wrong direction gets caught right where it happens
+  // instead of buried in a five-milestone wall of text. `builderDesc`/`builderCategory`
+  // freeze the outcome/category this builder is for (the form underneath is hidden
+  // while it's active, but freezing avoids any surprise if that ever changes); the full
+  // goal still gets one last ProposalCard review once every milestone's been accepted.
+  const [builderActive, setBuilderActive] = useState(false);
+  const [builderDesc, setBuilderDesc] = useState("");
+  const [builderCategory, setBuilderCategory] = useState("");
+  const [builderOutcomeText, setBuilderOutcomeText] = useState("");
+  const [builderAccepted, setBuilderAccepted] = useState([]);
+  const [builderTotal, setBuilderTotal] = useState(null);
+  const [builderCurrent, setBuilderCurrent] = useState(null);
+  const [builderLoading, setBuilderLoading] = useState(false);
+  const [builderError, setBuilderError] = useState(null);
+
+  const fetchNextMilestone = async (outcomeText, cat, prior, total) => {
+    setBuilderLoading(true);
+    setBuilderError(null);
     try {
-      // The "why" sub-question folds straight into the same outcome text the planner
-      // already takes — no separate field on its own, just more context for the exact
-      // same call, so milestone order can reflect it (see goal-coach-chat's own system
-      // prompt, which reasons about this the same way for the chat path).
-      const outcomeWithWhy = why.trim() ? `${desc}\n\nWhy this matters to them: ${why.trim()}` : desc;
-      const { data, error } = await supabase.functions.invoke("generate-goal-plan", {
-        body: { outcome: outcomeWithWhy, category },
+      const { data, error } = await supabase.functions.invoke("generate-goal-milestone", {
+        body: {
+          outcome: outcomeText,
+          category: cat,
+          priorMilestones: prior.map((m) => ({ title: m.title, actions: (m.actions || []).map((a) => ({ title: a.title })) })),
+          milestoneIndex: prior.length + 1,
+          totalMilestones: total,
+        },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      const milestones = data?.milestones || [];
-      if (milestones.length === 0) throw new Error("No plan came back. Try rephrasing.");
-      // Used to create everything the instant the plan came back, with no chance to fix
-      // a wrong step or drop one before it landed — this stages it for review instead
-      // (same ProposalCard the chat path already uses), same "nothing lands until you
-      // confirm" rule BreakdownPreviewModal uses for tasks.
-      setPendingPlan({ goals: [{ title: desc, category, milestones }] });
+      if (!data?.milestone) throw new Error("No milestone came back. Try again.");
+      setBuilderTotal((t) => t ?? data.totalMilestones ?? prior.length + 1);
+      setBuilderCurrent(data.milestone);
     } catch (e) {
-      setPlanError(e.message || "Couldn't reach the planner. It may not be set up yet.");
+      setBuilderError(e.message || "Couldn't reach the planner. It may not be set up yet.");
     } finally {
-      setPlanning(false);
+      setBuilderLoading(false);
     }
+  };
+
+  const breakItDown = () => {
+    const desc = outcome.trim();
+    if (!desc || builderActive) return;
+    // The "why" sub-question folds straight into the same outcome text the planner
+    // already takes — no separate field on its own, just more context for the exact
+    // same call, so milestone order can reflect it (see goal-coach-chat's own system
+    // prompt, which reasons about this the same way for the chat path).
+    const outcomeWithWhy = why.trim() ? `${desc}\n\nWhy this matters to them: ${why.trim()}` : desc;
+    setPlanError(null);
+    setBuilderActive(true);
+    setBuilderDesc(desc);
+    setBuilderCategory(category);
+    setBuilderOutcomeText(outcomeWithWhy);
+    setBuilderAccepted([]);
+    setBuilderTotal(null);
+    setBuilderCurrent(null);
+    fetchNextMilestone(outcomeWithWhy, category, [], null);
+  };
+
+  const setBuilderTitle = (title) => setBuilderCurrent((m) => ({ ...m, title }));
+  const setBuilderActionTitle = (ai, title) =>
+    setBuilderCurrent((m) => ({ ...m, actions: m.actions.map((a, i) => (i !== ai ? a : { ...a, title })) }));
+  const removeBuilderAction = (ai) => setBuilderCurrent((m) => ({ ...m, actions: m.actions.filter((_, i) => i !== ai) }));
+
+  const acceptMilestone = () => {
+    if (!builderCurrent) return;
+    const next = [...builderAccepted, builderCurrent];
+    setBuilderAccepted(next);
+    setBuilderCurrent(null);
+    if (builderTotal && next.length >= builderTotal) {
+      // Every milestone's been individually accepted — one last full-goal look before
+      // anything actually gets created, same ProposalCard + confirmPlan path the plain
+      // batch flow (and the chat coach) already use.
+      setPendingPlan({ goals: [{ title: builderDesc, category: builderCategory, milestones: next }] });
+      setBuilderActive(false);
+    } else {
+      fetchNextMilestone(builderOutcomeText, builderCategory, next, builderTotal);
+    }
+  };
+
+  const regenerateMilestone = () => fetchNextMilestone(builderOutcomeText, builderCategory, builderAccepted, builderTotal);
+
+  const discardBuilder = () => {
+    setBuilderActive(false);
+    setBuilderCurrent(null);
+    setBuilderAccepted([]);
+    setBuilderTotal(null);
+    setBuilderError(null);
   };
 
   const updatePlanGoals = (updater) => setPendingPlan((p) => ({ goals: updater(p.goals) }));
@@ -160,7 +224,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
   // of things you're actually pushing on. The add card just quietly stops showing up
   // rather than surfacing a "you've hit your limit" message.
   const atGoalLimit = goals.length >= 5;
-  const canAct = outcome.trim().length > 0 && !planning;
+  const canAct = outcome.trim().length > 0 && !builderActive;
 
   return (
     <div>
@@ -201,6 +265,23 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
               onCreate={confirmPlan}
               onDismiss={() => setPendingPlan(null)}
               dismissLabel="Discard"
+            />
+          ) : builderActive ? (
+            // "Break it down for me" builds milestones one at a time instead of handing
+            // back a whole plan — review/edit/accept each here before the next gets
+            // generated; the full goal above still gets one last look once they're all in.
+            <MilestoneBuilderCard
+              milestone={builderCurrent}
+              loading={builderLoading}
+              error={builderError}
+              acceptedCount={builderAccepted.length}
+              total={builderTotal}
+              onSetTitle={setBuilderTitle}
+              onSetActionTitle={setBuilderActionTitle}
+              onRemoveAction={removeBuilderAction}
+              onAccept={acceptMilestone}
+              onRegenerate={regenerateMilestone}
+              onDiscard={discardBuilder}
             />
           ) : (
           <>
@@ -256,7 +337,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
               className="btn-primary"
               style={{ ...primaryBtn, opacity: canAct ? 1 : 0.4, cursor: canAct ? "pointer" : "default" }}
             >
-              {planning ? "Breaking it down..." : "Break it down for me"}
+              Break it down for me
             </button>
           </div>
 
