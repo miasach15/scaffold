@@ -265,11 +265,20 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
   // to, so it never just shuffles the problem around.
   const eventsRef = useRef(events);
   useEffect(() => { eventsRef.current = events; }, [events]);
+  // Which task was just put on which day by the person themselves (clicking a date
+  // field, "move to today" — see setTaskDateManual below), so the rebalance pass never
+  // immediately bumps a deliberately-chosen day right back off just because it reruns
+  // on every task change, including the one that manual edit itself just made.
+  const manualTaskDatePins = useRef(new Map());
+  const setTaskDateManual = useCallback((id, date) => {
+    manualTaskDatePins.current.set(id, date);
+    return setTaskDate(id, date);
+  }, [setTaskDate]);
   const runOverloadRebalance = useCallback(async () => {
     if (!profile) return;
     const dayHours = Math.max(0, (profile.whatnowWindowEnd ?? 21) - (profile.whatnowWindowStart ?? 9));
     const capacityMinutes = Math.max(0, dayHours * 60 - (profile.afterSchoolBufferMinutes ?? 0));
-    const ops = planOverloadRebalance(tasksRef.current, eventsRef.current, eduItemsRef.current, capacityMinutes, toISO(new Date()));
+    const ops = planOverloadRebalance(tasksRef.current, eventsRef.current, eduItemsRef.current, capacityMinutes, toISO(new Date()), manualTaskDatePins.current);
     if (ops.length === 0) return;
     await applyOverloadRebalance(ops, setTaskDate);
   }, [profile, setTaskDate]);
@@ -1312,7 +1321,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
             onSetCategory={setTaskCategory}
             onRemove={requestRemoveTask}
             onOpenTaskDetail={openTaskDetail}
-            onSetDate={setTaskDate}
+            onSetDate={setTaskDateManual}
             onRescheduleTask={rescheduleTask}
             onSetStart={setTaskStart}
             onUpdateGroupDueDate={updateGroupDueDate}
@@ -1567,7 +1576,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
           onToggleDone={setTaskDone}
           onRemove={requestRemoveTask}
           onOpenFocus={openFocus}
-          onSetDate={setTaskDate}
+          onSetDate={setTaskDateManual}
           onSetStart={setTaskStart}
           onSetDuration={setTaskDuration}
           onSetNotes={setTaskNotes}

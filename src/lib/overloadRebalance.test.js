@@ -45,6 +45,27 @@ describe("planOverloadRebalance — never moves the mandatory day-before-deadlin
     expect(ops[0].toDate).not.toBe("2026-09-15");
   });
 
+  it("never moves a session sitting exactly where someone just manually dated it", () => {
+    const tasks = [
+      { id: "a", date: "2026-09-15", duration: 90, done: false, start: null, groupId: "g1", groupDueDate: "2026-09-25" },
+      { id: "busy", date: "2026-09-15", duration: 500, done: false, start: null },
+    ];
+    const manualPins = new Map([["a", "2026-09-15"]]);
+    const ops = planOverloadRebalance(tasks, [], [], 400, "2026-09-10", manualPins);
+    expect(ops).toEqual([]);
+  });
+
+  it("still moves it once it's no longer sitting on the pinned date (pin only protects that exact day)", () => {
+    const tasks = [
+      { id: "a", date: "2026-09-16", duration: 90, done: false, start: null, groupId: "g1", groupDueDate: "2026-09-25" },
+      { id: "busy", date: "2026-09-16", duration: 500, done: false, start: null },
+    ];
+    // Pin remembers an older date that no longer matches where the task actually is.
+    const manualPins = new Map([["a", "2026-09-15"]]);
+    const ops = planOverloadRebalance(tasks, [], [], 400, "2026-09-10", manualPins);
+    expect(ops.some((op) => op.taskId === "a")).toBe(true);
+  });
+
   it("never pulls an overloaded future session back to today just because today is empty", () => {
     // Today (09-10) has nothing scheduled at all — the emptiest day in the whole
     // window — but the overloaded session is on 09-15. It should only ever move

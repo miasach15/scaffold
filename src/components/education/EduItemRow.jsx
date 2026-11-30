@@ -33,7 +33,13 @@ export default function EduItemRow({ item, col, onToggleDone, onRemove, onOpen, 
           )}
         </div>
       </button>
-      {tag ? <div style={{ fontSize: 11, color: "#93A0AD", fontWeight: 600 }}>{tag}</div> : <UrgencyBadge iso={item.dueDate} done={item.done} leadDays={2} />}
+      {tag ? (
+        <div style={{ fontSize: 11, color: "#93A0AD", fontWeight: 600 }}>{tag}</div>
+      ) : (
+        <button onClick={onOpen} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", flexShrink: 0 }}>
+          <UrgencyBadge iso={item.dueDate} done={item.done} leadDays={2} />
+        </button>
+      )}
       {confirmDelete ? (
         <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
           <button onClick={() => onRemove(item.id, "one")} style={{ ...ghostBtn, fontSize: 10.5, padding: "4px 8px" }}>This one</button>

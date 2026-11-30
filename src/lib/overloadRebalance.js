@@ -30,7 +30,7 @@ function loadByDate(tasks, events, todayISO) {
 // doesn't help anyone. Plans at most one move per overloaded day per call — call again
 // after applying (the reactive effect in App.jsx does, since it re-runs whenever tasks
 // change) to keep resolving a day that's still over after one move.
-export function planOverloadRebalance(tasks, events, eduItems, capacityMinutes, todayISO) {
+export function planOverloadRebalance(tasks, events, eduItems, capacityMinutes, todayISO, manualPins) {
   if (!capacityMinutes || capacityMinutes <= 0) return [];
   const load = loadByDate(tasks, events, todayISO);
   const eduDueById = new Map((eduItems || []).map((e) => [e.id, e.dueDate]));
@@ -43,9 +43,14 @@ export function planOverloadRebalance(tasks, events, eduItems, capacityMinutes, 
     // before its own deadline (see assessmentStudyDates' and Homework's "always the
     // night before, no matter what" rules elsewhere). Without this, a crowded calendar
     // could silently bump that mandatory last session to some other day, breaking that
-    // guarantee the moment it actually mattered.
+    // guarantee the moment it actually mattered. Also never move one sitting exactly
+    // where someone just manually put it (see App.jsx's setTaskDateManual) — this pass
+    // reruns on every task change, including the change a manual edit itself just made,
+    // so without this a deliberately-chosen day it is picked immediately bumps it
+    // right back off, reading as the date silently correcting itself to something else.
     const movable = (tasks || []).filter((t) => {
       if (!(t.date === date && !t.done && t.start == null && (t.groupId || t.eduId))) return false;
+      if (manualPins && manualPins.get(t.id) === t.date) return false;
       const deadline = t.groupDueDate || (t.eduId ? eduDueById.get(t.eduId) : null);
       return !deadline || t.date !== dayBefore(deadline);
     });
