@@ -205,7 +205,12 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   // A "break it down" project always collapses to ONE row here — the earliest step
   // that's still undone, whether that step's own work day is today or has already
   // slipped by — never two rows for the same project because a later step also
-  // happens to be scheduled for today. Same collapsing Tasks' Today section gives it.
+  // happens to be scheduled for today. Same collapsing Tasks' Today section gives it,
+  // including showing the row the whole time the project is active (not just once its
+  // next step's own work day arrives) — this used to only check due-today/overdue,
+  // which meant a breakdown you were actively working on could show on Tasks' Today
+  // glance but disappear entirely from here until its next step's day actually came
+  // around, the two pages disagreeing on both what's there and what order it's in.
   const activeGroupSteps = {};
   tasks.forEach((t) => {
     if (!t.groupId || t.done) return;
@@ -216,7 +221,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
       const sorted = steps.slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
       return { next: sorted[0], otherSteps: sorted.slice(1) };
     })
-    .filter(({ next }) => next && next.date && next.date <= todayISO)
+    .filter(({ next }) => !!next)
     // Which STEP is next is picked by its own work day (just above) — but the row
     // itself normally sorts/shows a badge for the project's overall due date instead,
     // same as eduSessionItems below, so both land by how urgent the real deadline
