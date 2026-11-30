@@ -235,9 +235,14 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
   // date is sooner. A manual drag from Dashboard wins over all of that too (same
   // freshness check every page's sort uses), so a reorder shows up the same way
   // everywhere it's dragged from, not just on the page it happened on.
-  const sortedAll = [...taskItems, ...groupItems, ...eduSessionItems, ...eduDeadlineItems, ...goalItems].sort((a, b) =>
+  const sortedAll = [...taskItems, ...groupItems, ...eduSessionItems, ...eduDeadlineItems].sort((a, b) =>
     compareTaskPriority(a, b, todayISO)
   );
+  // Goal items always trail behind every real task, regardless of how soon they're due —
+  // same rule Dashboard's "Anytime today" enforces (see its own goalUntimedItems push).
+  // Appended after the sort, not folded into it, so a goal due today can't outrank a real
+  // task the way compareTaskPriority alone would let it — same list, same order either page.
+  sortedAll.push(...goalItems);
   // Capped at VISIBLE_CAP, same as before — except a must-show item (see mustShowCutoff
   // above, and a breakdown's own row, which always represents real current work) is never
   // one of the ones trimmed off. The cap still limits how many less-pressing items pad the
