@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, ChevronsRight, Plus } from "lucide-react";
+import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
-import { formatShortDate } from "../../lib/dateHelpers";
+import { formatShortDate, getLocalToday } from "../../lib/dateHelpers";
 import { deleteBtn, ghostBtn, inputStyle, primaryBtn } from "../../lib/styles";
 import { EmptyState } from "../shared/Misc";
 import GradeRow from "./GradeRow";
@@ -34,6 +34,18 @@ function pointsPercent(items, mode = "sum") {
 // counting by points same as always. A class with nothing weighted at all behaves
 // exactly like plain total points; add one weight anywhere and everything else keeps
 // working the same way around it, instead of needing to convert the whole class over.
+// An item that's been due for a while with no score ever filled in doesn't keep
+// nagging the current term's lists forever — it rolls itself into "next term"
+// automatically (see ClassCard's nextTermItems), on the theory that a grade that's
+// genuinely still coming would have shown up by its own due date, not sometime after.
+// Filling in a score at any point (even after it's rolled over) pulls it right back
+// out, since this is computed fresh from (dueDate, score) rather than a flag someone
+// has to remember to clear — there's nothing to "undo". Due TODAY still gets the full
+// day before this applies, same grace every other due-date check in the app gives.
+export function hasRolledToNextTerm(item, todayISO) {
+  return !!item.dueDate && item.dueDate < todayISO && !(item.scoreEarned != null && item.scorePossible > 0);
+}
+
 export function classPercent(items, categories) {
   const scored = items.filter((i) => i.scoreEarned != null && i.scorePossible > 0);
   if (scored.length === 0) return null;
@@ -82,7 +94,6 @@ export default function ClassCard({
   onSetScore,
   onSetItemCategory,
   onSetItemWeight,
-  onSetItemNextTerm,
   onRemoveItem,
 }) {
   const CATEGORY_COLORS = useCategoryColors();
@@ -111,14 +122,15 @@ export default function ClassCard({
   // Only items from the ACTIVE term count toward the current grade — see useGrades' endTerm,
   // called from GradesView's page-level "End term" button. No boundary ever set means every
   // item still counts, same as before terms existed.
-  // An item flagged "next term" (see onSetItemNextTerm below) is excluded the same way
-  // one dated before the boundary is — it's showing up early, before the class's current
-  // term has actually been ended.
-  const activeItems = items.filter((i) => !i.nextTerm);
-  const nextTermItems = items.filter((i) => i.nextTerm).sort((a, b) => (a.dueDate || "").localeCompare(b.dueDate || ""));
-  const currentTermItems = cls?.currentTermStartedAt
-    ? activeItems.filter((i) => !i.dueDate || i.dueDate >= cls.currentTermStartedAt)
-    : activeItems;
+  const todayISO = getLocalToday();
+  const withinTerm = cls?.currentTermStartedAt
+    ? items.filter((i) => !i.dueDate || i.dueDate >= cls.currentTermStartedAt)
+    : items;
+  // Past due with no score ever filled in rolls into "next term" on its own (see
+  // hasRolledToNextTerm above) instead of needing a manual push — excluded from the
+  // current term's lists the same way an item dated before the boundary is.
+  const nextTermItems = withinTerm.filter((i) => hasRolledToNextTerm(i, todayISO)).sort((a, b) => (a.dueDate || "").localeCompare(b.dueDate || ""));
+  const currentTermItems = withinTerm.filter((i) => !hasRolledToNextTerm(i, todayISO));
   const gradedItems = currentTermItems.filter((i) => i.done).sort((a, b) => b.dueDate.localeCompare(a.dueDate));
   const pendingItems = currentTermItems.filter((i) => !i.done && i.dueDate);
   const overallPct = classPercent(gradedItems, categories);
@@ -302,7 +314,6 @@ export default function ClassCard({
                   onSetScore={onSetScore}
                   onSetCategory={onSetItemCategory}
                   onSetItemWeight={onSetItemWeight}
-                  onSetNextTerm={onSetItemNextTerm}
                   onRemove={onRemoveItem}
                 />
               ))}
@@ -378,17 +389,6 @@ export default function ClassCard({
                         aria-label={`${it.title} own weight percent`}
                         style={{ ...inputStyle, width: 72, fontSize: 13, padding: "7px 9px" }}
                       />
-                      {onSetItemNextTerm && (
-                        <button
-                          onClick={() => onSetItemNextTerm(it.id, true)}
-                          title="Actually for next term — don't count it toward this one"
-                          aria-label={`Move ${it.title} to next term`}
-                          className="btn-nextterm"
-                          style={{ background: "none", border: "none", cursor: "pointer", color: "#93A0AD", padding: 4, display: "flex" }}
-                        >
-                          <ChevronsRight size={15} strokeWidth={2.25} />
-                        </button>
-                      )}
                     </div>
                   );
                 })}
@@ -396,25 +396,24 @@ export default function ClassCard({
             </div>
           )}
 
-          {/* An item flagged above drops out of every current-term list (see activeItems)
-              — this is the one place it still shows, so flagging it isn't a one-way trip
-              into invisibility. Ending the term clears the flag automatically (see
-              App.jsx's endGradeTerm) once the boundary itself correctly covers it. */}
-          {nextTermItems.length > 0 && onSetItemNextTerm && (
+          {/* Rolled here on its own (see hasRolledToNextTerm) once it went unscored past
+              its due date — not a one-way trip into invisibility, since adding a score
+              right here is exactly what pulls it back into Grades above. */}
+          {nextTermItems.length > 0 && (
             <div style={{ marginTop: 18, borderTop: "1px solid #F0F0F0", paddingTop: 16 }}>
-              <div style={{ fontSize: 12.5, fontWeight: 700, color: "#93A0AD", marginBottom: 10 }}>Flagged for next term — not counted yet</div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {nextTermItems.map((it) => (
-                  <div key={it.id} style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                    <div style={{ flex: "1 1 140px", minWidth: 0, fontSize: 14, color: "#93A0AD", wordBreak: "break-word" }}>{it.title}</div>
-                    <button
-                      onClick={() => onSetItemNextTerm(it.id, false)}
-                      title="Move this back into the current term"
-                      style={{ background: "none", border: "none", cursor: "pointer", color: col.text, fontSize: 12.5, fontWeight: 700 }}
-                    >
-                      Undo
-                    </button>
-                  </div>
+              <div style={{ fontSize: 12.5, fontWeight: 700, color: "#93A0AD", marginBottom: 10 }}>Carried to next term — never got a score</div>
+              <div>
+                {nextTermItems.map((item) => (
+                  <GradeRow
+                    key={item.id}
+                    item={item}
+                    col={col}
+                    categories={categories}
+                    onSetScore={onSetScore}
+                    onSetCategory={onSetItemCategory}
+                    onSetItemWeight={onSetItemWeight}
+                    onRemove={onRemoveItem}
+                  />
                 ))}
               </div>
             </div>

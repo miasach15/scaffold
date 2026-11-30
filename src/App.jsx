@@ -87,7 +87,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
   const { goals, addGoal, removeGoal, renameGoal, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setActionDone, removeAction, renameAction, setActionDueDate, renameCategoryEverywhere: renameCategoryInGoals } = useGoals(userId, tasks, events);
   const { habits, loading: habitsLoading, addHabit, addHabitsBulk, removeHabit, setDone: setHabitDone } = useHabits(userId);
   const { lists, addList, removeList, renameList, addItem: addListItem, setItemDone: setListItemDone, removeItem: removeListItem, renameItem: renameListItem } = useLists(userId);
-  const { eduItems, loading: eduItemsLoading, addEduItems, setDone: setEduDoneRaw, removeItem: removeEduItemRaw, restoreItems: restoreEduItems, setScore: setEduScore, setGradeCategory: setEduGradeCategory, setItemWeight: setEduItemWeight, setDeadline: setEduDeadlineRaw, setFlexible: setEduFlexible, setNextTerm: setEduNextTerm, clearNextTermFlags, setSubject: setEduSubject } = useEduItems(userId);
+  const { eduItems, loading: eduItemsLoading, addEduItems, setDone: setEduDoneRaw, removeItem: removeEduItemRaw, restoreItems: restoreEduItems, setScore: setEduScore, setGradeCategory: setEduGradeCategory, setItemWeight: setEduItemWeight, setDeadline: setEduDeadlineRaw, setFlexible: setEduFlexible, setSubject: setEduSubject } = useEduItems(userId);
   // A little celebration the moment a whole assignment actually finishes — not a mini-
   // step, not a session, the deadline itself going from not-done to done, however that
   // happens (the deadline row's own checkbox, the auto-complete cascade once every
@@ -102,17 +102,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
     }
     return setEduDoneRaw(id, done);
   };
-  const { classes: gradeClasses, ensureClass: ensureGradeClass, endTerm: endGradeTermRaw, addCategory: addGradeCategory, renameCategory: renameGradeCategory, setCategoryWeight: setGradeCategoryWeight, setCategoryScoreMode: setGradeCategoryScoreMode, removeCategory: removeGradeCategory, removeClass: removeGradeClass } = useGrades(userId);
-  // Ending a term moves that class's active-term boundary to today, so anything flagged
-  // "next term" for THIS class no longer needs the flag — the boundary itself now
-  // correctly includes it going forward. Without this, an item flagged ahead of time
-  // would keep getting excluded forever, from the very term it was flagged for.
-  const endGradeTerm = async (classId, payload) => {
-    await endGradeTermRaw(classId, payload);
-    const subject = gradeClasses.find((c) => c.id === classId)?.subject;
-    const flaggedIds = eduItems.filter((e) => e.nextTerm && e.subject === subject).map((e) => e.id);
-    if (flaggedIds.length > 0) await clearNextTermFlags(flaggedIds);
-  };
+  const { classes: gradeClasses, ensureClass: ensureGradeClass, endTerm: endGradeTerm, addCategory: addGradeCategory, renameCategory: renameGradeCategory, setCategoryWeight: setGradeCategoryWeight, setCategoryScoreMode: setGradeCategoryScoreMode, removeCategory: removeGradeCategory, removeClass: removeGradeClass } = useGrades(userId);
   // One instance for the whole session (not one inside Settings, which would only exist
   // while that modal happens to be open) — so a stale/missing subscription self-heals as
   // soon as the profile loads, not only on the rare occasion someone opens Settings and
@@ -1134,11 +1124,6 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
            state to reveal it with. */
         .hoverable .btn-delete { opacity: 0.35; transition: opacity .15s ease; }
         .hoverable:hover .btn-delete, .hoverable:focus-within .btn-delete { opacity: 1; }
-        /* "Next term" is a rare correction, not something every row needs shouting at
-           you — same dim-until-you're-looking treatment as the delete × above, so a
-           list of grades doesn't read as a wall of pill buttons. */
-        .hoverable .btn-nextterm { opacity: 0.3; transition: opacity .15s ease; }
-        .hoverable:hover .btn-nextterm, .hoverable:focus-within .btn-nextterm { opacity: 1; }
         .hoverable:hover { box-shadow: 0 4px 16px rgba(15,23,42,0.08) !important; }
         @keyframes checkboxPingOut { 0% { opacity: 0.55; transform: scale(0.8); } 100% { opacity: 0; transform: scale(1.9); } }
         /* The backdrop itself (.sheet-overlay) now appears at full strength instantly,
@@ -1408,7 +1393,6 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
             onSetScore={setEduScore}
             onSetItemCategory={setEduGradeCategory}
             onSetItemWeight={setEduItemWeight}
-            onSetItemNextTerm={setEduNextTerm}
             onRemoveItem={removeEduItem}
             onEnsureClass={ensureGradeClass}
           />

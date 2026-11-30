@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { getLocalToday } from "../../lib/dateHelpers";
 import { ghostBtn, inputStyle, primaryBtn } from "../../lib/styles";
 import { AddRow, EmptyState, SectionHeader } from "../shared/Misc";
-import ClassCard, { classPercent } from "./ClassCard";
+import ClassCard, { classPercent, hasRolledToNextTerm } from "./ClassCard";
 
 const NO_SUBJECT_KEY = "";
 const NO_SUBJECT_LABEL = "No subject";
@@ -21,7 +22,6 @@ export default function GradesView({
   onSetScore,
   onSetItemCategory,
   onSetItemWeight,
-  onSetItemNextTerm,
   onRemoveItem,
   onEnsureClass,
 }) {
@@ -36,9 +36,10 @@ export default function GradesView({
   // "End term" button can lock in every class at once instead of making you click through
   // each card. A class with nothing scored this term yet is left out: there's nothing real
   // to lock in, and endTerm requires a finalPercent.
+  const todayISO = getLocalToday();
   const classPercents = {};
   classes.forEach((c) => {
-    const subjectItems = itemsBySubject(c.subject).filter((i) => !i.nextTerm);
+    const subjectItems = itemsBySubject(c.subject).filter((i) => !hasRolledToNextTerm(i, todayISO));
     const currentTermItems = c.currentTermStartedAt
       ? subjectItems.filter((i) => !i.dueDate || i.dueDate >= c.currentTermStartedAt)
       : subjectItems;
@@ -139,7 +140,6 @@ export default function GradesView({
             onSetScore={onSetScore}
             onSetItemCategory={onSetItemCategory}
             onSetItemWeight={onSetItemWeight}
-            onSetItemNextTerm={onSetItemNextTerm}
             onRemoveItem={onRemoveItem}
           />
         ))

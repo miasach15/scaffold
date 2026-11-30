@@ -2,7 +2,7 @@
 // two only diverge when a category's items carry unequal point totals, which is exactly
 // the case that motivated adding the toggle in the first place.
 import { describe, it, expect } from "vitest";
-import { classPercent } from "./ClassCard";
+import { classPercent, hasRolledToNextTerm } from "./ClassCard";
 
 const item = (id, earned, possible, categoryId) => ({ id, scoreEarned: earned, scorePossible: possible, gradeCategoryId: categoryId, itemWeight: null });
 
@@ -38,5 +38,29 @@ describe("classPercent — category score_mode", () => {
     ];
     // (99.0 * 0.5) + (99.5 * 0.5) = 99.25, rounded to one decimal
     expect(classPercent(items, categories)).toBe(99.3);
+  });
+});
+
+describe("hasRolledToNextTerm — automatic, no manual flag", () => {
+  const todayISO = "2026-11-30";
+
+  it("rolls over an item that's overdue with no score ever filled in", () => {
+    expect(hasRolledToNextTerm({ dueDate: "2026-11-29", scoreEarned: null, scorePossible: null }, todayISO)).toBe(true);
+  });
+
+  it("does not roll over an item due today — still gets the full day", () => {
+    expect(hasRolledToNextTerm({ dueDate: todayISO, scoreEarned: null, scorePossible: null }, todayISO)).toBe(false);
+  });
+
+  it("does not roll over an item that's overdue but already has a score", () => {
+    expect(hasRolledToNextTerm({ dueDate: "2026-11-29", scoreEarned: 18, scorePossible: 20 }, todayISO)).toBe(false);
+  });
+
+  it("does not roll over an item with no due date at all", () => {
+    expect(hasRolledToNextTerm({ dueDate: null, scoreEarned: null, scorePossible: null }, todayISO)).toBe(false);
+  });
+
+  it("does not roll over an item scored 0/possible (a real, filled-in zero still counts)", () => {
+    expect(hasRolledToNextTerm({ dueDate: "2026-11-29", scoreEarned: 0, scorePossible: 20 }, todayISO)).toBe(false);
   });
 });
