@@ -8,7 +8,6 @@ import { inputStyle, primaryBtn } from "../../lib/styles";
 import { AddRow, DatePickerButton, EmptyState, FilterPill, SectionHeader, SubHeader } from "../shared/Misc";
 import BreakdownPreviewModal from "../shared/BreakdownPreviewModal";
 import EduItemRow from "./EduItemRow";
-import EduSessionsModal from "./EduSessionsModal";
 import WorkItemRow from "./WorkItemRow";
 import { SURFACE } from "../../lib/constants";
 
@@ -25,18 +24,18 @@ export default function EducationView({
   onAddEduItem,
   onSetEduDone,
   onRemoveEduItem,
-  onAddSession,
   onRemoveSession,
-  onSetSessionNotes,
   onSetSessionDone,
   onCheckOffStep,
   onCheckOffNoteStep,
-  onUpdateDeadline,
-  onSetFlexible,
-  onSetSubject,
   onOpenFocus,
   educationCategory,
   gradeClasses,
+  // The step-editor popup (see EduSessionsModal) now opens from Calendar too — not just
+  // this page's own rows — so which item it's open for lives in App.jsx, one instance
+  // for the whole app instead of a second copy that'd only ever work from here. Only
+  // the setter is needed here (to open it); App.jsx itself renders the modal.
+  setEditingEduId,
 }) {
   // One color for everything on this page — whatever you've actually set your School
   // category color to in Settings, not a fixed built-in tint.
@@ -44,9 +43,6 @@ export default function EducationView({
   const eduCol = CATEGORY_COLORS[educationCategory] || CATEGORY_COLORS.School || CATEGORY_COLORS.Personal;
 
   const [title, setTitle] = useState("");
-  const [editingEduId, setEditingEduId] = useState(null);
-  const [sessionBreakingDown, setSessionBreakingDown] = useState(false);
-  const [sessionBreakdownError, setSessionBreakdownError] = useState(null);
 
   const [type, setType] = useState("Assignment");
   const [subject, setSubject] = useState("");
@@ -232,57 +228,6 @@ export default function EducationView({
     onAddEduItem(title.trim(), type, subject, dueDate, dueTime ? timeToDecimal(dueTime) : null, pendingPlan.repeatValue, { schedule: pendingPlan.schedule, previewItems: pendingPlan.items }, flexible);
     setPendingPlan(null);
     resetAddForm();
-  };
-
-  // one-click quick add from the day picker: every quick-added session is all-day,
-  // regardless of type — a timed default (previously 5pm for Assessments) just meant an
-  // extra edit every time.
-  const quickAddSession = (eduId, date) => {
-    const item = eduItems.find((e) => e.id === eduId);
-    if (!item || !date) return;
-    const sessionTitle = item.type === "Assessment" ? `Study: ${item.title}` : item.type === "Homework" ? `Finish: ${item.title}` : `Work on: ${item.title}`;
-    onAddSession(eduId, sessionTitle, date, "17:00", 60, true);
-  };
-
-  // Replaces every existing session/sub-task for this item with a fresh AI-generated
-  // plan — same planner the "Break it down with AI" flow at creation uses. Assignment-only
-  // (see EduSessionsModal, which only offers this button for that type) — an Assessment's
-  // schedule always goes through assessmentStudyDates instead, so there's no AI re-plan
-  // path for it to begin with.
-  const breakDownExisting = async (item, details) => {
-    if (!details.trim() || sessionBreakingDown) return;
-    setSessionBreakingDown(true);
-    setSessionBreakdownError(null);
-    try {
-      const todayISOForHint = toISO(new Date());
-      const lastWorkDayForHint = dayBefore(item.dueDate);
-      const startISOForHint = item.dueDate > todayISOForHint ? todayISOForHint : item.dueDate;
-      const endISOForHint = lastWorkDayForHint < startISOForHint ? startISOForHint : lastWorkDayForHint;
-      const stepHint = dateRangeISO(startISOForHint, endISOForHint).length;
-      const { data, error } = await supabase.functions.invoke("generate-assignment-plan", {
-        body: { title: item.title, type: item.type, details: details.trim(), dueDate: item.dueDate, stepHint },
-      });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      const steps = (data?.steps || []).filter((s) => s.title).map((s) => ({ ...s, title: sanitizeStepTitle(s.title) }));
-      if (steps.length === 0) throw new Error("No steps came back. Try adding more detail.");
-      const todayISOForPlan = toISO(new Date());
-      const startISO = item.dueDate > todayISOForPlan ? todayISOForPlan : item.dueDate;
-      const lastWorkDay = dayBefore(item.dueDate);
-      const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
-      const dates = distributeDatesByLoad(startISO, endISO, steps.length, tasks, events);
-      tasks.filter((t) => t.eduId === item.id).forEach((t) => onRemoveSession(t.id));
-      // Each step's own minutes estimate (see generate-assignment-plan), clamped to the
-      // same real-sitting range the prompt itself asks for.
-      steps.forEach((s, i) => {
-        const minutes = Math.round(Math.min(90, Math.max(45, s.minutes ?? 60)) / 5) * 5;
-        onAddSession(item.id, s.title, dates[i], "17:00", minutes, true);
-      });
-    } catch (e) {
-      setSessionBreakdownError(e.message || "Couldn't reach the planner. It may not be set up yet.");
-    } finally {
-      setSessionBreakingDown(false);
-    }
   };
 
   // No stored series id for repeating edu items — treat same title/type/subject with a
@@ -652,32 +597,6 @@ export default function EducationView({
           onCancel={() => setPendingPlan(null)}
         />
       )}
-
-      {editingEduId && (() => {
-        const editingItem = eduItems.find((e) => e.id === editingEduId);
-        if (!editingItem) return null;
-        return (
-          <EduSessionsModal
-            key={editingItem.id}
-            item={editingItem}
-            col={eduCol}
-            sessions={tasks.filter((t) => t.eduId === editingEduId)}
-            onClose={() => { setEditingEduId(null); setSessionBreakdownError(null); }}
-            onMarkDone={() => { onSetEduDone(editingItem.id, true); setEditingEduId(null); }}
-            onToggleSession={(id, done) => (done && onCheckOffStep ? onCheckOffStep(id) : onSetSessionDone(id, done))}
-            onSetSessionNotes={onSetSessionNotes}
-            onRemoveSession={onRemoveSession}
-            onAddSession={quickAddSession}
-            onUpdateDeadline={onUpdateDeadline}
-            onSetFlexible={onSetFlexible}
-            onSetSubject={onSetSubject}
-            knownSubjects={knownSubjects}
-            onBreakDown={(details) => breakDownExisting(editingItem, details)}
-            breakingDown={sessionBreakingDown}
-            breakdownError={sessionBreakdownError}
-          />
-        );
-      })()}
     </div>
   );
 }

@@ -131,7 +131,7 @@ export default function EduSessionsModal({ item, col, sessions, onClose, onMarkD
             <div style={{ fontSize: 12, color: "#93A0AD", marginBottom: 10 }}>
               Shows up every day until {formatShortDate(item.dueDate)}. Checking off a day's reminder only clears that day — once you're completely finished, mark the whole thing done here.
             </div>
-            <button onClick={onMarkDone} className="btn-primary" style={primaryBtn}>
+            <button onClick={() => onMarkDone(true)} className="btn-primary" style={primaryBtn}>
               Mark completely done
             </button>
           </div>
@@ -170,6 +170,18 @@ export default function EduSessionsModal({ item, col, sessions, onClose, onMarkD
                 + Add {actionLabel}
               </button>
             </div>
+
+            {/* A way to call the whole thing done right here regardless of which
+                sessions are checked off — finishing early, or deciding the rest no
+                longer matters, shouldn't mean going and closing out every session one
+                by one first. */}
+            <button
+              onClick={() => onMarkDone(!item.done)}
+              className={item.done ? "" : "btn-primary"}
+              style={item.done ? { ...ghostBtn, width: "100%", marginBottom: 14 } : { ...primaryBtn, width: "100%", marginBottom: 14 }}
+            >
+              {item.done ? "Mark not done" : "Mark done"}
+            </button>
           </>
         )}
 

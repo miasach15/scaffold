@@ -32,6 +32,7 @@ import { useUndoableDelete } from "./hooks/useUndoableDelete";
 import { useDarkMode } from "./hooks/useDarkMode";
 import { usePushNotifications } from "./hooks/usePushNotifications";
 import WeeklyReviewModal from "./components/review/WeeklyReviewModal";
+import EduSessionsModal from "./components/education/EduSessionsModal";
 import SettingsModal from "./components/nav/SettingsModal";
 import TourOverlay from "./components/nav/TourOverlay";
 import { CategoryColorsProvider } from "./hooks/CategoryColorsContext";
@@ -697,7 +698,11 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
 
   const onChipClick = (chip) => {
     if (chip.kind === "goal") setActionDone(chip.goalId, chip.milestoneId, chip.id, !chip.done);
-    else if (chip.kind === "edu") setEduDone(chip.id, !chip.done);
+    // Used to toggle done the instant you tapped it, with no undo and no look at what's
+    // actually left — this opens the same step-editor popup Education's own rows use
+    // instead: see every sub-task/session still open, edit the due date, or mark the
+    // whole thing done from in there.
+    else if (chip.kind === "edu") setEditingEduId(chip.id);
     else if (chip.kind === "task") openFocus(chip.id, chip.title);
     // A group's due chip represents several rows at once — no single task to open, so
     // just jump to the Tasks page where the collapsed group row lives (expand it there).
@@ -901,6 +906,72 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
 
   const addEduSession = (eduId, sessionTitle, date, time, duration, isAllDay) => {
     addTask({ title: sessionTitle, date, start: isAllDay ? null : timeToDecimal(time), duration: isAllDay ? null : duration, eduId, category: profile.educationCategory });
+  };
+
+  // Which edu item's step-editor popup (EduSessionsModal) is open — one instance for
+  // the whole app, not just Education's own rows, since clicking a due-date chip on
+  // Calendar needs to open the exact same thing instead of instantly toggling done with
+  // no way back (see onChipClick below).
+  const [editingEduId, setEditingEduId] = useState(null);
+  const [eduSessionBreakingDown, setEduSessionBreakingDown] = useState(false);
+  const [eduSessionBreakdownError, setEduSessionBreakdownError] = useState(null);
+
+  // Every class touched from either side of the app — same list EducationView's own
+  // add form already computes, just needed here too for the lifted step-editor modal's
+  // subject dropdown.
+  const knownEduSubjects = useMemo(
+    () => Array.from(new Set([...eduItems.map((e) => e.subject), ...(gradeClasses || []).map((c) => c.subject)].filter(Boolean))).sort((a, b) => a.localeCompare(b)),
+    [eduItems, gradeClasses]
+  );
+
+  // One-click quick add from the step-editor's own day picker (a specific date the
+  // student chose there) — every quick-added session is all-day, regardless of type.
+  // Distinct from quickAddEduSession below, which auto-picks the date for Tasks' own
+  // "+ Add session" affordance instead of taking one.
+  const quickAddEduSessionOnDate = (eduId, date) => {
+    const item = eduItems.find((e) => e.id === eduId);
+    if (!item || !date) return;
+    const sessionTitle = item.type === "Assessment" ? `Study: ${item.title}` : item.type === "Homework" ? `Finish: ${item.title}` : `Work on: ${item.title}`;
+    addEduSession(eduId, sessionTitle, date, "17:00", 60, true);
+  };
+
+  // Replaces every existing session/sub-task for this item with a fresh AI-generated
+  // plan — same planner the "Break it down with AI" flow at creation uses. Assignment-only
+  // (see EduSessionsModal, which only offers this button for that type).
+  const breakDownExistingEduItem = async (item, details) => {
+    if (!details.trim() || eduSessionBreakingDown) return;
+    setEduSessionBreakingDown(true);
+    setEduSessionBreakdownError(null);
+    try {
+      const todayISOForHint = toISO(new Date());
+      const lastWorkDayForHint = dayBefore(item.dueDate);
+      const startISOForHint = item.dueDate > todayISOForHint ? todayISOForHint : item.dueDate;
+      const endISOForHint = lastWorkDayForHint < startISOForHint ? startISOForHint : lastWorkDayForHint;
+      const stepHint = dateRangeISO(startISOForHint, endISOForHint).length;
+      const { data, error } = await supabase.functions.invoke("generate-assignment-plan", {
+        body: { title: item.title, type: item.type, details: details.trim(), dueDate: item.dueDate, stepHint },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      const steps = (data?.steps || []).filter((s) => s.title).map((s) => ({ ...s, title: sanitizeStepTitle(s.title) }));
+      if (steps.length === 0) throw new Error("No steps came back. Try adding more detail.");
+      const todayISOForPlan = toISO(new Date());
+      const startISO = item.dueDate > todayISOForPlan ? todayISOForPlan : item.dueDate;
+      const lastWorkDay = dayBefore(item.dueDate);
+      const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
+      const dates = distributeDatesByLoad(startISO, endISO, steps.length, tasks, events);
+      tasks.filter((t) => t.eduId === item.id).forEach((t) => requestRemoveTask(t.id));
+      // Each step's own minutes estimate (see generate-assignment-plan), clamped to the
+      // same real-sitting range the prompt itself asks for.
+      steps.forEach((s, i) => {
+        const minutes = Math.round(Math.min(90, Math.max(45, s.minutes ?? 60)) / 5) * 5;
+        addEduSession(item.id, s.title, dates[i], "17:00", minutes, true);
+      });
+    } catch (e) {
+      setEduSessionBreakdownError(e.message || "Couldn't reach the planner. It may not be set up yet.");
+    } finally {
+      setEduSessionBreakingDown(false);
+    }
   };
 
   // The Tasks page's one-click "+ Add session" on an expanded edu deadline — same
@@ -1302,18 +1373,14 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
             onAddEduItem={addEduItem}
             onSetEduDone={setEduDone}
             onRemoveEduItem={requestRemoveEduItem}
-            onUpdateDeadline={updateEduDeadline}
-            onSetFlexible={setEduFlexible}
-            onSetSubject={setEduSubject}
-            onAddSession={addEduSession}
             onRemoveSession={requestRemoveTask}
-            onSetSessionNotes={setTaskNotes}
             onSetSessionDone={setTaskDone}
             onCheckOffStep={requestStepDone}
             onCheckOffNoteStep={requestNoteStepDone}
             onOpenFocus={openFocus}
             educationCategory={profile.educationCategory}
             gradeClasses={gradeClasses}
+            setEditingEduId={setEditingEduId}
           />
         )}
         {view === "grades" && (
@@ -1463,6 +1530,33 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
           onQuickStart={() => { const t = tasks.find((x) => x.id === stuckTaskId); if (t) openFocus(t.id, t.title); }}
         />
       )}
+
+      {editingEduId && (() => {
+        const editingEduItem = eduItems.find((e) => e.id === editingEduId);
+        if (!editingEduItem) return null;
+        const eduCol = resolvedCategoryColors[profile.educationCategory] || resolvedCategoryColors.School || resolvedCategoryColors.Personal;
+        return (
+          <EduSessionsModal
+            key={editingEduItem.id}
+            item={editingEduItem}
+            col={eduCol}
+            sessions={tasks.filter((t) => t.eduId === editingEduId)}
+            onClose={() => { setEditingEduId(null); setEduSessionBreakdownError(null); }}
+            onMarkDone={(done) => { setEduDone(editingEduItem.id, done); setEditingEduId(null); }}
+            onToggleSession={(id, done) => (done && requestStepDone ? requestStepDone(id) : setTaskDone(id, done))}
+            onSetSessionNotes={setTaskNotes}
+            onRemoveSession={requestRemoveTask}
+            onAddSession={quickAddEduSessionOnDate}
+            onUpdateDeadline={updateEduDeadline}
+            onSetFlexible={setEduFlexible}
+            onSetSubject={setEduSubject}
+            knownSubjects={knownEduSubjects}
+            onBreakDown={(details) => breakDownExistingEduItem(editingEduItem, details)}
+            breakingDown={eduSessionBreakingDown}
+            breakdownError={eduSessionBreakdownError}
+          />
+        );
+      })()}
 
       {editingTask && (
         <TaskDetailModal
