@@ -211,6 +211,40 @@ describe("applyOverdueSessionOps — the actual apply path App.jsx's effect call
     });
     expect(dateWrites).toEqual([["x", "2026-09-20"]]);
   });
+
+  it("unions the absorbed task's checked steps into the target instead of dropping them", async () => {
+    const tasks = [
+      { id: "target", notes: "base", checkedSteps: ["step 1"] },
+      { id: "a", notes: "from a", checkedSteps: ["step 2"] },
+    ];
+    const ops = [{ type: "absorb", overdueTaskId: "a", targetTaskId: "target", absorbedNotes: "from a", absorbedCheckedSteps: ["step 2"] }];
+    const checkedStepsWrites = [];
+    const removed = [];
+    await applyOverdueSessionOps(ops, tasks, {
+      setTaskDate: async () => {},
+      setTaskNotes: async () => {},
+      setTaskCheckedSteps: async (id, checkedSteps) => checkedStepsWrites.push([id, checkedSteps]),
+      removeTask: async (id) => removed.push(id),
+    });
+    expect(checkedStepsWrites).toEqual([["target", ["step 1", "step 2"]]]);
+    expect(removed).toEqual(["a"]);
+  });
+
+  it("doesn't write checked steps at all when the absorbed task has nothing new to add", async () => {
+    const tasks = [
+      { id: "target", notes: "base", checkedSteps: ["step 1"] },
+      { id: "a", notes: "from a", checkedSteps: ["step 1"] },
+    ];
+    const ops = [{ type: "absorb", overdueTaskId: "a", targetTaskId: "target", absorbedNotes: "from a", absorbedCheckedSteps: ["step 1"] }];
+    const checkedStepsWrites = [];
+    await applyOverdueSessionOps(ops, tasks, {
+      setTaskDate: async () => {},
+      setTaskNotes: async () => {},
+      setTaskCheckedSteps: async (id, checkedSteps) => checkedStepsWrites.push([id, checkedSteps]),
+      removeTask: async () => {},
+    });
+    expect(checkedStepsWrites).toEqual([]);
+  });
 });
 
 describe("mergeAbsorbedNotes", () => {
@@ -263,23 +297,38 @@ describe("planPushTaskToNextDay — Dashboard's manual 'push to tomorrow' button
   });
   afterEach(() => vi.useRealTimers());
 
-  it("combines into an existing same-eduId session already on the next day instead of duplicating it", () => {
+  it("skips past a same-eduId collision to land on a clean day instead of merging too soon", () => {
+    // The actual bug report: carrying a task forward used to absorb into the very next
+    // day's same-assignment session on sight, even when a genuinely free day was just one
+    // step further out — losing/merging steps that didn't need to merge at all.
     const tasks = [
       { id: "a", date: "2026-10-15", duration: 30, eduId: "edu1", done: false, notes: "step A" },
       { id: "b", date: "2026-10-16", duration: 45, eduId: "edu1", done: false, notes: "step B" },
     ];
     const eduItems = [{ id: "edu1", dueDate: "2026-10-25" }];
     const ops = planPushTaskToNextDay(tasks, [], eduItems, "a", 600);
-    expect(ops).toEqual([{ type: "absorb", overdueTaskId: "a", targetTaskId: "b", absorbedNotes: "step A" }]);
+    expect(ops).toEqual([{ type: "move", taskId: "a", toDate: "2026-10-17" }]);
   });
 
-  it("combines into an existing same-groupId step already on the next day", () => {
+  it("falls back to combining into an existing same-eduId session only when no clean day exists before the deadline", () => {
     const tasks = [
-      { id: "a", date: "2026-10-15", duration: 30, groupId: "g1", groupDueDate: "2026-10-25", done: false },
-      { id: "b", date: "2026-10-16", duration: 45, groupId: "g1", groupDueDate: "2026-10-25", done: false },
+      { id: "a", date: "2026-10-15", duration: 30, eduId: "edu1", done: false, notes: "step A", checkedSteps: ["step A"] },
+      { id: "b", date: "2026-10-16", duration: 45, eduId: "edu1", done: false, notes: "step B" },
+    ];
+    // Deadline is the day right after "b" — 10-16 is the last eligible day, and it's
+    // already taken by "b", so there's nowhere clean left to land.
+    const eduItems = [{ id: "edu1", dueDate: "2026-10-17" }];
+    const ops = planPushTaskToNextDay(tasks, [], eduItems, "a", 600);
+    expect(ops).toEqual([{ type: "absorb", overdueTaskId: "a", targetTaskId: "b", absorbedNotes: "step A", absorbedCheckedSteps: ["step A"] }]);
+  });
+
+  it("falls back to combining into an existing same-groupId step only when no clean day exists before the deadline", () => {
+    const tasks = [
+      { id: "a", date: "2026-10-15", duration: 30, groupId: "g1", groupDueDate: "2026-10-17", done: false },
+      { id: "b", date: "2026-10-16", duration: 45, groupId: "g1", groupDueDate: "2026-10-17", done: false },
     ];
     const ops = planPushTaskToNextDay(tasks, [], [], "a", 600);
-    expect(ops).toEqual([{ type: "absorb", overdueTaskId: "a", targetTaskId: "b", absorbedNotes: undefined }]);
+    expect(ops).toEqual([{ type: "absorb", overdueTaskId: "a", targetTaskId: "b", absorbedNotes: undefined, absorbedCheckedSteps: undefined }]);
   });
 
   it("skips past a day that's already over capacity, landing on the next day that has room", () => {

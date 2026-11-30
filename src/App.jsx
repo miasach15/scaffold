@@ -82,7 +82,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
   const profileEverLoadedRef = useRef(false);
   const { profile, loading: profileLoading, updateProfile } = useProfile(userId);
   const { events, loading: eventsLoading, addEvents, updateEvent, removeEvent, renameCategoryEverywhere: renameCategoryInEvents } = useEvents(userId);
-  const { tasks, loading: tasksLoading, addTask, setTaskDone: setTaskDoneRaw, setTaskCategory, renameTask, setTaskDate, setTaskStart, setTaskDuration, setTaskNotes, toggleCheckedStep, removeTask, restoreTasks, removeTasksByEduId, rescheduleTask, reorderTasks, renameCategoryEverywhere: renameCategoryInTasks, setGroupDueDate } = useTasks(userId);
+  const { tasks, loading: tasksLoading, addTask, setTaskDone: setTaskDoneRaw, setTaskCategory, renameTask, setTaskDate, setTaskStart, setTaskDuration, setTaskNotes, toggleCheckedStep, setTaskCheckedSteps, removeTask, restoreTasks, removeTasksByEduId, rescheduleTask, reorderTasks, renameCategoryEverywhere: renameCategoryInTasks, setGroupDueDate } = useTasks(userId);
   const { goals, addGoal, removeGoal, renameGoal, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setActionDone, removeAction, renameAction, setActionDueDate, renameCategoryEverywhere: renameCategoryInGoals } = useGoals(userId, tasks, events);
   const { habits, loading: habitsLoading, addHabit, addHabitsBulk, removeHabit, setDone: setHabitDone } = useHabits(userId);
   const { lists, addList, removeList, renameList, addItem: addListItem, setItemDone: setListItemDone, removeItem: removeListItem, renameItem: renameListItem } = useLists(userId);
@@ -230,8 +230,8 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
   const runOverdueSessionReflow = useCallback(async () => {
     const ops = planOverdueSessionReflow(tasksRef.current, eduItemsRef.current);
     if (ops.length === 0) return;
-    await applyOverdueSessionOps(ops, tasksRef.current, { setTaskDate, setTaskNotes, removeTask });
-  }, [setTaskDate, setTaskNotes, removeTask]);
+    await applyOverdueSessionOps(ops, tasksRef.current, { setTaskDate, setTaskNotes, setTaskCheckedSteps, removeTask });
+  }, [setTaskDate, setTaskNotes, setTaskCheckedSteps, removeTask]);
   const reflowStartedRef = useRef(false);
   useEffect(() => {
     if (tasksLoading || eduItemsLoading || reflowStartedRef.current) return;
@@ -292,9 +292,9 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
       const capacityMinutes = Math.max(0, dayHours * 60 - (profile?.afterSchoolBufferMinutes ?? 0));
       const ops = planPushTaskToNextDay(tasksRef.current, eventsRef.current, eduItemsRef.current, taskId, capacityMinutes);
       if (ops.length === 0) return;
-      await applyOverdueSessionOps(ops, tasksRef.current, { setTaskDate, setTaskNotes, removeTask });
+      await applyOverdueSessionOps(ops, tasksRef.current, { setTaskDate, setTaskNotes, setTaskCheckedSteps, removeTask });
     },
-    [profile, setTaskDate, setTaskNotes, removeTask]
+    [profile, setTaskDate, setTaskNotes, setTaskCheckedSteps, removeTask]
   );
 
   // "Not sure where to start" on the stale-task "What's in the way?" picker — the one

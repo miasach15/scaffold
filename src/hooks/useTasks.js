@@ -185,6 +185,15 @@ export function useTasks(userId) {
     if (error) reportSaveError();
   }, []);
 
+  // Writes the whole checkedSteps array at once — used when carrying a task forward
+  // absorbs it into another same-assignment task, so steps already checked off don't
+  // reset just because the row they lived on got merged away.
+  const setTaskCheckedSteps = useCallback(async (id, checkedSteps) => {
+    setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, checkedSteps } : t)));
+    const { error } = await supabase.from("tasks").update({ checked_steps: checkedSteps }).eq("id", id);
+    if (error) reportSaveError();
+  }, []);
+
   // Persists a manual order for whatever set of tasks is currently on screen (e.g.
   // Dashboard's "Anytime today" list) — same order_index pattern goal_actions already
   // uses. Takes the FULL list of ids in their new order (not a single move + direction)
@@ -266,5 +275,5 @@ export function useTasks(userId) {
     if (error) reportSaveError();
   }, [userId]);
 
-  return { tasks, loading, addTask, setTaskDone, setTaskCategory, renameTask, setTaskDate, setTaskStart, setTaskDuration, setTaskNotes, toggleCheckedStep, removeTask, restoreTasks, removeTasksByEduId, rescheduleTask, reorderTasks, renameCategoryEverywhere, setGroupDueDate };
+  return { tasks, loading, addTask, setTaskDone, setTaskCategory, renameTask, setTaskDate, setTaskStart, setTaskDuration, setTaskNotes, toggleCheckedStep, setTaskCheckedSteps, removeTask, restoreTasks, removeTasksByEduId, rescheduleTask, reorderTasks, renameCategoryEverywhere, setGroupDueDate };
 }

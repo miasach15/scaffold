@@ -40,7 +40,7 @@ export function planOverdueSessionReflow(tasks, eduItems, todayISO = getLocalTod
   for (const t of tasks) {
     if (!t.eduId) continue;
     if (!sessionsByEdu.has(t.eduId)) sessionsByEdu.set(t.eduId, []);
-    sessionsByEdu.get(t.eduId).push({ id: t.id, date: t.date, done: t.done, notes: t.notes });
+    sessionsByEdu.get(t.eduId).push({ id: t.id, date: t.date, done: t.done, notes: t.notes, checkedSteps: t.checkedSteps });
   }
 
   for (const item of eduItems) {
@@ -73,7 +73,7 @@ export function planOverdueSessionReflow(tasks, eduItems, todayISO = getLocalTod
           ops.push({ type: "move", taskId: target.id, toDate: todayISO });
           target.date = todayISO;
         } else {
-          ops.push({ type: "absorb", overdueTaskId: target.id, targetTaskId: todaySession.id, absorbedNotes: target.notes });
+          ops.push({ type: "absorb", overdueTaskId: target.id, targetTaskId: todaySession.id, absorbedNotes: target.notes, absorbedCheckedSteps: target.checkedSteps });
           todaySession.notes = mergeAbsorbedNotes(todaySession.notes, target.notes);
           working.splice(working.indexOf(target), 1);
         }
@@ -121,7 +121,7 @@ export function planOverdueSessionReflow(tasks, eduItems, todayISO = getLocalTod
         // absorb into it rather than shift (there's nowhere left to shift to).
         const todaySession = working.find((s) => s.id !== target.id && s.date === todayISO);
         if (todaySession) {
-          ops.push({ type: "absorb", overdueTaskId: target.id, targetTaskId: todaySession.id, absorbedNotes: target.notes });
+          ops.push({ type: "absorb", overdueTaskId: target.id, targetTaskId: todaySession.id, absorbedNotes: target.notes, absorbedCheckedSteps: target.checkedSteps });
           todaySession.notes = mergeAbsorbedNotes(todaySession.notes, target.notes);
           working.splice(working.indexOf(target), 1);
         } else {
@@ -183,22 +183,26 @@ export function planPushTaskToNextDay(tasks, events, eduItems, taskId, capacityM
   // silently write an even-more-confusingly-dated, still-overdue date instead of actually
   // catching it up to the present. A task already due today or later keeps the original
   // "push it to tomorrow" behavior.
+  // Walk forward looking for a day that's BOTH collision-free and within capacity —
+  // a colliding day isn't skipped-past-and-absorbed-into on sight, since that used to
+  // merge this into whatever same-assignment session happened to be sitting on the very
+  // next day even when a clean day was one step further out. Only once nothing clean
+  // turns up anywhere in the window does it fall back to combining with something.
   let day = task.date < todayISO ? todayISO : nextDayISO(task.date);
   let guard = 0;
   while (guard++ < 60) {
     if (day > lastDay) { day = lastDay; break; }
     const existing = tasks.find((t) => t.date === day && sameAssignment(t));
-    if (existing) return [{ type: "absorb", overdueTaskId: task.id, targetTaskId: existing.id, absorbedNotes: task.notes }];
-    if (!capacityMinutes || loadOf(day) + (task.duration ?? 30) <= capacityMinutes) {
+    if (!existing && (!capacityMinutes || loadOf(day) + (task.duration ?? 30) <= capacityMinutes)) {
       return [{ type: "move", taskId: task.id, toDate: day }];
     }
     day = nextDayISO(day);
   }
-  // Ran every day through the deadline (or the safety bound) without finding room —
-  // still worth one last check for something to combine with there before just landing
-  // on it anyway; better than refusing to move it at all.
+  // Ran every day through the deadline (or the safety bound) without finding a clean
+  // one — still worth one last check for something to combine with there before just
+  // landing on it anyway; better than refusing to move it at all.
   const existing = tasks.find((t) => t.date === day && sameAssignment(t));
-  if (existing) return [{ type: "absorb", overdueTaskId: task.id, targetTaskId: existing.id, absorbedNotes: task.notes }];
+  if (existing) return [{ type: "absorb", overdueTaskId: task.id, targetTaskId: existing.id, absorbedNotes: task.notes, absorbedCheckedSteps: task.checkedSteps }];
   return [{ type: "move", taskId: task.id, toDate: day }];
 }
 
@@ -231,11 +235,12 @@ export async function applyEarlyCompletionShift(ops, setTaskDate) {
 }
 
 // Applies a plan from planOverdueSessionReflow in order. Keeps its own running notes
-// per task id (rather than re-reading the `tasks` array, which stays fixed for the
-// duration of this call) so two absorbs into the same session within one pass merge
-// onto each other correctly instead of each overwriting the other's write.
-export async function applyOverdueSessionOps(ops, tasks, { setTaskDate, setTaskNotes, removeTask }) {
+// and checked-steps per task id (rather than re-reading the `tasks` array, which stays
+// fixed for the duration of this call) so two absorbs into the same session within one
+// pass merge onto each other correctly instead of each overwriting the other's write.
+export async function applyOverdueSessionOps(ops, tasks, { setTaskDate, setTaskNotes, setTaskCheckedSteps, removeTask }) {
   const notesById = new Map(tasks.map((t) => [t.id, t.notes]));
+  const checkedStepsById = new Map(tasks.map((t) => [t.id, t.checkedSteps || []]));
   for (const op of ops) {
     if (op.type === "move") {
       await setTaskDate(op.taskId, op.toDate);
@@ -245,6 +250,19 @@ export async function applyOverdueSessionOps(ops, tasks, { setTaskDate, setTaskN
       if (merged !== current) {
         await setTaskNotes(op.targetTaskId, merged);
         notesById.set(op.targetTaskId, merged);
+      }
+      // A mini-step already checked off on the session being absorbed away has to stay
+      // checked on the survivor — its own checked_steps entry otherwise simply vanishes
+      // along with the row that tracked it, which is exactly what reads as "a step I
+      // already checked off came back" the next time the merged note text renders as a
+      // fresh, unchecked "Next: ..." line.
+      const targetChecked = checkedStepsById.get(op.targetTaskId) || [];
+      const absorbedChecked = op.absorbedCheckedSteps || [];
+      const newlyChecked = absorbedChecked.filter((s) => !targetChecked.includes(s));
+      if (newlyChecked.length > 0 && setTaskCheckedSteps) {
+        const unioned = [...targetChecked, ...newlyChecked];
+        await setTaskCheckedSteps(op.targetTaskId, unioned);
+        checkedStepsById.set(op.targetTaskId, unioned);
       }
       await removeTask(op.overdueTaskId);
     }
