@@ -702,7 +702,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
     // instead: see every sub-task/session still open, edit the due date, or mark the
     // whole thing done from in there.
     else if (chip.kind === "edu") setEditingEduId(chip.id);
-    else if (chip.kind === "task") openFocus(chip.id, chip.title);
+    else if (chip.kind === "task") openTaskDetail(chip.id);
     // A group's due chip represents several rows at once — no single task to open, so
     // just jump to the Tasks page where the collapsed group row lives (expand it there).
     else if (chip.kind === "task-group-due") setView("tasks");
@@ -1290,7 +1290,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
             onRescheduleEvent={(id, date, hour) => updateEvent(id, hour != null ? { date, start: hour } : { date })}
             onResizeEvent={(id, minutes) => updateEvent(id, { duration: minutes })}
             onEditEvent={setEditingEvent}
-            onOpenFocus={openFocus}
+            onOpenTaskDetail={openTaskDetail}
             onSetTaskDone={setTaskDone}
             educationCategory={profile.educationCategory}
           />

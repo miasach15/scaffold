@@ -6,7 +6,7 @@ import Checkbox from "../shared/Checkbox";
 // else overlaps it at the same time, instead of every block defaulting to the full column
 // width and just stacking on top of each other. cols=1 (the normal, non-overlapping case)
 // renders exactly as before.
-export default function CalBlock({ item, color, done, isTask, onOpenFocus, onToggleDone, onEditEvent, col = 0, cols = 1, beginPress, guardClick, draggable, dragKind, beginResize, resizeHeight }) {
+export default function CalBlock({ item, color, done, isTask, onOpenDetail, onToggleDone, onEditEvent, col = 0, cols = 1, beginPress, guardClick, draggable, dragKind, beginResize, resizeHeight }) {
   const top = item.start * ROW_H;
   // While this exact block is being drag-resized, its rendered height follows the
   // pointer live (see useDragResize) instead of the item's own still-unsaved duration.
@@ -21,11 +21,11 @@ export default function CalBlock({ item, color, done, isTask, onOpenFocus, onTog
   // Draggable covers both tasks and plain events now — Google-Calendar-style drag to
   // reschedule to a different day/hour in the grid (see useDragReschedule). Due-chips
   // rendered through here stay click-only (neither isTask nor draggable passed). A plain
-  // tap still runs the normal click action (open the focus timer for a task, open the
-  // edit modal for an event); a real drag reschedules instead, via pointer events so this
+  // tap still runs the normal click action (open the task's own edit modal, or the edit
+  // modal for an event); a real drag reschedules instead, via pointer events so this
   // works with touch too, not just a mouse.
   const canDrag = isTask || draggable;
-  const handleClick = isTask ? onOpenFocus : () => onEditEvent(item);
+  const handleClick = isTask ? onOpenDetail : () => onEditEvent(item);
   return (
     // The resize handle has to live OUTSIDE the content div's own overflow:hidden — it's
     // deliberately positioned straddling the bottom edge (see its own `bottom` offset

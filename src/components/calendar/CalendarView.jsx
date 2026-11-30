@@ -9,7 +9,7 @@ import CalBlock from "./CalBlock";
 import StripRow from "./StripRow";
 import { ghostBtn } from "../../lib/styles";
 
-export default function CalendarView({ days, weekStart, setWeekStart, dayView, onSetDayView, onEnterMonth, events, dueChips, tasks, onCellClick, onChipClick, onRescheduleTask, onRescheduleEvent, onResizeEvent, onEditEvent, onOpenFocus, onSetTaskDone, educationCategory }) {
+export default function CalendarView({ days, weekStart, setWeekStart, dayView, onSetDayView, onEnterMonth, events, dueChips, tasks, onCellClick, onChipClick, onRescheduleTask, onRescheduleEvent, onResizeEvent, onEditEvent, onOpenTaskDetail, onSetTaskDone, educationCategory }) {
   const CATEGORY_COLORS = useCategoryColors();
   const eduCol = CATEGORY_COLORS[educationCategory] || CATEGORY_COLORS.Personal;
   const onDropItem = (kind, id, iso, hour) => (kind === "event" ? onRescheduleEvent(id, iso, hour) : onRescheduleTask(id, iso, hour ?? null));
@@ -244,7 +244,7 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
                               color={CATEGORY_COLORS[block.data.category] || CATEGORY_COLORS.Personal}
                               isTask
                               done={block.data.done}
-                              onOpenFocus={() => onOpenFocus(block.data.id, block.data.title)}
+                              onOpenDetail={() => onOpenTaskDetail(block.data.id)}
                               onToggleDone={() => onSetTaskDone(block.data.id, true)}
                               col={block.col} cols={block.cols}
                               draggable
