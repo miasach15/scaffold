@@ -139,71 +139,36 @@ export function planOverdueSessionReflow(tasks, eduItems, todayISO = getLocalTod
 
 // Plans what happens when the student explicitly pushes ONE task forward by a day (the
 // Dashboard "push to tomorrow" button) — for something she already knows she's not
-// getting to tonight. Same combine behavior the automatic reflow above already uses: if
-// the day this lands on already holds another not-done session for the exact same
-// assignment/breakdown (matching eduId or groupId), that's the same piece of work twice
-// over, so this absorbs into the one already there instead of creating a second row for
-// it. If there's nothing to absorb into, it only actually lands on a day that still has
-// real room left (the same usable-window capacity math the automatic overload rebalance
-// already uses) — a day with no session on it yet isn't necessarily a free day, it might
-// just already be packed with other work, which is exactly the case that should keep
-// this walking forward one more day rather than dropping onto an already-overloaded day.
-// Never pushes a breakdown step/work session onto or past its own real deadline (same
-// "never on the due date itself" rule every scheduler here follows); a plain task has no
-// separate deadline of its own (its date IS the due date), so it only gets a generous
-// safety bound instead.
-export function planPushTaskToNextDay(tasks, events, eduItems, taskId, capacityMinutes) {
+// getting to tonight. Always lands on the very next day, no matter how full that day
+// already is or whether anything else is scheduled there — the one exception is another
+// not-done session for the exact same assignment/breakdown (matching eduId or groupId)
+// already sitting on that day, which this absorbs into rather than stacking a second row
+// for the same assignment on the same day. An already-overdue task lands back on TODAY
+// first, not straight on tomorrow — nextDayISO of a date that's already days in the past
+// is itself still in the past, which used to silently write an even-more-confusingly-
+// dated, still-overdue date instead of actually catching it up to the present.
+//
+// Whatever subtask bullets (see StepNotes) were sitting on this session's notes don't
+// carry forward onto the new day — the day they were planned for passed without them
+// getting done, so there's nothing left worth keeping: a plain move wipes them, and an
+// absorb drops the overdue session's own notes entirely rather than merging them onto
+// whatever's already on the target day (contrast mergeAbsorbedNotes, which the automatic
+// overnight reflow below still uses to preserve everything).
+export function planPushTaskToNextDay(tasks, taskId) {
   const task = tasks.find((t) => t.id === taskId);
   if (!task || !task.date) return [];
 
+  const isAssignmentWork = !!(task.eduId || task.groupId);
   const sameAssignment = (other) =>
     other.id !== task.id && !other.done &&
     ((task.eduId && other.eduId === task.eduId) || (task.groupId && other.groupId === task.groupId));
 
-  // A deadline that's already passed (the assignment/test itself is overdue, not just
-  // this work session) isn't a real ceiling anymore — clamping to the day before an
-  // already-past due date would push this BACKWARD into the past instead of forward.
-  // Once the real deadline is behind you, there's nothing left to respect but the same
-  // generous safety bound a plain task with no deadline gets.
   const todayISO = getLocalToday();
-  const deadline = task.groupDueDate || (task.eduId ? eduItems.find((e) => e.id === task.eduId)?.dueDate : null);
-  const deadlineLastDay = deadline ? dayBefore(deadline) : null;
-  const lastDay = deadlineLastDay && deadlineLastDay >= todayISO ? deadlineLastDay : toISO(addDays(parseISO(task.date), 60));
+  const toDate = task.date < todayISO ? todayISO : nextDayISO(task.date);
 
-  const loadOf = (date) => {
-    let load = 0;
-    tasks.forEach((t) => { if (t.id !== task.id && t.date === date && !t.done) load += t.duration ?? 30; });
-    (events || []).forEach((e) => { if (e.date === date) load += e.duration ?? 60; });
-    return load;
-  };
-
-  // An already-overdue task (carried onto today, same as everything else in Dashboard's
-  // "Anytime today") lands back on TODAY first, not straight on tomorrow — nextDayISO of
-  // a date that's already days in the past is itself still in the past, which used to
-  // silently write an even-more-confusingly-dated, still-overdue date instead of actually
-  // catching it up to the present. A task already due today or later keeps the original
-  // "push it to tomorrow" behavior.
-  // Walk forward looking for a day that's BOTH collision-free and within capacity —
-  // a colliding day isn't skipped-past-and-absorbed-into on sight, since that used to
-  // merge this into whatever same-assignment session happened to be sitting on the very
-  // next day even when a clean day was one step further out. Only once nothing clean
-  // turns up anywhere in the window does it fall back to combining with something.
-  let day = task.date < todayISO ? todayISO : nextDayISO(task.date);
-  let guard = 0;
-  while (guard++ < 60) {
-    if (day > lastDay) { day = lastDay; break; }
-    const existing = tasks.find((t) => t.date === day && sameAssignment(t));
-    if (!existing && (!capacityMinutes || loadOf(day) + (task.duration ?? 30) <= capacityMinutes)) {
-      return [{ type: "move", taskId: task.id, toDate: day }];
-    }
-    day = nextDayISO(day);
-  }
-  // Ran every day through the deadline (or the safety bound) without finding a clean
-  // one — still worth one last check for something to combine with there before just
-  // landing on it anyway; better than refusing to move it at all.
-  const existing = tasks.find((t) => t.date === day && sameAssignment(t));
-  if (existing) return [{ type: "absorb", overdueTaskId: task.id, targetTaskId: existing.id, absorbedNotes: task.notes, absorbedCheckedSteps: task.checkedSteps }];
-  return [{ type: "move", taskId: task.id, toDate: day }];
+  const existing = isAssignmentWork ? tasks.find((t) => t.date === toDate && sameAssignment(t)) : null;
+  if (existing) return [{ type: "absorb", overdueTaskId: task.id, targetTaskId: existing.id, dropNotes: true }];
+  return [{ type: "move", taskId: task.id, toDate, clearSteps: isAssignmentWork }];
 }
 
 // Plans what happens when a breakdown step or Education work session finishes BEFORE
@@ -244,6 +209,17 @@ export async function applyOverdueSessionOps(ops, tasks, { setTaskDate, setTaskN
   for (const op of ops) {
     if (op.type === "move") {
       await setTaskDate(op.taskId, op.toDate);
+      // See planPushTaskToNextDay: a manual push-forward on an assignment's own
+      // session clears its subtask bullets instead of carrying them onto the new day.
+      if (op.clearSteps) {
+        if (setTaskNotes) await setTaskNotes(op.taskId, null);
+        if (setTaskCheckedSteps) await setTaskCheckedSteps(op.taskId, []);
+      }
+    } else if (op.dropNotes) {
+      // Same idea, but landing on a day that already has a session for this
+      // assignment — the overdue one being absorbed away is dropped whole, its own
+      // notes and checked-steps included, rather than merged onto the survivor.
+      await removeTask(op.overdueTaskId);
     } else {
       const current = notesById.get(op.targetTaskId);
       const merged = mergeAbsorbedNotes(current, op.absorbedNotes);

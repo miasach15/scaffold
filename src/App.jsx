@@ -281,20 +281,17 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tasks, events, eduItems, tasksLoading, eduItemsLoading, eventsLoading, profile, runOverloadRebalance]);
 
-  // Dashboard's "push to tomorrow" button (see planPushTaskToNextDay) — not a plain
-  // date move: combines into an already-scheduled session for the same assignment if
-  // the target day has one, and keeps walking forward a day at a time past any day
-  // that's already over capacity, using the same usable-window math runOverloadRebalance
-  // above already uses.
+  // Dashboard's "push to tomorrow" button (see planPushTaskToNextDay) — always lands on
+  // the very next day no matter how full it already is, combining into an
+  // already-scheduled session for the same assignment if the target day has one instead
+  // of ever leaving two rows for it on the same day.
   const pushTaskForward = useCallback(
     async (taskId) => {
-      const dayHours = Math.max(0, (profile?.whatnowWindowEnd ?? 21) - (profile?.whatnowWindowStart ?? 9));
-      const capacityMinutes = Math.max(0, dayHours * 60 - (profile?.afterSchoolBufferMinutes ?? 0));
-      const ops = planPushTaskToNextDay(tasksRef.current, eventsRef.current, eduItemsRef.current, taskId, capacityMinutes);
+      const ops = planPushTaskToNextDay(tasksRef.current, taskId);
       if (ops.length === 0) return;
       await applyOverdueSessionOps(ops, tasksRef.current, { setTaskDate, setTaskNotes, setTaskCheckedSteps, removeTask });
     },
-    [profile, setTaskDate, setTaskNotes, setTaskCheckedSteps, removeTask]
+    [setTaskDate, setTaskNotes, setTaskCheckedSteps, removeTask]
   );
 
   // "Not sure where to start" on the stale-task "What's in the way?" picker — the one
