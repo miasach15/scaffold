@@ -56,10 +56,10 @@ export default function FeedbackModal({ onSubmit, onClose }) {
                   onClick={() => setCategory((cur) => (cur === c.key ? null : c.key))}
                   aria-pressed={category === c.key}
                   style={{
-                    display: "inline-flex", alignItems: "center", gap: 5, padding: "6px 11px", borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: "pointer",
-                    border: `1px solid ${category === c.key ? "var(--primary, #7B6EF0)" : "#E5E9ED"}`,
-                    background: category === c.key ? "var(--primary-tint, #E8EBF8)" : "#fff",
-                    color: category === c.key ? "var(--primary-dark, #5849C4)" : "#93A0AD",
+                    display: "inline-flex", alignItems: "center", gap: 5, padding: "7px 12px", borderRadius: 10, fontSize: 12.5, fontWeight: 700, cursor: "pointer",
+                    border: `1.5px solid ${category === c.key ? "#1A1A2E" : "#E5E9ED"}`,
+                    background: category === c.key ? "#1A1A2E" : "#fff",
+                    color: category === c.key ? "#FDFCFB" : "#93A0AD",
                   }}
                 >
                   <c.icon size={13} strokeWidth={2.2} />
