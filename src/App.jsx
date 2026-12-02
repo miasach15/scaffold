@@ -19,6 +19,8 @@ import DashboardView from "./components/dashboard/DashboardView";
 import CalendarView from "./components/calendar/CalendarView";
 import MonthView from "./components/calendar/MonthView";
 import QuickAddModal from "./components/calendar/QuickAddModal";
+import GroupDetailModal from "./components/calendar/GroupDetailModal";
+import GoalChipModal from "./components/calendar/GoalChipModal";
 import TasksView from "./components/tasks/TasksView";
 import FocusTimerModal from "./components/focus/FocusTimerModal";
 import TaskDetailModal from "./components/tasks/TaskDetailModal";
@@ -189,6 +191,12 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
   // moment you navigate away, with no extra effect needed.
   const [dashboardFocusSlot, setDashboardFocusSlot] = useState(null);
   const [editingTask, setEditingTask] = useState(null);
+  // Which Calendar due-chip popup is open — a "break it down" project's overall due
+  // chip, a goal's own deadline, or a milestone's due date. Only ever set from Calendar
+  // (see onChipClick below); only the identifying fields are kept, not a snapshot of the
+  // chip's own date/title, so the popup always reads the live value even after editing
+  // it from right there.
+  const [openChip, setOpenChip] = useState(null);
   const [showWeeklyReview, setShowWeeklyReview] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
@@ -700,13 +708,15 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
     // whole thing done from in there.
     else if (chip.kind === "edu") setEditingEduId(chip.id);
     else if (chip.kind === "task") openTaskDetail(chip.id);
-    // A group's due chip represents several rows at once — no single task to open, so
-    // just jump to the Tasks page where the collapsed group row lives (expand it there).
-    else if (chip.kind === "task-group-due") setView("tasks");
+    // A group's due chip represents several rows at once — no single task to open the
+    // same way a plain task chip does, so this opens its own popup instead (see
+    // GroupDetailModal below): every step, right there, with an explicit "View in
+    // Tasks" button for anyone who wants the full page — never an automatic jump.
+    else if (chip.kind === "task-group-due") setOpenChip(chip);
     // Same idea for a goal's own deadline or a milestone's due date — no single task to
-    // toggle done inline the way an edu/task chip can, so jump to where it actually lives
-    // instead of silently doing nothing when clicked.
-    else if (chip.kind === "goal-deadline" || chip.kind === "goal-milestone") setView("goals");
+    // toggle done inline the way an edu/task chip can, but still its own popup (see
+    // GoalChipModal below) rather than jumping straight to the Goals page.
+    else if (chip.kind === "goal-deadline" || chip.kind === "goal-milestone") setOpenChip(chip);
   };
 
   const completeOnboarding = async (answers) => {
@@ -1563,6 +1573,61 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
           onSetNotes={setTaskNotes}
         />
       )}
+
+      {openChip?.kind === "task-group-due" && (() => {
+        const steps = tasks.filter((t) => t.groupId === openChip.id);
+        if (steps.length === 0) return null; // the group finished/emptied while this was open
+        const withDue = steps.find((t) => t.groupDueDate) || steps[0];
+        return (
+          <GroupDetailModal
+            key={openChip.id}
+            groupTitle={withDue.groupTitle || withDue.title}
+            groupDueDate={withDue.groupDueDate}
+            groupDueStart={withDue.groupDueStart}
+            steps={steps}
+            onSetGroupDeadline={(date, start) => setGroupDueDate(openChip.id, date, start)}
+            onToggleStepDone={(id, done) => (done ? requestStepDone(id) : setTaskDone(id, false))}
+            onOpenStep={(id) => { setOpenChip(null); openTaskDetail(id); }}
+            onClose={() => setOpenChip(null)}
+            onViewInTasks={() => { setOpenChip(null); setView("tasks"); }}
+          />
+        );
+      })()}
+
+      {openChip?.kind === "goal-deadline" && (() => {
+        const goal = goals.find((g) => g.id === openChip.goalId);
+        if (!goal) return null;
+        return (
+          <GoalChipModal
+            key={goal.id}
+            kind="goal-deadline"
+            title={goal.title}
+            dueDate={goal.deadline}
+            dueStart={goal.deadlineStart}
+            onSetDate={(date, start) => setGoalDeadline(goal.id, date, start)}
+            onClose={() => setOpenChip(null)}
+            onViewInGoals={() => { setOpenChip(null); setView("goals"); }}
+          />
+        );
+      })()}
+
+      {openChip?.kind === "goal-milestone" && (() => {
+        const goal = goals.find((g) => g.id === openChip.goalId);
+        const milestone = goal?.milestones.find((m) => m.id === openChip.milestoneId);
+        if (!milestone) return null;
+        return (
+          <GoalChipModal
+            key={milestone.id}
+            kind="goal-milestone"
+            title={milestone.title}
+            dueDate={milestone.dueDate}
+            dueStart={milestone.dueStart}
+            onSetDate={(date, start) => setMilestoneDueDate(goal.id, milestone.id, date, start)}
+            onClose={() => setOpenChip(null)}
+            onViewInGoals={() => { setOpenChip(null); setView("goals"); }}
+          />
+        );
+      })()}
 
       {showWeeklyReview && (
         <WeeklyReviewModal
