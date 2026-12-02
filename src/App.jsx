@@ -410,12 +410,36 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
     if (!t) return;
     pendingDeleteTaskPromiseRef.current = removeTask(id);
     setPendingDeleteTask(t);
+    setPendingDeleteGroupTasks(null);
     taskDeleteUndo.requestDelete(`"${t.title.length > 40 ? t.title.slice(0, 40) + "…" : t.title}" deleted`, () => {
       setPendingDeleteTask((cur) => (cur && cur.id === id ? null : cur));
     });
   };
+  // A "break it down" project's whole set of steps at once — same reversible-delete
+  // treatment as a single task above, just every step with this groupId instead of one
+  // task id. There's no groupId cascade server-side (unlike eduId's ON DELETE CASCADE),
+  // so this deletes each step's row individually; restoreTasks already accepts a list,
+  // so undo re-inserts every one of them the same way.
+  const [pendingDeleteGroupTasks, setPendingDeleteGroupTasks] = useState(null);
+  const pendingDeleteGroupPromiseRef = useRef(null);
+  const requestRemoveGroup = (groupId) => {
+    const groupTasks = tasks.filter((t) => t.groupId === groupId);
+    if (groupTasks.length === 0) return;
+    const groupTitle = groupTasks.find((t) => t.groupTitle)?.groupTitle || groupTasks[0].title;
+    pendingDeleteGroupPromiseRef.current = Promise.all(groupTasks.map((t) => removeTask(t.id)));
+    setPendingDeleteGroupTasks(groupTasks);
+    setPendingDeleteTask(null);
+    taskDeleteUndo.requestDelete(`"${groupTitle.length > 40 ? groupTitle.slice(0, 40) + "…" : groupTitle}" deleted`, () => {
+      setPendingDeleteGroupTasks((cur) => (cur && cur[0]?.groupId === groupId ? null : cur));
+    });
+  };
   const undoTaskDelete = async () => {
-    if (taskDeleteUndo.undo() && pendingDeleteTask) {
+    if (!taskDeleteUndo.undo()) return;
+    if (pendingDeleteGroupTasks) {
+      await pendingDeleteGroupPromiseRef.current;
+      restoreTasks(pendingDeleteGroupTasks);
+      setPendingDeleteGroupTasks(null);
+    } else if (pendingDeleteTask) {
       await pendingDeleteTaskPromiseRef.current;
       restoreTasks([pendingDeleteTask]);
       setPendingDeleteTask(null);
@@ -1132,7 +1156,17 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
         .hoverable .btn-delete { opacity: 0.35; transition: opacity .15s ease; }
         .hoverable:hover .btn-delete, .hoverable:focus-within .btn-delete { opacity: 1; }
         .hoverable:hover { box-shadow: 0 4px 16px rgba(15,23,42,0.08) !important; }
-        @keyframes checkboxPingOut { 0% { opacity: 0.55; transform: scale(0.8); } 100% { opacity: 0; transform: scale(1.9); } }
+        /* The tick drawing itself on (see shared/Checkbox.jsx), not an instant icon swap. */
+        @keyframes checkboxTickDraw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+        /* The coral line drawing itself through a just-finished title (see shared/StrikeThrough.jsx). */
+        @keyframes strikeDraw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        /* The small ring of brand-colored dots a checkbox bursts outward on tick — rotate
+           to this dot's own angle, then travel outward along that rotated axis, so every
+           dot's direction is set by --burst-angle alone with no per-dot math needed. */
+        @keyframes checkboxBurst {
+          0% { transform: translate(-50%, -50%) rotate(var(--burst-angle)) translateX(0) scale(1); opacity: 1; }
+          100% { transform: translate(-50%, -50%) rotate(var(--burst-angle)) translateX(var(--burst-dist)) scale(0.4); opacity: 0; }
+        }
         /* The backdrop itself (.sheet-overlay) now appears at full strength instantly,
            with no fade of its own — only the card (.sheet-surface, below) animates in.
            It used to be the other way around: this WRAPPER faded in as one unit,
@@ -1312,6 +1346,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
             onCheckOffNoteStep={requestNoteStepDone}
             onSetCategory={setTaskCategory}
             onRemove={requestRemoveTask}
+            onRemoveGroup={requestRemoveGroup}
             onOpenTaskDetail={openTaskDetail}
             onSetDate={setTaskDateManual}
             onRescheduleTask={rescheduleTask}

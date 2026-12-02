@@ -18,7 +18,7 @@ import { SURFACE } from "../../lib/constants";
 
 const fieldLabelStyle = { fontSize: 10.5, color: "#93A0AD", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.3, marginBottom: 6 };
 
-export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCheckOffStep, onCheckOffNoteStep, onSetCategory, onRemove, onOpenTaskDetail, onSetDate, onRescheduleTask, onSetStart, onUpdateGroupDueDate, onOpenFocus, eduItems, onSetEduDone, onUpdateEduDeadline, onAddEduSession, onGoToEducation, goalActionChips, goalMilestoneChips, onToggleGoalChip, onGoToGoals, educationCategory, onOpenWhatsInTheWay }) {
+export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCheckOffStep, onCheckOffNoteStep, onSetCategory, onRemove, onRemoveGroup, onOpenTaskDetail, onSetDate, onRescheduleTask, onSetStart, onUpdateGroupDueDate, onOpenFocus, eduItems, onSetEduDone, onUpdateEduDeadline, onAddEduSession, onGoToEducation, goalActionChips, goalMilestoneChips, onToggleGoalChip, onGoToGoals, educationCategory, onOpenWhatsInTheWay }) {
   const CATEGORY_COLORS = useCategoryColors();
   const categoryKeys = useCategoryKeys();
   const [title, setTitle] = useState("");
@@ -292,6 +292,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
         onCheckOffNoteStep={onCheckOffNoteStep}
         onSetCategory={onSetCategory}
         onRemove={onRemove}
+        onRemoveGroup={onRemoveGroup ? () => onRemoveGroup(item.group.groupId) : null}
         onOpenDetail={onOpenTaskDetail}
         onOpenFocus={onOpenFocus}
         onSetDate={onSetDate}

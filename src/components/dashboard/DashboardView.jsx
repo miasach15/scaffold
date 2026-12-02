@@ -23,7 +23,9 @@ import { EmptyState } from "../shared/Misc";
 import FreehandIcon from "../shared/FreehandIcon";
 import BrainDumpModal from "./BrainDumpModal";
 import WorkTitle from "../shared/WorkTitle";
+import StrikeThrough from "../shared/StrikeThrough";
 import StepNotes from "../shared/StepNotes";
+import Confetti from "../shared/Confetti";
 import Skeleton from "../shared/Skeleton";
 
 // A timed task/event row in "Today's Scaffolded Steps" — a colored timeline dot (solid
@@ -79,6 +81,22 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   // A carried-over breakdown's extra steps (see groupItems' otherSteps) stay hidden
   // behind the dropdown by default — clicking it to expand adds the id here.
   const [expandedBreakdowns, setExpandedBreakdowns] = useState(() => new Set());
+  // "Anytime today" has no justDone-style lingering (see TodaySection) — a done item
+  // drops out of todaysUntimed the instant it's done, so without this the checkbox's
+  // own pop/tick-draw/strike-through would never get to actually play: the row (and its
+  // Checkbox) would already be unmounted before the animation's first frame. This holds
+  // the real onToggleDone/onCheckOffStep call back just long enough for that small win
+  // to play out, with the row still sitting right where it was the whole time.
+  const [pendingDoneIds, setPendingDoneIds] = useState(() => new Set());
+  const ROW_WIN_MS = 340;
+  const completeWithWinAnimation = (id, commit) => {
+    if (pendingDoneIds.has(id)) return;
+    setPendingDoneIds((ids) => new Set(ids).add(id));
+    setTimeout(() => {
+      commit();
+      setPendingDoneIds((ids) => { const next = new Set(ids); next.delete(id); return next; });
+    }, ROW_WIN_MS);
+  };
   const toggleBreakdownExpanded = (id) => setExpandedBreakdowns((prev) => {
     const next = new Set(prev);
     if (next.has(id)) next.delete(id); else next.add(id);
@@ -413,6 +431,22 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   });
   const remainingStepCount = todaysTimedTasks.length + todaysUntimed.length;
   const scaffoldedTotalCount = remainingStepCount + doneTodayTasks.length;
+  // The end-of-day moment — "Today's steps" actually hitting zero, not just never having
+  // had anything on it — gets the app's biggest celebration (see showDayConfetti below),
+  // once, right when it happens, not replayed on every re-render while the day stays
+  // finished.
+  const allDoneToday = scaffoldedTotalCount > 0 && remainingStepCount === 0 && todaysEvents.length === 0;
+  const [showDayConfetti, setShowDayConfetti] = useState(false);
+  const wasAllDoneTodayRef = useRef(false);
+  useEffect(() => {
+    if (allDoneToday && !wasAllDoneTodayRef.current) {
+      setShowDayConfetti(true);
+      const t = setTimeout(() => setShowDayConfetti(false), 2600);
+      wasAllDoneTodayRef.current = allDoneToday;
+      return () => clearTimeout(t);
+    }
+    wasAllDoneTodayRef.current = allDoneToday;
+  }, [allDoneToday]);
   // "No free time left today" reads like the app assigning you a full evening of work —
   // same numbers, but framed as when you'll be DONE reads as Scaffold helping you get
   // through today rather than filling it up. Just summing durations (flexible work +
@@ -621,11 +655,14 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                 </div>
               ) : scaffoldedTotalCount > 0 ? (
                 // Everything that WAS on today's list is finished, not "nothing was ever
-                // scheduled" — different moment, worth a small win instead of a flat
-                // empty-state line.
+                // scheduled" — different moment, worth the biggest win the app has
+                // (full confetti, a real headline) instead of a flat empty-state line.
                 <div style={{ textAlign: "center", padding: "20px 0 10px" }}>
+                  {showDayConfetti && <Confetti />}
                   <FreehandIcon name="fireworks-2" size={52} color={PRIMARY} style={{ marginBottom: 8 }} />
-                  <div style={{ fontSize: 14, fontWeight: 600, color: INK }}>That's everything for today.</div>
+                  <div style={{ fontFamily: serifFont, fontSize: 21, fontWeight: 500, color: INK, letterSpacing: -0.3 }}>
+                    That's everything for <span style={{ fontStyle: "italic" }}>today</span>.
+                  </div>
                 </div>
               ) : (
                 <EmptyState text="Nothing scheduled for today yet." />
@@ -703,8 +740,8 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                                 // notice and fix it. A plain one-off task still commits
                                 // right away, same as always.
                                 <Checkbox
-                                  checked={false}
-                                  onClick={() => ((t.groupId || t.eduId) && onCheckOffStep ? onCheckOffStep(t.id) : onToggleDone(t.id, true))}
+                                  checked={pendingDoneIds.has(t.id)}
+                                  onClick={() => completeWithWinAnimation(t.id, () => ((t.groupId || t.eduId) && onCheckOffStep ? onCheckOffStep(t.id) : onToggleDone(t.id, true)))}
                                   color={isTop ? { border: PRIMARY_DARK } : col}
                                   size={isTop ? undefined : 16}
                                 />
@@ -713,9 +750,11 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                                 style={{ flex: 1, minWidth: 0, cursor: t.isGoalItem ? "pointer" : undefined }}
                                 onClick={t.isGoalItem ? () => setView("goals") : undefined}
                               >
-                                <div style={{ fontSize: 13, fontWeight: 600, color: INK, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                                  {t.isGoalItem && <span style={{ fontWeight: 400, color: isTop ? PRIMARY_DARK : MUTED }}>Goal: </span>}
-                                  <WorkTitle title={t.title} mutedColor={isTop ? PRIMARY_DARK : MUTED} />
+                                <div>
+                                  {t.isGoalItem && <span style={{ fontSize: 13, fontWeight: 400, color: isTop ? PRIMARY_DARK : MUTED }}>Goal: </span>}
+                                  <StrikeThrough done={pendingDoneIds.has(t.id)} fontSize={13} fontWeight={600} color={INK}>
+                                    <WorkTitle title={t.title} mutedColor={isTop ? PRIMARY_DARK : MUTED} />
+                                  </StrikeThrough>
                                 </div>
                                 <StepNotes notes={t.notes} title={t.title} taskId={t.id} checkedSteps={t.checkedSteps} onCheckOffStep={onCheckOffNoteStep ? (step) => onCheckOffNoteStep(t.id, step) : undefined} color={isTop ? PRIMARY_DARK : undefined} />
                                 {stuckOnThis && (

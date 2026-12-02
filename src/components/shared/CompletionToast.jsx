@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { PartyPopper } from "lucide-react";
 import { onCompletion } from "../../lib/completionCelebration";
 import Confetti from "./Confetti";
+import FreehandIcon from "./FreehandIcon";
 
 // Self-contained — mount it once (see App.jsx), same pattern as SaveErrorToast: it
 // listens for reportCompletion() from anywhere and shows itself, confetti included.
@@ -51,12 +51,12 @@ export default function CompletionToast() {
         style={{
           position: "fixed", bottom: "calc(22px + env(safe-area-inset-bottom))", left: "50%", zIndex: 200,
           animation: `${closing ? "toastSlideOut" : "toastSlideIn"} ${EXIT_MS}ms ease-${closing ? "in" : "out"} both`,
-          display: "flex", alignItems: "center", gap: 10, background: "var(--primary-dark, #5849C4)", color: "#fff",
-          padding: "10px 16px", borderRadius: 12, boxShadow: "0 12px 30px rgba(0,0,0,0.28)",
+          display: "flex", alignItems: "center", gap: 10, background: "#1A1A2E", color: "#FDFCFB",
+          padding: "10px 16px", borderRadius: 14, boxShadow: "0 12px 30px rgba(0,0,0,0.28)",
           fontSize: 13.5, fontWeight: 600, fontFamily: "'DM Sans', sans-serif", maxWidth: "calc(100vw - 32px)",
         }}
       >
-        <PartyPopper size={15} strokeWidth={2.2} style={{ flexShrink: 0 }} />
+        <FreehandIcon name="fireworks-2" size={20} color="#FF9286" style={{ flexShrink: 0 }} />
         <span>"{title}" done</span>
       </div>
     </>

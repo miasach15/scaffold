@@ -1,6 +1,9 @@
 // Shared with WeeklyReviewModal's Sunday celebration — same burst, same colors, now also
-// used for finishing an assignment (see App.jsx's setEduDoneWithCelebration).
-const CONFETTI_COLORS = ["#7B6EF0", "#F0923B", "#34A870", "#E8608F", "#2CAFA0", "#3E7BFA"];
+// used for finishing an assignment (see App.jsx's setEduDoneWithCelebration) and the
+// end-of-day moment (DashboardView's "That's everything for today."). Brand-only —
+// Blue-Purple, Blue-Purple Light, Coral, Ink — the same four colors the brand kit
+// allows anywhere in the app, not an arbitrary rainbow.
+const CONFETTI_COLORS = ["#8290D8", "#EBE9F6", "#FF9286", "#1A1A2E"];
 
 export default function Confetti() {
   const pieces = Array.from({ length: 46 }, (_, i) => ({

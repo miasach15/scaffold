@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { decimalToTimeInput, decimalToTimeLabel, formatShortDate, timeToDecimal } from "../../lib/dateHelpers";
-import { inputStyle, noTypeDateProps } from "../../lib/styles";
+import { deleteBtn, inputStyle, noTypeDateProps } from "../../lib/styles";
 import UrgencyBadge from "../shared/UrgencyBadge";
 import TaskRow from "./TaskRow";
 import { INK, SURFACE } from "../../lib/constants";
@@ -12,8 +12,12 @@ import { INK, SURFACE } from "../../lib/constants";
 // off) the individual steps, each still showing its own date. The overall due date/time
 // is its own click target (not the expand toggle) — click it to change it, same native
 // date/time inputs every other due-date editor in the app uses; the not-done steps
-// automatically reflow to the new date (see TasksView's reflowGroupDueDate).
-export default function GroupedTaskRow({ groupTitle, groupDueDate, groupDueStart, remainingItems, doneCount, total, onToggleDone, onCheckOffStep, onCheckOffNoteStep, onSetCategory, onRemove, onOpenDetail, onOpenFocus, onSetDate, onSetStart, onSetGroupDeadline, onAddStep }) {
+// automatically reflow to the new date (see TasksView's reflowGroupDueDate). The × here
+// (onRemoveGroup) deletes every one of this project's steps at once — before this, the
+// only way to get rid of the whole thing was expanding it and deleting each step one by
+// one, which `onRemove` (passed down into each expanded TaskRow) still does for a single
+// step on its own.
+export default function GroupedTaskRow({ groupTitle, groupDueDate, groupDueStart, remainingItems, doneCount, total, onToggleDone, onCheckOffStep, onCheckOffNoteStep, onSetCategory, onRemove, onRemoveGroup, onOpenDetail, onOpenFocus, onSetDate, onSetStart, onSetGroupDeadline, onAddStep }) {
   const CATEGORY_COLORS = useCategoryColors();
   const [expanded, setExpanded] = useState(false);
   const [editingDue, setEditingDue] = useState(false);
@@ -77,6 +81,9 @@ export default function GroupedTaskRow({ groupTitle, groupDueDate, groupDueStart
           </div>
           <div style={{ fontSize: 11, color: "#93A0AD", whiteSpace: "nowrap" }}>{doneCount}/{total} steps</div>
         </div>
+        {onRemoveGroup && (
+          <button onClick={onRemoveGroup} title="Delete this whole task, every step included" className="btn-delete" style={deleteBtn}>×</button>
+        )}
       </div>
       {expanded && (
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 4, marginLeft: 22 }}>
