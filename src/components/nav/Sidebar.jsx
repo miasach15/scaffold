@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   Home, Calendar as CalendarIcon, CheckSquare, GraduationCap, Percent, Target, Repeat,
-  Search, ListChecks, List, Settings, LogOut, Menu, X,
+  Search, ListChecks, List, MessageCircle, Settings, LogOut, Menu, X,
 } from "lucide-react";
 import { BORDER, INK, MUTED, PAPER_BG, PRIMARY_DARK, serifFont } from "../../lib/constants";
 import { Monogram } from "../shared/Misc";
@@ -33,13 +33,13 @@ const TAB_BAR_ITEMS = [
 ];
 const MORE_DRAWER_VIEWS = ["goals", "habits", "grades", "lists"];
 
-export default function Sidebar({ view, setView, onOpenWeeklyReview, onOpenSettings, onOpenSearch, onSignOut, highlightTarget }) {
+export default function Sidebar({ view, setView, onOpenWeeklyReview, onOpenSettings, onOpenSearch, onOpenFeedback, onSignOut, highlightTarget }) {
   const [open, setOpen] = useState(false);
-  // The tour's last step points at the real Settings button instead of just describing
-  // it — on a phone the rail is a closed drawer by default, so there's nothing to point
-  // at until it's actually open.
+  // The tour points at the real Settings/Feedback buttons instead of just describing
+  // them — on a phone the rail is a closed drawer by default, so there's nothing to
+  // point at until it's actually open.
   useEffect(() => {
-    if (highlightTarget === "nav-settings") setOpen(true);
+    if (highlightTarget === "nav-settings" || highlightTarget === "nav-feedback") setOpen(true);
   }, [highlightTarget]);
   // The bottom bar's own Menu/"More" tab stands in for whichever page it's covering —
   // active either while the drawer is actually open, or while sitting on one of the
@@ -164,6 +164,18 @@ export default function Sidebar({ view, setView, onOpenWeeklyReview, onOpenSetti
           <button data-tour="nav-weekly-review" onClick={() => { setOpen(false); onOpenWeeklyReview(); }} title="Weekly Review" className="sb-icon-btn" style={iconBtnStyle}>
             <ListChecks size={16} />
           </button>
+          {onOpenFeedback && (
+            <button
+              data-tour="nav-feedback"
+              onClick={() => { setOpen(false); onOpenFeedback(); }}
+              title="Send feedback — report a bug or share an idea, anonymously"
+              aria-label="Send feedback"
+              className={`sb-icon-btn${highlightTarget === "nav-feedback" ? " sb-tour-spotlight" : ""}`}
+              style={iconBtnStyle}
+            >
+              <MessageCircle size={16} />
+            </button>
+          )}
           <div style={{ flex: 1 }} />
           <button
             data-tour="nav-settings"

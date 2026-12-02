@@ -9,6 +9,7 @@ import { useLists } from "./hooks/useLists";
 import { useEduItems } from "./hooks/useEduItems";
 import { useGrades } from "./hooks/useGrades";
 import { useUsageTracking } from "./hooks/useUsageTracking";
+import { useFeedback } from "./hooks/useFeedback";
 import { supabase } from "./lib/supabase";
 
 import AuthScreen from "./components/auth/AuthScreen";
@@ -21,6 +22,7 @@ import MonthView from "./components/calendar/MonthView";
 import QuickAddModal from "./components/calendar/QuickAddModal";
 import GroupDetailModal from "./components/calendar/GroupDetailModal";
 import GoalChipModal from "./components/calendar/GoalChipModal";
+import FeedbackModal from "./components/shared/FeedbackModal";
 import TasksView from "./components/tasks/TasksView";
 import FocusTimerModal from "./components/focus/FocusTimerModal";
 import TaskDetailModal from "./components/tasks/TaskDetailModal";
@@ -165,6 +167,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
 
   const [view, setView] = useState("dashboard");
   useUsageTracking(userId, view);
+  const { addFeedback } = useFeedback();
   // Set right after onboarding finishes (see completeOnboarding) — Dashboard reads this
   // once to auto-open Brain Dump the first time it's reached, then clears it, so it
   // never pops open again on later visits.
@@ -207,6 +210,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
   // right icon).
   const [tourSpotlight, setTourSpotlight] = useState(null);
   const [showSearch, setShowSearch] = useState(false);
+  const [showFeedback, setShowFeedback] = useState(false);
 
   useEffect(() => {
     if (profile && profile.onboarded && !profile.tourSeen && !tourStarted) {
@@ -1261,6 +1265,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
         onOpenWeeklyReview={() => setShowWeeklyReview(true)}
         onOpenSettings={() => setShowSettings(true)}
         onOpenSearch={() => setShowSearch(true)}
+        onOpenFeedback={() => setShowFeedback(true)}
         onSignOut={onSignOut}
         highlightTarget={tourSpotlight}
       />
@@ -1703,11 +1708,13 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
       {tourOpen && (
         <TourOverlay
           setView={setView}
-          onCloseModals={() => { setShowSettings(false); setShowWeeklyReview(false); }}
+          onCloseModals={() => { setShowSettings(false); setShowWeeklyReview(false); setShowFeedback(false); }}
           onFinish={finishTour}
           onSpotlightChange={setTourSpotlight}
         />
       )}
+
+      {showFeedback && <FeedbackModal onSubmit={addFeedback} onClose={() => setShowFeedback(false)} />}
     </div>
     </PullToRefresh>
     </CategoryColorsProvider>

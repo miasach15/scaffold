@@ -40,6 +40,11 @@ const STEPS = [
     bullets: ["Turn on reminders in Settings so Scaffold can nudge you toward what's next, even when the app isn't open — that's the gear icon, highlighted in the sidebar right now."],
     spotlightTarget: "nav-settings",
   },
+  {
+    view: "dashboard", title: "Something's off, or you've got an idea?", icon: "notes-book",
+    bullets: ["Send feedback any time from that speech-bubble icon, highlighted in the sidebar right now. It goes in anonymously — nothing ties it back to your account."],
+    spotlightTarget: "nav-feedback",
+  },
 ];
 
 export default function TourOverlay({ setView, onCloseModals, onFinish, onSpotlightChange }) {
