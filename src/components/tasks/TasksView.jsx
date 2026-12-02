@@ -220,9 +220,10 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
   const milestoneDeadlines = (goalMilestoneChips || []).filter((c) => !c.done);
 
   // Same shared ordering Dashboard's "Anytime today" and Tasks' own Today glance above
-  // sort by (see compareTaskPriority) — assignment work, then studying, then homework
-  // last, applied within both the urgent (due today/tomorrow/overdue) tier and the
-  // regular one. A manual drag from Dashboard wins over all of that too, so a reorder
+  // sort by (see compareTaskPriority) — due date always wins first (urgent tier, then
+  // soonest due date), with kind (assignment work, then studying, then homework) only
+  // breaking a tie between two things due the exact same day. A manual drag from
+  // Dashboard wins over all of that too, so a reorder
   // shows up the same way here as it does there. Each wrapper carries its own title/groupId/
   // eduType/orderIndex/orderSetDate passthrough so the shared comparator (which only
   // knows about those generic fields, not this file's `task`/`group`/`edu`/`chip` shapes)

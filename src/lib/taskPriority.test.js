@@ -1,9 +1,9 @@
 // Tests for the shared "what's on my plate" ordering every page sorts by (see the
-// file-level comment in taskPriority.js for the rule itself) — assignment work, then
-// studying, then homework last, applied within BOTH the urgent tier (due today/tomorrow/
-// overdue) and the regular one, so e.g. an assignment due tomorrow outranks a test due
-// tomorrow, and an upcoming assignment outranks upcoming homework even if the homework's
-// actual due date is sooner. A manual drag from earlier today wins over all of it.
+// file-level comment in taskPriority.js for the rule itself) — due date always wins
+// first (urgent tier, then soonest due date), and kind (assignment work, then studying,
+// then homework) only breaks a tie between two things due the exact same day, e.g. an
+// assignment due tomorrow outranking a test due tomorrow. A manual drag from earlier
+// today wins over all of it.
 import { describe, it, expect } from "vitest";
 import { compareTaskPriority, isStalePlainTask, isUrgentSoon, taskKindRank } from "./taskPriority";
 
@@ -81,13 +81,22 @@ describe("compareTaskPriority", () => {
     expect(sorted.map((it) => it.id)).toEqual(["assignment", "test", "hw"]);
   });
 
-  it("an upcoming assignment outranks upcoming homework even when the homework is due sooner", () => {
+  it("homework due sooner outranks an upcoming assignment due later — date wins over kind", () => {
     const items = [
-      { id: "hw", title: "Finish: Worksheet", date: "2026-10-20" }, // sooner
       { id: "assignment", title: "Work on: Essay", date: "2026-11-01" }, // later
+      { id: "hw", title: "Finish: Worksheet", date: "2026-10-20" }, // sooner
     ];
     const sorted = items.slice().sort((a, b) => compareTaskPriority(a, b, TODAY));
-    expect(sorted.map((it) => it.id)).toEqual(["assignment", "hw"]);
+    expect(sorted.map((it) => it.id)).toEqual(["hw", "assignment"]);
+  });
+
+  it("a test due in two days doesn't jump ahead of homework due sooner just for being a test", () => {
+    const items = [
+      { id: "test", title: "Study: Chem test", date: "2026-10-18" }, // in 2 days — not urgent yet
+      { id: "hw", title: "Finish: Worksheet", date: "2026-10-17" }, // tomorrow
+    ];
+    const sorted = items.slice().sort((a, b) => compareTaskPriority(a, b, TODAY));
+    expect(sorted.map((it) => it.id)).toEqual(["hw", "test"]);
   });
 
   it("something not due for weeks doesn't out-urgent something due today even if homework", () => {

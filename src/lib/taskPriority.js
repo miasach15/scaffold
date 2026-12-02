@@ -2,10 +2,9 @@ import { addDays, toISO } from "./dateHelpers";
 
 // Working on an assignment (a breakdown/project step, or an Education "Work on"
 // session) first, then studying (an Education "Study" session), then homework last —
-// applied within BOTH the urgent tier and the regular one below (see
-// compareTaskPriority), which is what actually produces "assignments due tomorrow, then
-// tests due tomorrow, then homework due tomorrow, then upcoming assignments, then
-// upcoming tests, then upcoming homework." Reads whatever signal the caller's own item
+// only ever used by compareTaskPriority below to break a tie between two things due the
+// exact same day (e.g. an assignment and a test both due tomorrow); due date itself
+// always takes priority over this. Reads whatever signal the caller's own item
 // shape happens to carry: the resolved Education type directly
 // ("Homework"/"Assignment"/"Assessment", for a deadline row that has one but no session
 // title of its own), a groupId (a breakdown project step reads the same as "working on
@@ -39,11 +38,12 @@ export function isUrgentSoon(dateISO, todayISO) {
 // `duration`, and whatever taskKindRank above needs (`title`/`groupId`/`eduType`) — plus,
 // for a manually dragged item, `orderIndex`/`orderSetDate`. A fresh drag from earlier
 // today always wins outright; short of that: urgent (due today/tomorrow/overdue) before
-// anything else, and — within BOTH the urgent tier and the regular one — assignments
-// before tests before homework, then by due date, then by duration (the quicker thing
-// first). Kind outranking date within a tier is deliberate: an assignment due in a week
-// still sits above homework due in two days, same as an assignment due tomorrow sits
-// above a test due tomorrow.
+// anything else, then by due date, then — only once dates actually tie — assignments
+// before tests before homework, then by duration (the quicker thing first). Date outranks
+// kind: a test due in two days (not actually due tomorrow) never jumps ahead of homework
+// that's due sooner just for being a test, the same way homework due in two days doesn't
+// jump ahead of everything else either — kind only ever settles a tie between two things
+// due the exact same day, e.g. an assignment and a test both due tomorrow.
 export function compareTaskPriority(a, b, todayISO) {
   const aFresh = a.orderIndex != null && a.orderSetDate === todayISO;
   const bFresh = b.orderIndex != null && b.orderSetDate === todayISO;
@@ -57,14 +57,15 @@ export function compareTaskPriority(a, b, todayISO) {
   const bUrgent = isUrgentSoon(bd, todayISO);
   if (aUrgent !== bUrgent) return aUrgent ? -1 : 1;
 
-  const rankDiff = taskKindRank(a) - taskKindRank(b);
-  if (rankDiff !== 0) return rankDiff;
-
   if (ad !== bd) {
     if (!ad) return 1;
     if (!bd) return -1;
     return ad.localeCompare(bd);
   }
+
+  const rankDiff = taskKindRank(a) - taskKindRank(b);
+  if (rankDiff !== 0) return rankDiff;
+
   return (a.duration ?? 30) - (b.duration ?? 30);
 }
 

@@ -287,9 +287,9 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
     // week ago would keep outranking everything by due date forever, including a
     // brand-new task that's due today and has never been touched. Short of a drag,
     // compareTaskPriority (src/lib/taskPriority.js) is the same ordering Tasks' Today
-    // glance and Upcoming list also sort by — homework, then assignment work, then
-    // studying, unless something's actually due today/tomorrow, which jumps the queue
-    // regardless of kind.
+    // glance and Upcoming list also sort by — due date always wins first (urgent tier,
+    // then soonest due date), with kind (assignment work, then studying, then homework)
+    // only breaking a tie between two things due the exact same day.
   ].sort((a, b) => compareTaskPriority(a, b, todayISO));
   // Goal items always trail behind every real task, regardless of how soon they're due —
   // they're real work, but less urgent than today's actual to-do list by nature, so they

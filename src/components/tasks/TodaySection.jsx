@@ -230,11 +230,13 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
 
   // Same shared ordering Dashboard's "Anytime today" and Tasks' own Upcoming list below
   // sort by (see compareTaskPriority) — overdue/due today/due tomorrow outranks anything
-  // further out, and within either tier: assignment work, then studying, then homework
-  // last, by due date, so an assignment outranks homework even if the homework's own due
-  // date is sooner. A manual drag from Dashboard wins over all of that too (same
-  // freshness check every page's sort uses), so a reorder shows up the same way
-  // everywhere it's dragged from, not just on the page it happened on.
+  // further out, then soonest due date within either tier; kind (assignment work, then
+  // studying, then homework) only breaks a tie between two things due the exact same
+  // day, e.g. a test due tomorrow doesn't jump ahead of homework due tomorrow — nor does
+  // a test due in two days jump ahead of homework due sooner just for being a test. A
+  // manual drag from Dashboard wins over all of that too (same freshness check every
+  // page's sort uses), so a reorder shows up the same way everywhere it's dragged from,
+  // not just on the page it happened on.
   const sortedAll = [...taskItems, ...groupItems, ...eduSessionItems, ...eduDeadlineItems].sort((a, b) =>
     compareTaskPriority(a, b, todayISO)
   );
