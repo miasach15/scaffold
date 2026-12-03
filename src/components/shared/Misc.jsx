@@ -135,10 +135,14 @@ export function ProgressBar({ done, total, color, track }) {
     </div>
   );
 }
-export function FilterPill({ label, active, color, onClick }) {
-  const c = color || { bg: "#F1F3F5", border: "#E2E8F0", text: "#4A5568" };
+// Active = a real filled button (Ink fill, light label), not a tinted-by-category pill —
+// a generic filter reads the same regardless of which filter it is, same as a site-style
+// segmented control. Rounded rect, never a pill. `color` is unused now (kept so existing
+// call sites don't need to drop the prop) — filtering by category doesn't need the
+// category's own color repeated here; the label already says which one it is.
+export function FilterPill({ label, active, onClick }) {
   return (
-    <button onClick={onClick} style={{ padding: "5px 12px", borderRadius: 999, fontSize: 12.5, fontWeight: 600, border: `1px solid ${active ? c.border : "#E5E9ED"}`, background: active ? c.bg : "#fff", color: active ? c.text : "#93A0AD" }}>
+    <button onClick={onClick} style={{ padding: "7px 13px", borderRadius: 10, fontSize: 12.5, fontWeight: 700, border: `1.5px solid ${active ? "#1A1A2E" : "#D9D3E6"}`, background: active ? "#1A1A2E" : "#fff", color: active ? "#FDFCFB" : "#6B7280" }}>
       {label}
     </button>
   );

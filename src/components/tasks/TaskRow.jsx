@@ -121,7 +121,7 @@ export default function TaskRow({ t, onToggleDone, onRemove, showDate, onOpenDet
           title="Add a due date"
           style={{
             display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 3, background: SURFACE, border: "1.5px dashed #D1D5DB",
-            borderRadius: 999, padding: "0 9px 0 6px", minHeight: 44, minWidth: 44, fontSize: 11.5, fontWeight: 700, color: "#93A0AD", cursor: "pointer", whiteSpace: "nowrap",
+            borderRadius: 10, padding: "0 9px 0 6px", minHeight: 44, minWidth: 44, fontSize: 11.5, fontWeight: 700, color: "#93A0AD", cursor: "pointer", whiteSpace: "nowrap",
           }}
         >
           <Plus size={12} strokeWidth={2.5} />

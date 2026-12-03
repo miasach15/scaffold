@@ -14,7 +14,7 @@ export const ghostBtn = { padding: "10px 16px", borderRadius: 14, border: `1px s
 // a diagonal gradient slapped on every button is the single most obvious "made by an
 // AI, in a hurry" tell there is.
 export const primaryBtn = { padding: "11px 20px", borderRadius: 14, border: "none", background: PRIMARY_DARK, color: "#fff", fontSize: 13.5, fontWeight: 700, whiteSpace: "nowrap", minHeight: 40 };
-export const suggestionChip = { padding: "7px 13px", borderRadius: 999, border: `1px dashed ${BORDER}`, background: SURFACE, fontSize: 12, fontWeight: 600, color: MUTED };
+export const suggestionChip = { padding: "7px 13px", borderRadius: 10, border: `1px dashed ${BORDER}`, background: SURFACE, fontSize: 12, fontWeight: 600, color: MUTED };
 export const deleteBtn = { border: "none", background: "none", fontSize: 16, color: "#9CA3AF", padding: "6px 8px", borderRadius: 8, cursor: "pointer" };
 export const rowStyle = { display: "flex", alignItems: "center", gap: 10, padding: "9px 4px", borderBottom: `1px solid ${BORDER}` };
 // backdropFilter turns the scrim into a real translucent material (content blurring

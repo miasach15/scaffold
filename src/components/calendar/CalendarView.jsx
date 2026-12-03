@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { MUTED, PRIMARY, PRIMARY_DARK, ROW_H, cardStyle, serifFont } from "../../lib/constants";
+import { MUTED, PRIMARY, ROW_H, cardStyle, serifFont } from "../../lib/constants";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { useDragReschedule } from "../../hooks/useDragReschedule";
 import { useDragResize } from "../../hooks/useDragResize";
@@ -85,7 +85,7 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
   // how both iOS's UISegmentedControl and Google Calendar's own view switcher read.
   const segmentBtnStyle = (active) => ({
     border: "none", borderRadius: 10, padding: "6px 12px", fontSize: 12.5, fontWeight: 600,
-    background: active ? PRIMARY_DARK : "transparent", color: active ? "#fff" : MUTED,
+    background: active ? "#1A1A2E" : "transparent", color: active ? "#FDFCFB" : MUTED,
   });
   const iconNavBtnStyle = { ...ghostBtn, width: 36, height: 36, minHeight: 0, padding: 0, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "50%" };
 

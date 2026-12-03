@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronUp, Plus } from "lucide-react";
 import { BORDER, MUTED, PRIMARY_DARK, SURFACE, serifFont } from "../../lib/constants";
-import { useCategoryColors, useCategoryKeys } from "../../hooks/CategoryColorsContext";
+import { useCategoryKeys } from "../../hooks/CategoryColorsContext";
 import { supabase } from "../../lib/supabase";
 import { inputStyle, primaryBtn } from "../../lib/styles";
 import { DatePickerButton, EmptyState, FilterPill, SectionHeader } from "../shared/Misc";
@@ -13,7 +13,7 @@ import ProposalCard from "./ProposalCard";
 
 const toggleBtn = {
   display: "inline-flex", alignItems: "center", gap: 5, background: SURFACE,
-  border: "1.5px dashed #D1D5DB", borderRadius: 999, padding: "5px 11px 5px 8px",
+  border: "1.5px dashed #D1D5DB", borderRadius: 10, padding: "5px 11px 5px 8px",
   fontSize: 11.5, fontWeight: 700, color: "#7B8794", cursor: "pointer",
 };
 
@@ -34,7 +34,6 @@ const GOAL_EXAMPLES = [
 ];
 
 export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveGoal, onRenameGoal, onSetGoalDeadline, onAddMilestone, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRenameAction, onSetActionDueDate }) {
-  const CATEGORY_COLORS = useCategoryColors();
   // Goals used to hardcode Personal/Health/Social (deliberately leaving out Education,
   // since Education had its own separate system) — now that categories are user-defined,
   // that exclusion doesn't make sense anymore; a goal can be any category the user has.
@@ -387,7 +386,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
       {goals.length > 0 && (
         <div data-tour="goals-filter" style={{ display: "flex", gap: 6, marginBottom: 14, flexWrap: "wrap" }}>
           {["All", ...categoryKeys].map((c) => (
-            <FilterPill key={c} label={c} active={filter === c} color={CATEGORY_COLORS[c]} onClick={() => setFilter(c)} />
+            <FilterPill key={c} label={c} active={filter === c} onClick={() => setFilter(c)} />
           ))}
         </div>
       )}

@@ -362,7 +362,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
               className="hoverable"
               style={{
                 display: "inline-flex", alignItems: "center", gap: 5, background: SURFACE,
-                border: "1.5px dashed #D1D5DB", borderRadius: 999, padding: "6px 12px 6px 9px",
+                border: "1.5px dashed #D1D5DB", borderRadius: 10, padding: "6px 12px 6px 9px",
                 fontSize: 12, fontWeight: 700, color: "#7B8794", cursor: "pointer",
                 marginBottom: showMore ? 10 : 16,
               }}
@@ -394,7 +394,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                   key={c}
                   onClick={() => setCategory(c)}
                   style={{
-                    padding: "4px 11px", borderRadius: 999, fontSize: 11.5, fontWeight: 700,
+                    padding: "4px 11px", borderRadius: 10, fontSize: 11.5, fontWeight: 700,
                     border: `1px solid ${category === c ? CATEGORY_COLORS[c].border : "#E5E9ED"}`,
                     background: category === c ? CATEGORY_COLORS[c].bg : "#fff",
                     color: category === c ? CATEGORY_COLORS[c].text : "#93A0AD",
@@ -430,7 +430,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                   className="hoverable"
                   style={{
                     display: "inline-flex", alignItems: "center", gap: 5, background: SURFACE, border: "1.5px dashed #D1D5DB",
-                    borderRadius: 999, padding: "5px 11px 5px 8px", fontSize: 11.5, fontWeight: 700, color: "#7B8794", cursor: "pointer",
+                    borderRadius: 10, padding: "5px 11px 5px 8px", fontSize: 11.5, fontWeight: 700, color: "#7B8794", cursor: "pointer",
                   }}
                 >
                   <Plus size={12} strokeWidth={2.5} /> Break it down with AI
@@ -440,8 +440,8 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                     <div
                       style={{
-                        padding: "5px 10px", borderRadius: 999, fontSize: 11.5, fontWeight: 700,
-                        border: "1px solid var(--primary, #7B6EF0)", background: SURFACE, color: "var(--primary-dark, #5849C4)",
+                        padding: "5px 10px", borderRadius: 10, fontSize: 11.5, fontWeight: 700,
+                        border: "1px solid #1A1A2E", background: "#1A1A2E", color: "#FDFCFB",
                       }}
                       title="Splits it into named steps leading up to this date, collapsed into one row you can expand"
                     >
@@ -461,10 +461,10 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                       <button
                         onClick={() => setScheduleMode("every")}
                         style={{
-                          padding: "5px 10px", borderRadius: 999, fontSize: 11.5, fontWeight: 700,
-                          border: `1px solid ${scheduleMode === "every" ? "var(--primary, #7B6EF0)" : "#E5E9ED"}`,
-                          background: SURFACE,
-                          color: scheduleMode === "every" ? "var(--primary-dark, #5849C4)" : "#93A0AD",
+                          padding: "5px 10px", borderRadius: 10, fontSize: 11.5, fontWeight: 700,
+                          border: `1px solid ${scheduleMode === "every" ? "#1A1A2E" : "#E5E9ED"}`,
+                          background: scheduleMode === "every" ? "#1A1A2E" : "#fff",
+                          color: scheduleMode === "every" ? "#FDFCFB" : "#93A0AD",
                         }}
                         title="Steps can land on any day between now and the due date"
                       >
@@ -473,10 +473,10 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                       <button
                         onClick={() => setScheduleMode("pick")}
                         style={{
-                          padding: "5px 10px", borderRadius: 999, fontSize: 11.5, fontWeight: 700,
-                          border: `1px solid ${scheduleMode === "pick" ? "var(--primary, #7B6EF0)" : "#E5E9ED"}`,
-                          background: SURFACE,
-                          color: scheduleMode === "pick" ? "var(--primary-dark, #5849C4)" : "#93A0AD",
+                          padding: "5px 10px", borderRadius: 10, fontSize: 11.5, fontWeight: 700,
+                          border: `1px solid ${scheduleMode === "pick" ? "#1A1A2E" : "#E5E9ED"}`,
+                          background: scheduleMode === "pick" ? "#1A1A2E" : "#fff",
+                          color: scheduleMode === "pick" ? "#FDFCFB" : "#93A0AD",
                         }}
                         title="Only use a set number of your least-busy days (this figures out which ones)"
                       >
@@ -506,10 +506,10 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                             key={f}
                             onClick={() => setStartFrom(f)}
                             style={{
-                              padding: "4px 10px", borderRadius: 999, fontSize: 11.5, fontWeight: 700, textTransform: "capitalize",
-                              border: `1px solid ${startFrom === f ? "var(--primary, #7B6EF0)" : "#E5E9ED"}`,
-                              background: SURFACE,
-                              color: startFrom === f ? "var(--primary-dark, #5849C4)" : "#93A0AD",
+                              padding: "4px 10px", borderRadius: 10, fontSize: 11.5, fontWeight: 700, textTransform: "capitalize",
+                              border: `1px solid ${startFrom === f ? "#1A1A2E" : "#E5E9ED"}`,
+                              background: startFrom === f ? "#1A1A2E" : "#fff",
+                              color: startFrom === f ? "#FDFCFB" : "#93A0AD",
                             }}
                           >
                             {f}
@@ -557,7 +557,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                 className="hoverable"
                 style={{
                   display: "inline-flex", alignItems: "center", gap: 5, background: SURFACE, border: "1.5px dashed #D1D5DB",
-                  borderRadius: 999, padding: "6px 12px 6px 9px", fontSize: 12, fontWeight: 700, color: "#7B8794", cursor: "pointer",
+                  borderRadius: 10, padding: "6px 12px 6px 9px", fontSize: 12, fontWeight: 700, color: "#7B8794", cursor: "pointer",
                   marginTop: 14, marginBottom: showLater ? 10 : 0,
                 }}
               >

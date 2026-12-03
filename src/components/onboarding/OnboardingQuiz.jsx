@@ -110,7 +110,7 @@ export default function OnboardingQuiz({ onComplete }) {
                   key={h}
                   onClick={() => toggleHabit(h)}
                   style={{
-                    padding: "8px 14px", borderRadius: 999, fontSize: 13, fontWeight: 600,
+                    padding: "8px 14px", borderRadius: 10, fontSize: 13, fontWeight: 600,
                     border: `1.5px solid ${habitPicks.includes(h) ? HABIT_COLOR.border : BORDER}`,
                     background: habitPicks.includes(h) ? HABIT_COLOR.bg : "#fff",
                     color: habitPicks.includes(h) ? HABIT_COLOR.text : MUTED,

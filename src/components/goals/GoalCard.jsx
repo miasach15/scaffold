@@ -174,7 +174,7 @@ export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalDe
                 <button
                   onClick={() => setEditingDeadline(true)}
                   title="Set an end date: spreads dates across every milestone and action underneath automatically"
-                  style={{ display: "inline-flex", alignItems: "center", gap: 3, background: "transparent", border: `1.5px dashed ${MUTED}`, color: MUTED, borderRadius: 999, padding: "2px 8px 2px 5px", fontSize: 10.5, fontWeight: 700, cursor: "pointer" }}
+                  style={{ display: "inline-flex", alignItems: "center", gap: 3, background: "transparent", border: `1.5px dashed ${MUTED}`, color: MUTED, borderRadius: 10, padding: "2px 8px 2px 5px", fontSize: 10.5, fontWeight: 700, cursor: "pointer" }}
                 >
                   <Plus size={11} strokeWidth={2.5} /> end date
                 </button>

@@ -158,7 +158,7 @@ export default function AuthScreen() {
           type="submit"
           disabled={busy}
           className="btn-primary"
-          style={{ display: "block", width: "100%", padding: "14px", borderRadius: 999, border: "none", background: SKY, color: "#fff", fontSize: 15, fontWeight: 700, marginTop: 24, opacity: busy ? 0.6 : 1, cursor: busy ? "default" : "pointer" }}
+          style={{ display: "block", width: "100%", padding: "14px", borderRadius: 14, border: "none", background: "#1A1A2E", color: "#FDFCFB", fontSize: 15, fontWeight: 700, marginTop: 24, opacity: busy ? 0.6 : 1, cursor: busy ? "default" : "pointer" }}
         >
           {busy ? "Please wait..." : mode === "sign-in" ? "Sign in" : mode === "sign-up" ? "Sign up" : "Send reset link"}
         </button>

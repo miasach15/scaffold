@@ -783,7 +783,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                 onClick={backToWork}
                 style={{
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%",
-                  padding: compact ? "10px" : "13px", borderRadius: 999, border: "none", background: PRIMARY_DARK, color: "#fff",
+                  padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: "#1A1A2E", color: "#FDFCFB",
                   fontSize: 14.5, fontWeight: 500, cursor: "pointer", marginBottom: compact ? 8 : 12,
                 }}
               >
@@ -814,7 +814,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                 onClick={keepGoing}
                 style={{
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%",
-                  padding: compact ? "10px" : "13px", borderRadius: 999, border: "none", background: catColor.text, color: "#fff",
+                  padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: "#1A1A2E", color: "#FDFCFB",
                   fontSize: 14.5, fontWeight: 500, cursor: "pointer", marginBottom: compact ? 8 : 12,
                 }}
               >
@@ -854,7 +854,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                   onClick={() => onSwitchTask?.(otherTask.id, otherTask.title)}
                   style={{
                     display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%",
-                    padding: compact ? "10px" : "13px", borderRadius: 999, border: "none", background: PRIMARY_DARK, color: "#fff",
+                    padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: "#1A1A2E", color: "#FDFCFB",
                     fontSize: 14.5, fontWeight: 500, cursor: "pointer", marginBottom: 8,
                   }}
                 >
@@ -865,7 +865,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                   onClick={startBreak}
                   style={{
                     display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%",
-                    padding: compact ? "10px" : "13px", borderRadius: 999, border: "none", background: PRIMARY_DARK, color: "#fff",
+                    padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: "#1A1A2E", color: "#FDFCFB",
                     fontSize: 14.5, fontWeight: 500, cursor: "pointer", marginBottom: 8,
                   }}
                 >
@@ -912,7 +912,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                   disabled={finished}
                   style={{
                     flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                    padding: compact ? "10px" : "13px", borderRadius: 999, border: "none", background: phase === "work" ? catColor.text : TONE.soon.text, color: "#fff",
+                    padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: phase === "work" ? "#1A1A2E" : TONE.soon.text, color: "#FDFCFB",
                     fontSize: 14.5, fontWeight: 500, opacity: finished ? 0.4 : 1, cursor: finished ? "default" : "pointer",
                   }}
                 >
@@ -1035,7 +1035,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                 </div>
                 <button
                   onClick={() => { onUpdateEstimate(task.id, totalSessionMin); setEstimatePromptClosed(true); }}
-                  style={{ flexShrink: 0, padding: "6px 12px", borderRadius: 999, border: "none", background: PRIMARY_DARK, color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+                  style={{ flexShrink: 0, padding: "6px 12px", borderRadius: 14, border: "none", background: "#1A1A2E", color: "#FDFCFB", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
                 >
                   Update
                 </button>

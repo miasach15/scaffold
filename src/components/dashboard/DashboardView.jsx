@@ -968,7 +968,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                     className="hoverable"
                     style={{
                       display: "flex", alignItems: "center", justifyContent: "center", gap: 5, width: "100%",
-                      padding: "7px", borderRadius: 999, border: `1px solid ${accent}`, background: SURFACE, color: accent,
+                      padding: "7px", borderRadius: 12, border: `1px solid ${accent}`, background: SURFACE, color: accent,
                       fontSize: 11.5, fontWeight: 700, cursor: "pointer",
                     }}
                   >

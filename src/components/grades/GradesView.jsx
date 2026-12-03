@@ -82,7 +82,7 @@ export default function GradesView({
             <button
               onClick={() => setEndingTerm(true)}
               title="Lock in every class's current grade and start a new term, for all of them at once"
-              style={{ background: "none", border: "1px solid #D9D3E6", borderRadius: 999, cursor: "pointer", color: "#4A5568", padding: "6px 12px", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" }}
+              style={{ background: "none", border: "1px solid #D9D3E6", borderRadius: 10, cursor: "pointer", color: "#4A5568", padding: "6px 12px", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" }}
             >
               End term
             </button>

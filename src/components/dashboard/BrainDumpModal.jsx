@@ -186,7 +186,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events }) {
                           key={c}
                           onClick={() => updateDraft(d.id, { category: c })}
                           style={{
-                            padding: "3px 9px", borderRadius: 999, fontSize: 11, fontWeight: 700,
+                            padding: "3px 9px", borderRadius: 10, fontSize: 11, fontWeight: 700,
                             border: `1px solid ${d.category === c ? CATEGORY_COLORS[c].border : "#E5E9ED"}`,
                             background: d.category === c ? CATEGORY_COLORS[c].bg : "#fff",
                             color: d.category === c ? CATEGORY_COLORS[c].text : "#93A0AD",
@@ -208,10 +208,10 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events }) {
                         <button
                           onClick={() => updateDraft(d.id, { breakdown: !d.breakdown })}
                           style={{
-                            padding: "3px 9px", borderRadius: 999, fontSize: 11, fontWeight: 700,
-                            border: `1px solid ${d.breakdown ? "var(--primary, #7B6EF0)" : "#E5E9ED"}`,
-                            background: SURFACE,
-                            color: d.breakdown ? "var(--primary-dark, #5849C4)" : "#93A0AD",
+                            padding: "3px 9px", borderRadius: 10, fontSize: 11, fontWeight: 700,
+                            border: `1px solid ${d.breakdown ? "#1A1A2E" : "#E5E9ED"}`,
+                            background: d.breakdown ? "#1A1A2E" : "#fff",
+                            color: d.breakdown ? "#FDFCFB" : "#93A0AD",
                             marginLeft: "auto",
                           }}
                           title="Splits this into named steps leading up to the due date"
@@ -226,10 +226,10 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events }) {
                           <button
                             onClick={() => updateDraft(d.id, { scheduleMode: "every" })}
                             style={{
-                              padding: "3px 9px", borderRadius: 999, fontSize: 11, fontWeight: 700,
-                              border: `1px solid ${d.scheduleMode === "every" ? "var(--primary, #7B6EF0)" : "#E5E9ED"}`,
-                              background: SURFACE,
-                              color: d.scheduleMode === "every" ? "var(--primary-dark, #5849C4)" : "#93A0AD",
+                              padding: "3px 9px", borderRadius: 10, fontSize: 11, fontWeight: 700,
+                              border: `1px solid ${d.scheduleMode === "every" ? "#1A1A2E" : "#E5E9ED"}`,
+                              background: d.scheduleMode === "every" ? "#1A1A2E" : "#fff",
+                              color: d.scheduleMode === "every" ? "#FDFCFB" : "#93A0AD",
                             }}
                             title="Steps can land on any day between now and the due date"
                           >
@@ -238,10 +238,10 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events }) {
                           <button
                             onClick={() => updateDraft(d.id, { scheduleMode: "pick" })}
                             style={{
-                              padding: "3px 9px", borderRadius: 999, fontSize: 11, fontWeight: 700,
-                              border: `1px solid ${d.scheduleMode === "pick" ? "var(--primary, #7B6EF0)" : "#E5E9ED"}`,
-                              background: SURFACE,
-                              color: d.scheduleMode === "pick" ? "var(--primary-dark, #5849C4)" : "#93A0AD",
+                              padding: "3px 9px", borderRadius: 10, fontSize: 11, fontWeight: 700,
+                              border: `1px solid ${d.scheduleMode === "pick" ? "#1A1A2E" : "#E5E9ED"}`,
+                              background: d.scheduleMode === "pick" ? "#1A1A2E" : "#fff",
+                              color: d.scheduleMode === "pick" ? "#FDFCFB" : "#93A0AD",
                             }}
                             title="Only use a set number of your least-busy days (this figures out which ones)"
                           >

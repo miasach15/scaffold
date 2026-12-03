@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
-import { BORDER, INK, SURFACE, TONE, serifFont } from "../../lib/constants";
+import { BORDER, INK, TONE, serifFont } from "../../lib/constants";
 import { addDays, defaultLeadDays, formatShortDate, urgencyInfo, getLocalToday, isOverdueTask, sortOverdueOldestFirst, toISO } from "../../lib/dateHelpers";
 import { compareTaskPriority, isStalePlainTask, staleSessionCount, STALE_SESSION_THRESHOLD } from "../../lib/taskPriority";
 import { deleteBtn, inputStyle, noTypeDateProps } from "../../lib/styles";
@@ -278,8 +278,8 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
               onClick={() => setWhatNowOpen(true)}
               className="hoverable"
               style={{
-                display: "inline-flex", alignItems: "center", gap: 6, background: SURFACE, border: "1.5px solid #E5E9ED",
-                borderRadius: 999, padding: "7px 13px 7px 10px", fontSize: 12.5, fontWeight: 700, color: "var(--primary-dark, #5849C4)", cursor: "pointer",
+                display: "inline-flex", alignItems: "center", gap: 6, background: "transparent", border: "1.5px solid #D9D3E6",
+                borderRadius: 14, padding: "7px 13px 7px 10px", fontSize: 12.5, fontWeight: 700, color: "#1A1A2E", cursor: "pointer",
               }}
               title="Picks the one most pressing thing and hides everything else"
             >

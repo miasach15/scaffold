@@ -13,7 +13,7 @@ import { SURFACE } from "../../lib/constants";
 
 const toggleBtn = {
   display: "inline-flex", alignItems: "center", gap: 5, background: SURFACE,
-  border: "1.5px dashed #D1D5DB", borderRadius: 999, padding: "5px 11px 5px 8px",
+  border: "1.5px dashed #D1D5DB", borderRadius: 10, padding: "5px 11px 5px 8px",
   fontSize: 11.5, fontWeight: 700, color: "#7B8794", cursor: "pointer",
 };
 
@@ -395,10 +395,10 @@ export default function EducationView({
                   if (t !== "Assignment") { setUseAI(false); setAssignmentDetails(""); }
                 }}
                 style={{
-                  padding: "8px 12px", borderRadius: 999, fontSize: 12.5, fontWeight: 700, whiteSpace: "nowrap",
-                  border: `1px solid ${type === t ? "var(--primary, #7B6EF0)" : "#E5E9ED"}`,
-                  background: SURFACE,
-                  color: type === t ? "var(--primary-dark, #5849C4)" : "#93A0AD",
+                  padding: "8px 12px", borderRadius: 10, fontSize: 12.5, fontWeight: 700, whiteSpace: "nowrap",
+                  border: `1px solid ${type === t ? "#1A1A2E" : "#E5E9ED"}`,
+                  background: type === t ? "#1A1A2E" : "#fff",
+                  color: type === t ? "#FDFCFB" : "#93A0AD",
                 }}
               >
                 {t}
@@ -465,10 +465,10 @@ export default function EducationView({
                     key={m}
                     onClick={() => setWorkMode(m)}
                     style={{
-                      padding: "5px 10px", borderRadius: 999, fontSize: 11.5, fontWeight: 700,
-                      border: `1px solid ${workMode === m ? "var(--primary, #7B6EF0)" : "#E5E9ED"}`,
-                      background: SURFACE,
-                      color: workMode === m ? "var(--primary-dark, #5849C4)" : "#93A0AD",
+                      padding: "5px 10px", borderRadius: 10, fontSize: 11.5, fontWeight: 700,
+                      border: `1px solid ${workMode === m ? "#1A1A2E" : "#E5E9ED"}`,
+                      background: workMode === m ? "#1A1A2E" : "#fff",
+                      color: workMode === m ? "#FDFCFB" : "#93A0AD",
                     }}
                   >
                     {m === "everyday" ? "Every day" : "Pick days"}
@@ -493,10 +493,10 @@ export default function EducationView({
                       key={f}
                       onClick={() => setStartFrom(f)}
                       style={{
-                        padding: "4px 10px", borderRadius: 999, fontSize: 11.5, fontWeight: 700, textTransform: "capitalize",
-                        border: `1px solid ${startFrom === f ? "var(--primary, #7B6EF0)" : "#E5E9ED"}`,
-                        background: SURFACE,
-                        color: startFrom === f ? "var(--primary-dark, #5849C4)" : "#93A0AD",
+                        padding: "4px 10px", borderRadius: 10, fontSize: 11.5, fontWeight: 700, textTransform: "capitalize",
+                        border: `1px solid ${startFrom === f ? "#1A1A2E" : "#E5E9ED"}`,
+                        background: startFrom === f ? "#1A1A2E" : "#fff",
+                        color: startFrom === f ? "#FDFCFB" : "#93A0AD",
                       }}
                     >
                       {f}
