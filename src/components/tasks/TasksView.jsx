@@ -395,7 +395,10 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                   onClick={() => setCategory(c)}
                   style={{
                     padding: "4px 11px", borderRadius: 10, fontSize: 11.5, fontWeight: 700,
-                    border: `1px solid ${category === c ? CATEGORY_COLORS[c].border : "#E5E9ED"}`,
+                    // Selected: no visible seam between fill and border (same color as
+                    // the fill, not a darker same-hue ring) — the border stays 1px so the
+                    // chip doesn't change size when toggled.
+                    border: `1px solid ${category === c ? CATEGORY_COLORS[c].bg : "#E5E9ED"}`,
                     background: category === c ? CATEGORY_COLORS[c].bg : "#fff",
                     color: category === c ? CATEGORY_COLORS[c].text : "#93A0AD",
                   }}

@@ -187,7 +187,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events }) {
                           onClick={() => updateDraft(d.id, { category: c })}
                           style={{
                             padding: "3px 9px", borderRadius: 10, fontSize: 11, fontWeight: 700,
-                            border: `1px solid ${d.category === c ? CATEGORY_COLORS[c].border : "#E5E9ED"}`,
+                            border: `1px solid ${d.category === c ? CATEGORY_COLORS[c].bg : "#E5E9ED"}`,
                             background: d.category === c ? CATEGORY_COLORS[c].bg : "#fff",
                             color: d.category === c ? CATEGORY_COLORS[c].text : "#93A0AD",
                           }}
