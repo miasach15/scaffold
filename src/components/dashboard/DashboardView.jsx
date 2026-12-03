@@ -643,7 +643,9 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
             {todaysTimedTasks.length === 0 && todaysUntimed.length === 0 && todaysEvents.length === 0 ? (
               isFirstUse ? (
                 <div style={{ padding: "6px 0 4px" }}>
-                  <div style={{ fontSize: 13, color: MUTED, marginBottom: 14 }}>Nothing here yet.</div>
+                  <div style={{ fontSize: 13, color: MUTED, marginBottom: 14 }}>
+                    Nothing here yet. A test, essay, or homework plans best from {profile?.educationCategory || "School"} — everything else can start right here.
+                  </div>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     <button onClick={() => setShowBrainDump(true)} className="hoverable" style={primaryBtn}>
                       Add something that's stressing you out

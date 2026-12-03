@@ -17,7 +17,7 @@ const STEPS = [
   },
   {
     view: "education", title: "Scaffold breaks it down", icon: "stairs-ascend",
-    bullets: ["Add an assignment with a due date, and it splits into work sessions leading up to it. No more staring down one big deadline."],
+    bullets: ["A test, essay, or homework goes here, not in Tasks — add it with a due date and it splits into work sessions leading up to it, and tracks toward your grade. Tasks is for everything else."],
   },
   {
     view: "calendar", title: "Your workload is placed realistically", icon: "calendar-grid",

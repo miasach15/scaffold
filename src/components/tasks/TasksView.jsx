@@ -404,6 +404,19 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                 </button>
               ))}
             </div>
+            {category === educationCategory && (
+              <div style={{ fontSize: 11.5, color: "#7B8794", background: SURFACE, border: "1px solid #ECECEC", borderRadius: 10, padding: "8px 10px", marginTop: 8 }}>
+                A test, essay, or homework plans better from{" "}
+                <button
+                  type="button"
+                  onClick={onGoToEducation}
+                  style={{ background: "none", border: "none", padding: 0, font: "inherit", fontWeight: 700, color: "var(--primary-dark, #5849C4)", cursor: "pointer", textDecoration: "underline" }}
+                >
+                  {educationCategory}
+                </button>{" "}
+                instead — it plans work sessions and tracks toward your grade automatically.
+              </div>
+            )}
           </div>
 
           {date && (
