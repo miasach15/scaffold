@@ -25,5 +25,8 @@ export function useDarkMode() {
     }
   }, [darkMode]);
 
-  return { darkMode, toggleDarkMode: () => setDarkMode((d) => !d) };
+  // setDarkMode is exposed directly (not just the toggle) for a bundled theme (see
+  // constants.js's BUNDLED_THEMES) to set light/dark to an exact value instead of
+  // blindly flipping whatever it already was.
+  return { darkMode, toggleDarkMode: () => setDarkMode((d) => !d), setDarkMode };
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Bell, Download, LogOut, MessageSquare, Moon, Settings as SettingsIcon, Sun } from "lucide-react";
-import { PRIMARY, SURFACE, THEME_PRESETS, TONE, serifFont } from "../../lib/constants";
+import { BUNDLED_THEMES, CATEGORY_COLOR_SWATCHES, PRIMARY, SURFACE, THEME_PRESETS, TONE, serifFont } from "../../lib/constants";
 import { downloadJSON, exportAllData } from "../../lib/exportData";
 import { toISO } from "../../lib/dateHelpers";
 import { ghostBtn, inputStyle, modalStyle, overlayStyle } from "../../lib/styles";
@@ -57,7 +57,7 @@ const TRANSITION_BUFFER_OPTIONS = [
   { value: 20, label: "20 min" },
 ];
 
-export default function SettingsModal({ themeColor, onSetTheme, onSetCategoryColor, categoryKeys, onRenameCategory, onAddCategory, onRemoveCategory, protectedCategory, onReplayTour, darkMode, onToggleDarkMode, userId, push, whatnowNotifications, whatnowIntervalMinutes, whatnowWindowStart, whatnowWindowEnd, startReminders, morningPush, morningPushHour, paceMultiplier, afterSchoolBufferMinutes, transitionBufferMinutes, onUpdateProfile, onSignOut, onDeleteAccount, onClose }) {
+export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTheme, onSetCategoryColor, categoryKeys, onRenameCategory, onAddCategory, onRemoveCategory, protectedCategory, onReplayTour, darkMode, onToggleDarkMode, userId, push, whatnowNotifications, whatnowIntervalMinutes, whatnowWindowStart, whatnowWindowEnd, startReminders, morningPush, morningPushHour, paceMultiplier, afterSchoolBufferMinutes, transitionBufferMinutes, onUpdateProfile, onSignOut, onDeleteAccount, onClose }) {
   const resolvedColors = useCategoryColors();
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState(null);
@@ -159,6 +159,40 @@ export default function SettingsModal({ themeColor, onSetTheme, onSetCategoryCol
         <div style={{ fontFamily: serifFont, fontSize: 22, fontWeight: 500, letterSpacing: -0.2, marginBottom: 2, display: "flex", alignItems: "center", gap: 8 }}>
           <SettingsIcon size={19} color={PRIMARY} strokeWidth={2} /> Settings
         </div>
+        <div style={{ fontSize: 12.5, color: "#9CA3AF", marginBottom: 10 }}>Theme</div>
+        <div style={{ fontSize: 11.5, color: "#B4BCC5", marginBottom: 10 }}>
+          One tap sets the accent, every category's color, and light/dark together. Fine-tune any piece of it below afterward.
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))", gap: 10, marginBottom: 22 }}>
+          {Object.entries(BUNDLED_THEMES).map(([key, bundle]) => (
+            <button
+              key={key}
+              onClick={() => onApplyBundledTheme(key)}
+              className="hoverable"
+              style={{
+                display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
+                padding: "12px 8px", borderRadius: 12, border: "1.5px solid #E5E7EB", background: SURFACE, cursor: "pointer",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center" }}>
+                {bundle.categories.slice(0, 5).map((swatchKey, i) => (
+                  <div
+                    key={i}
+                    style={{
+                      width: 16, height: 16, borderRadius: "50%", background: CATEGORY_COLOR_SWATCHES[swatchKey]?.border,
+                      marginLeft: i === 0 ? 0 : -5, border: "1.5px solid " + SURFACE,
+                    }}
+                  />
+                ))}
+              </div>
+              <span style={{ fontSize: 11.5, fontWeight: 600, color: "#4A5568", display: "flex", alignItems: "center", gap: 3 }}>
+                {bundle.dark && <Moon size={10} strokeWidth={2.4} />}
+                {bundle.label}
+              </span>
+            </button>
+          ))}
+        </div>
+
         <div style={{ fontSize: 12.5, color: "#9CA3AF", marginBottom: 18 }}>Accent color</div>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(100px, 1fr))", gap: 10 }}>

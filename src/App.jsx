@@ -59,19 +59,19 @@ import BreakdownPreviewModal from "./components/shared/BreakdownPreviewModal";
 import WhatsInTheWayModal from "./components/shared/WhatsInTheWayModal";
 import { applyEarlyCompletionShift, applyOverdueSessionOps, planEarlyCompletionShift, planOverdueSessionReflow, planPushTaskToNextDay } from "./lib/overdueSessions";
 import { applyOverloadRebalance, planOverloadRebalance } from "./lib/overloadRebalance";
-import { DEFAULT_CATEGORY_COLOR_KEYS, FALLBACK_CATEGORY_COLOR_ROTATION, INK, PAPER_BG, PRIMARY, resolveCategoryColor, resolveTheme } from "./lib/constants";
+import { BUNDLED_THEMES, DEFAULT_CATEGORY_COLOR_KEYS, FALLBACK_CATEGORY_COLOR_ROTATION, INK, PAPER_BG, PRIMARY, resolveCategoryColor, resolveTheme } from "./lib/constants";
 import { shouldAutoCompleteEduItem } from "./lib/eduAutoComplete";
 import { loadFocusSession, clearFocusSession } from "./lib/focusSessionStore";
 
 export default function App() {
   const { user, loading: authLoading, signOut, passwordRecovery } = useAuth();
   // Applied at this level (not inside ScaffoldApp) so it covers the auth/reset screens too.
-  const { darkMode, toggleDarkMode } = useDarkMode();
+  const { darkMode, toggleDarkMode, setDarkMode } = useDarkMode();
 
   if (authLoading) return <FullScreenMessage text="Loading..." />;
   if (passwordRecovery) return <ResetPasswordScreen />;
   if (!user) return <AuthScreen />;
-  return <ScaffoldApp userId={user.id} onSignOut={signOut} darkMode={darkMode} onToggleDarkMode={toggleDarkMode} />;
+  return <ScaffoldApp userId={user.id} onSignOut={signOut} darkMode={darkMode} onToggleDarkMode={toggleDarkMode} onSetDarkMode={setDarkMode} />;
 }
 
 function FullScreenMessage({ text }) {
@@ -82,7 +82,7 @@ function FullScreenMessage({ text }) {
   );
 }
 
-function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
+function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkMode }) {
   // Whether profile has loaded at least once — see the full-screen loading gate below.
   const profileEverLoadedRef = useRef(false);
   const { profile, loading: profileLoading, updateProfile } = useProfile(userId);
@@ -1064,6 +1064,20 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
     updateProfile({ categoryColors: { ...profile.categoryColors, [category]: swatchKey } });
   };
 
+  // One tap sets the accent, every one of her own categories' colors (cycling the
+  // bundle's list if she has more categories than it names — a custom 6th+ category
+  // just picks back up at the start of the list), and light/dark together — see
+  // BUNDLED_THEMES. Still just the same three fields the picker below already edits one
+  // at a time, so nothing stops nudging a single piece of it afterward.
+  const applyBundledTheme = (bundleKey) => {
+    const bundle = BUNDLED_THEMES[bundleKey];
+    if (!bundle) return;
+    const categoryColors = {};
+    categoryKeys.forEach((cat, i) => { categoryColors[cat] = bundle.categories[i % bundle.categories.length]; });
+    updateProfile({ themeColor: bundle.accent, categoryColors });
+    onSetDarkMode(bundle.dark);
+  };
+
   // Rename in place (keeps its color/order) AND carries every task/event/goal item
   // already tagged with the old name over to the new one, so nothing silently falls
   // back to a default color or drops out of a filter dropdown. If this was the
@@ -1451,6 +1465,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode }) {
         <SettingsModal
           themeColor={profile.themeColor}
           onSetTheme={(key) => updateProfile({ themeColor: key })}
+          onApplyBundledTheme={applyBundledTheme}
           categoryColors={profile.categoryColors}
           onSetCategoryColor={setCategoryColor}
           categoryKeys={categoryKeys}

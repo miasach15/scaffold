@@ -81,6 +81,26 @@ export const THEME_PRESETS = {
 };
 export const DEFAULT_THEME = "sky";
 
+// One-tap theme bundles — sets the accent, every category's color, and light/dark mode
+// together, instead of picking each one separately. `accent` is a THEME_PRESETS key;
+// `categories` is an ordered list of CATEGORY_COLOR_SWATCHES keys applied to the user's
+// own categories in whatever order they currently have them (see App.jsx's
+// applyBundledTheme) — cycling if there are more categories than colors listed, so a
+// custom sixth category just picks back up at the start of the list rather than going
+// uncolored. Doesn't touch anything else about a category (its name, whether it's the
+// School role) — purely a color/light-dark shortcut, and every value it sets is still
+// just the same accent/category-color/dark-mode fields the picker below already edits
+// one at a time, so nothing stops someone from picking a bundle and then nudging one
+// piece of it afterward.
+export const BUNDLED_THEMES = {
+  classic: { label: "Classic", accent: "sky", categories: ["sky", "pink", "emerald", "lilac", "coral"], dark: false },
+  sunset: { label: "Sunset", accent: "coral", categories: ["coral", "amber", "peach", "pink", "mocha"], dark: false },
+  ocean: { label: "Ocean", accent: "teal", categories: ["teal", "sky", "emerald", "slate", "lilac"], dark: false },
+  pastel: { label: "Pastel", accent: "lilac", categories: ["lilac", "pink", "peach", "amber", "emerald"], dark: false },
+  monochrome: { label: "Monochrome", accent: "charcoal", categories: ["charcoal", "slate", "mocha", "beige", "midnight"], dark: false },
+  midnight: { label: "Midnight", accent: "midnight", categories: ["midnight", "slate", "charcoal", "mocha", "teal"], dark: true },
+};
+
 // Mixes a hex color toward white by `amount` (0 = unchanged, 1 = white) — used to derive
 // a pale "tint" wash for a user's own custom accent color, the same role each preset's
 // hand-picked primaryTint plays above.
