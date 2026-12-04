@@ -54,13 +54,15 @@ export const LIST_COLOR = { bg: "#FFF2DE", border: "#FFDFAB", text: "#885525" };
 export const PRIMARY = "var(--primary, #8C99DB)";
 export const PRIMARY_DARK = "var(--primary-dark, #8C99DB)";
 export const PRIMARY_TINT = "var(--primary-tint, #E8EBF8)";
-// A filled button's label color — cream or Ink depending on whether the user's own
-// accent reads clearly under cream text (see textOnColor below). Set as a CSS var
+// The accent color as used for a filled button's background specifically — darkened
+// just enough that the brand's cream label (always cream, never swapped for Ink — see
+// fillForLightText below) reads clearly, even on one of the paler presets (Sky, Pink,
+// Peach, Amber...). Everywhere else that reads the user's accent (chips, dots, the
+// FilterPill active state) keeps using the real, undarkened PRIMARY_DARK — only a
+// filled button's own background needs this adjusted version. Set as a CSS var
 // alongside --primary/--primary-dark (ScaffoldApp) so it updates the instant someone
-// picks a different accent, same as the color itself. Default Sky is too pale for
-// cream text, so the fallback here is Ink, matching what textOnColor(#8C99DB) actually
-// returns.
-export const PRIMARY_ON_COLOR = "var(--primary-on-color, #1A1A2E)";
+// picks a different accent, same as the color itself.
+export const PRIMARY_BTN_BG = "var(--primary-btn-bg, #646E9C)";
 
 // Matched 1:1 to the Figma kit's accent picker (settings-accent-color-picker's
 // color-grid), hex-sampled directly from its color-dot assets. Re-synced against the
@@ -160,14 +162,19 @@ function relativeLuminance(hex) {
 function contrastAgainstWhite(hex) {
   return (1.05) / (relativeLuminance(hex) + 0.05);
 }
-// A filled button's label should default to the brand's cream, the same way every
-// other filled button in the app reads — but a user's lighter accent presets (Sky,
-// Pink, Peach, Amber, Lilac, Beige...) are genuinely too pale for cream text to read
-// clearly against, so this falls back to Ink exactly when that's true, rather than
-// hardcoding one or the other. Same contrast check as ensureReadable, just answering
-// "does a light label read on this fill" instead of "is this fill itself legible."
-export function textOnColor(hex) {
-  return contrastAgainstWhite(hex) >= 3 ? "#FDFCFB" : "#1A1A2E";
+// A filled button/block's label is always the brand's cream — never swaps to Ink
+// depending on the color behind it, so this darkens the FILL instead whenever it's
+// needed, the same hue just deep enough for a light label to actually read clearly.
+// Same mechanism as ensureReadable below (reuses darkenHex, same bounded loop), just
+// aimed at "is this fill dark enough for a light label" instead of "is this fill
+// itself legible against a white page."
+const MIN_CONTRAST_FOR_LIGHT_TEXT = 4.5;
+export function fillForLightText(hex) {
+  let c = hex;
+  for (let i = 0; i < 20 && contrastAgainstWhite(c) < MIN_CONTRAST_FOR_LIGHT_TEXT; i++) {
+    c = darkenHex(c, 0.08);
+  }
+  return c;
 }
 // A preset swatch is hand-picked to already read clearly as text/an icon/a checkbox
 // fill, but a custom color (picked from a raw color wheel, see resolveTheme/

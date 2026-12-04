@@ -9,7 +9,7 @@ import { AddRow, DatePickerButton, EmptyState, FilterPill, SectionHeader, SubHea
 import BreakdownPreviewModal from "../shared/BreakdownPreviewModal";
 import EduItemRow from "./EduItemRow";
 import WorkItemRow from "./WorkItemRow";
-import { SURFACE, textOnColor } from "../../lib/constants";
+import { SURFACE, fillForLightText } from "../../lib/constants";
 
 const toggleBtn = {
   display: "inline-flex", alignItems: "center", gap: 5, background: "#F1F2F6",
@@ -364,7 +364,7 @@ export default function EducationView({
             <button
               onClick={() => setShowAddForm(true)}
               className="btn-primary hoverable"
-              style={{ ...primaryBtn, background: eduCol.accent, color: textOnColor(eduCol.accent), display: "inline-flex", alignItems: "center", gap: 6 }}
+              style={{ ...primaryBtn, background: fillForLightText(eduCol.accent), display: "inline-flex", alignItems: "center", gap: 6 }}
             >
               <Plus size={14} strokeWidth={2.5} /> Add schoolwork
             </button>
@@ -440,7 +440,7 @@ export default function EducationView({
               style={{ ...inputStyle, width: 112, padding: "4px 8px", fontSize: 12.5 }}
             />
           )}
-          <button onClick={add} disabled={breakingDown} className="btn-primary" style={{ ...primaryBtn, background: eduCol.accent, color: textOnColor(eduCol.accent), opacity: breakingDown ? 0.6 : 1 }}>
+          <button onClick={add} disabled={breakingDown} className="btn-primary" style={{ ...primaryBtn, background: fillForLightText(eduCol.accent), opacity: breakingDown ? 0.6 : 1 }}>
             {type === "Assignment" && useAI ? (breakingDown ? "Breaking it down..." : "Break it down for me") : schedulable ? "Review plan" : "Add"}
           </button>
           <button onClick={resetAddForm} title="Cancel" style={{ background: "none", border: "none", color: "#C2C9D1", fontSize: 20, cursor: "pointer", padding: "0 4px" }}>

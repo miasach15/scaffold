@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Flame, GripVertical, NotebookPen, Play, SkipForward } from "lucide-react";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
-import { BORDER, INK, MUTED, PRIMARY, PRIMARY_DARK, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
+import { BORDER, INK, MUTED, PRIMARY, PRIMARY_BTN_BG, PRIMARY_DARK, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
 import { ghostBtn, primaryBtn } from "../../lib/styles";
 
 // Flat experiment: no white card fill/border/shadow, sections just sit directly on the
@@ -40,7 +40,7 @@ function TimelineRow({ item, col, isFirst, isLast, isPast, onCheckOffNoteStep })
         {!isLast && <div style={{ flex: 1, width: 1.5, background: col.border, marginTop: 2 }} />}
       </div>
       <div style={{ flex: 1, background: SURFACE, borderRadius: 10, padding: "8px 12px", minWidth: 0 }}>
-        <div style={{ fontSize: 10, fontWeight: 700, color: col.accent, textTransform: "uppercase" }}>{item.category}</div>
+        <div style={{ fontSize: 10, fontWeight: 700, color: col.text, textTransform: "uppercase" }}>{item.category}</div>
         <div style={{ fontSize: 13.5, fontWeight: 600, color: INK, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           <WorkTitle title={item.title} mutedColor={MUTED} />
         </div>
@@ -895,11 +895,11 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                   title={`Still due ${formatShortDate(upcomingHeadStart.date)} — only moves up if you finish it today`}
                   style={{
                     display: "inline-flex", alignItems: "center", gap: 6,
-                    padding: "10px 16px", borderRadius: 14, border: "none", background: PRIMARY_TINT, color: PRIMARY_DARK,
+                    padding: "10px 16px", borderRadius: 14, border: "none", background: PRIMARY_TINT, color: PRIMARY_BTN_BG,
                     fontSize: 13, fontWeight: 600, cursor: "pointer", minHeight: 40,
                   }}
                 >
-                  <Play size={12} color={PRIMARY_DARK} /> Get a head start on "{upcomingHeadStart.title}"
+                  <Play size={12} color={PRIMARY_BTN_BG} /> Get a head start on "{upcomingHeadStart.title}"
                 </button>
               </div>
             )}
@@ -954,7 +954,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                 {heroTask ? (
                   <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
                     <div style={{ fontSize: 14.5, fontWeight: 600, color: INK, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{heroTask.title}</div>
-                    <div style={{ fontSize: 10, fontWeight: 700, color: col.accent, textTransform: "uppercase", whiteSpace: "nowrap", flexShrink: 0 }}>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: col.text, textTransform: "uppercase", whiteSpace: "nowrap", flexShrink: 0 }}>
                       {heroTask.category}
                     </div>
                   </div>
