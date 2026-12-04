@@ -688,7 +688,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
     const ringRadius = compact ? 44 : 64;
     const ringStroke = compact ? 6 : 9;
     const card = (
-      <div style={{ background: SURFACE, borderRadius: 20, border: `1px solid ${BORDER}`, boxShadow: portalTarget ? "0 4px 24px rgba(26,26,46,0.05)" : "0 20px 50px rgba(26,26,46,0.18)", padding: compact ? "14px 16px" : "18px 20px", height: portalTarget ? undefined : "100%", overflowY: portalTarget ? undefined : "auto", boxSizing: "border-box" }}>
+      <div style={{ background: SURFACE, borderRadius: 20, boxShadow: portalTarget ? "0 4px 24px rgba(26,26,46,0.05)" : "0 20px 50px rgba(26,26,46,0.18)", padding: compact ? "14px 16px" : "18px 20px", height: portalTarget ? undefined : "100%", overflowY: portalTarget ? undefined : "auto", boxSizing: "border-box" }}>
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
             <div style={{ fontSize: 12.5, color: phase === "work" ? catColor.text : PRIMARY, fontWeight: 700 }}>
               {phase === "work" ? (maxBlocks > 1 ? `Focus Session · Round ${blocksCompleted + 1} of ${maxBlocks}` : "Focus Session") : "Break"}
@@ -794,7 +794,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                   onClick={() => onSwitchTask?.(otherTask.id, otherTask.title)}
                   style={{
                     display: "block", width: "100%", textAlign: "center", marginBottom: compact ? 8 : 12,
-                    padding: compact ? "8px" : "10px", borderRadius: 14, border: `1px solid ${BORDER}`, background: SURFACE, color: PRIMARY_DARK,
+                    padding: compact ? "8px" : "10px", borderRadius: 14, background: "#F1F2F6", color: PRIMARY_DARK,
                     fontSize: 12.5, fontWeight: 600, cursor: "pointer",
                   }}
                 >
@@ -825,7 +825,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                   onClick={() => onSwitchTask?.(otherTask.id, otherTask.title)}
                   style={{
                     display: "block", width: "100%", textAlign: "center", marginBottom: compact ? 8 : 10,
-                    padding: compact ? "8px" : "10px", borderRadius: 14, border: `1px solid ${BORDER}`, background: SURFACE, color: PRIMARY_DARK,
+                    padding: compact ? "8px" : "10px", borderRadius: 14, background: "#F1F2F6", color: PRIMARY_DARK,
                     fontSize: 12.5, fontWeight: 600, cursor: "pointer",
                   }}
                 >
@@ -882,7 +882,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                 <button
                   onClick={reset}
                   title="Restart this round"
-                  style={{ width: 48, flexShrink: 0, borderRadius: 14, border: `1px solid ${BORDER}`, background: SURFACE, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
+                  style={{ width: 48, flexShrink: 0, borderRadius: 14, background: "#F1F2F6", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
                 >
                   <RotateCcw size={16} color={MUTED} strokeWidth={2.2} />
                 </button>
@@ -922,7 +922,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                 <button
                   onClick={reset}
                   title="Reset"
-                  style={{ width: 48, flexShrink: 0, borderRadius: 14, border: `1px solid ${BORDER}`, background: SURFACE, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
+                  style={{ width: 48, flexShrink: 0, borderRadius: 14, background: "#F1F2F6", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
                 >
                   <RotateCcw size={16} color={MUTED} strokeWidth={2.2} />
                 </button>
@@ -1004,7 +1004,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
               "you did it, one step closer"
             </div>
 
-            <div style={{ textAlign: "left", background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 16, marginBottom: 12 }}>
+            <div style={{ textAlign: "left", background: SURFACE, borderRadius: 14, padding: 16, marginBottom: 12, boxShadow: "0 1px 4px rgba(26,26,46,0.06)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 8, fontSize: 11 }}>
                 <div style={{ fontWeight: 700, color: PRIMARY_DARK, textTransform: "uppercase" }}>{task.category}</div>
                 <div style={{ color: MUTED, whiteSpace: "nowrap" }}>Completed today at {completedAt}</div>
@@ -1029,7 +1029,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                 not a correction. One tap to accept, one to dismiss; never reappears once
                 either happens. */}
             {onUpdateEstimate && task.id && task.duration && totalSessionMin > 0 && Math.abs(totalSessionMin - task.duration) / task.duration > 0.5 && !estimatePromptClosed && (
-              <div style={{ textAlign: "left", background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 12, marginBottom: 16, display: "flex", alignItems: "center", gap: 10 }}>
+              <div style={{ textAlign: "left", background: SURFACE, borderRadius: 12, padding: 12, marginBottom: 16, display: "flex", alignItems: "center", gap: 10, boxShadow: "0 1px 4px rgba(26,26,46,0.06)" }}>
                 <div style={{ flex: 1, fontSize: 12.5, color: INK }}>
                   This took {totalSessionMin}m, not the ~{task.duration}m you figured — update the estimate for next time?
                 </div>
@@ -1064,7 +1064,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
             </div>
 
             {nextTask && (
-              <div style={{ textAlign: "left", background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 14, marginBottom: 16 }}>
+              <div style={{ textAlign: "left", background: SURFACE, borderRadius: 12, padding: 14, marginBottom: 16, boxShadow: "0 1px 4px rgba(26,26,46,0.06)" }}>
                 <div style={{ fontSize: 12, fontWeight: 700, color: PRIMARY_DARK, marginBottom: 3 }}>Up next</div>
                 <div style={{ fontSize: 13.5, fontWeight: 600, color: INK, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{nextTask.title}</div>
               </div>

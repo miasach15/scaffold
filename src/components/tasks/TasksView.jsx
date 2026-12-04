@@ -361,8 +361,8 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
               onClick={() => setShowMore((x) => !x)}
               className="hoverable"
               style={{
-                display: "inline-flex", alignItems: "center", gap: 5, background: SURFACE,
-                border: "1.5px dashed #D1D5DB", borderRadius: 10, padding: "6px 12px 6px 9px",
+                display: "inline-flex", alignItems: "center", gap: 5, background: "#F1F2F6",
+                border: "none", borderRadius: 10, padding: "6px 12px 6px 9px",
                 fontSize: 12, fontWeight: 700, color: "#7B8794", cursor: "pointer",
                 marginBottom: showMore ? 10 : 16,
               }}
@@ -375,7 +375,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
       </div>
 
       {showMore && (
-        <div style={{ background: SURFACE, border: "1px solid #ECECEC", borderRadius: 14, padding: "16px 18px", marginBottom: 16, display: "flex", flexDirection: "column", gap: 16 }}>
+        <div style={{ background: SURFACE, borderRadius: 14, padding: "16px 18px", marginBottom: 16, display: "flex", flexDirection: "column", gap: 16, boxShadow: "0 4px 24px rgba(26,26,46,0.05)" }}>
           <div>
             <div style={fieldLabelStyle}>Due by</div>
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -394,12 +394,8 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                   key={c}
                   onClick={() => setCategory(c)}
                   style={{
-                    padding: "4px 11px", borderRadius: 10, fontSize: 11.5, fontWeight: 700,
-                    // Selected: no visible seam between fill and border (same color as
-                    // the fill, not a darker same-hue ring) — the border stays 1px so the
-                    // chip doesn't change size when toggled.
-                    border: `1px solid ${category === c ? CATEGORY_COLORS[c].bg : "#E5E9ED"}`,
-                    background: category === c ? CATEGORY_COLORS[c].bg : "#fff",
+                    padding: "4px 11px", borderRadius: 10, fontSize: 11.5, fontWeight: 700, border: "none",
+                    background: category === c ? CATEGORY_COLORS[c].bg : "#F1F2F6",
                     color: category === c ? INK : "#93A0AD",
                   }}
                 >
@@ -408,7 +404,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
               ))}
             </div>
             {category === educationCategory && (
-              <div style={{ fontSize: 11.5, color: "#7B8794", background: SURFACE, border: "1px solid #ECECEC", borderRadius: 10, padding: "8px 10px", marginTop: 8 }}>
+              <div style={{ fontSize: 11.5, color: "#7B8794", background: "#F1F2F6", borderRadius: 10, padding: "8px 10px", marginTop: 8 }}>
                 A test, essay, or homework plans better from{" "}
                 <button
                   type="button"
@@ -432,7 +428,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                   onClick={() => setUseAI(true)}
                   className="hoverable"
                   style={{
-                    display: "inline-flex", alignItems: "center", gap: 5, background: SURFACE, border: "1.5px dashed #D1D5DB",
+                    display: "inline-flex", alignItems: "center", gap: 5, background: "#F1F2F6", border: "none",
                     borderRadius: 10, padding: "5px 11px 5px 8px", fontSize: 11.5, fontWeight: 700, color: "#7B8794", cursor: "pointer",
                   }}
                 >
@@ -561,7 +557,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                 onClick={() => setShowLater((x) => !x)}
                 className="hoverable"
                 style={{
-                  display: "inline-flex", alignItems: "center", gap: 5, background: SURFACE, border: "1.5px dashed #D1D5DB",
+                  display: "inline-flex", alignItems: "center", gap: 5, background: "#F1F2F6", border: "none",
                   borderRadius: 10, padding: "6px 12px 6px 9px", fontSize: 12, fontWeight: 700, color: "#7B8794", cursor: "pointer",
                   marginTop: 14, marginBottom: showLater ? 10 : 0,
                 }}

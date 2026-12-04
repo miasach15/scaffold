@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BORDER, INK, SURFACE } from "../../lib/constants";
+import { INK, SURFACE } from "../../lib/constants";
 import { ghostBtn } from "../../lib/styles";
 import { deleteBtn } from "../../lib/styles";
 import Checkbox from "../shared/Checkbox";
@@ -16,7 +16,7 @@ export default function EduItemRow({ item, col, onToggleDone, onRemove, onOpen, 
   const showProgress = sessionsTotal > 1;
 
   return (
-    <div className="hoverable" style={{ display: "flex", alignItems: "center", gap: 12, border: `1px solid ${BORDER}`, borderRadius: 14, padding: "14px 16px", marginBottom: 10, background: SURFACE, transition: "box-shadow .15s ease, transform .15s ease" }}>
+    <div className="hoverable" style={{ display: "flex", alignItems: "center", gap: 12, borderRadius: 14, padding: "14px 16px", marginBottom: 10, background: SURFACE, transition: "box-shadow .15s ease, transform .15s ease", boxShadow: "0 1px 4px rgba(26,26,46,0.06)" }}>
       <Checkbox checked={item.done} onClick={() => onToggleDone(item.id, !item.done)} color={col} />
       <button onClick={onOpen} style={{ flex: 1, minWidth: 0, textAlign: "left", background: "none", border: "none", padding: 0, cursor: "pointer", color: INK }}>
         <div style={{ fontSize: 13.5, fontWeight: 600, textDecoration: item.done ? "line-through" : "none", opacity: item.done ? 0.5 : 1 }}>{item.title}</div>

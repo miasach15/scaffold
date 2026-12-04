@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { Calendar } from "lucide-react";
-import { BORDER, INK, MUTED, PRIMARY, PRIMARY_TINT, SURFACE, serifFont } from "../../lib/constants";
+import { INK, MUTED, PRIMARY, PRIMARY_TINT, SURFACE, serifFont } from "../../lib/constants";
 import { formatShortDate } from "../../lib/dateHelpers";
 import { noTypeDateProps } from "../../lib/styles";
 import FreehandIcon from "./FreehandIcon";
@@ -58,7 +58,7 @@ export function DatePickerButton({ value, onChange, title, placeholder = "Add da
       title={title}
       style={{
         position: "relative", display: "inline-flex", alignItems: "center", gap: 6,
-        padding: "8px 10px", borderRadius: 8, border: `1px solid ${BORDER}`, background: SURFACE,
+        padding: "8px 10px", borderRadius: 8, border: "none", background: "#F1F2F6",
         fontSize: 13, color: value ? "#1A1A2E" : MUTED, cursor: "pointer", whiteSpace: "nowrap",
         ...style,
       }}
@@ -151,7 +151,7 @@ export function ProgressBar({ done, total, color, track }) {
 export function FilterPill({ label, active, color, onClick }) {
   const bg = color ? color.bg : PRIMARY_TINT;
   return (
-    <button onClick={onClick} style={{ padding: "7px 13px", borderRadius: 10, fontSize: 12.5, fontWeight: 700, border: active ? "none" : "1.5px solid #D9D3E6", background: active ? bg : "#fff", color: active ? "#1A1A2E" : "#6B7280" }}>
+    <button onClick={onClick} style={{ padding: "7px 13px", borderRadius: 10, fontSize: 12.5, fontWeight: 700, border: "none", background: active ? bg : "#F1F2F6", color: active ? "#1A1A2E" : "#6B7280" }}>
       {label}
     </button>
   );

@@ -9,7 +9,7 @@ import HabitHistoryModal from "./HabitHistoryModal";
 const SUGGESTIONS_CAP = 8; // the full list is 30+ — a wall of chips isn't a suggestion, it's a chore
 
 const navBtnStyle = {
-  width: 26, height: 26, borderRadius: 8, border: `1px solid ${BORDER}`, background: SURFACE,
+  width: 26, height: 26, borderRadius: 8, border: "none", background: "#F1F2F6",
   display: "flex", alignItems: "center", justifyContent: "center", color: MUTED, flexShrink: 0,
 };
 
@@ -89,7 +89,7 @@ export default function HabitsView({ habits, onAddHabit, onRemoveHabit, onSetDon
               their fixed minimum width and just divide up whatever's left, rather than
               each claiming 44px and pushing the row wider than the phone. */}
           <div style={{ overflowX: "auto" }}>
-            <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 3 }}>
+            <div style={{ background: SURFACE, borderRadius: 8, boxShadow: "0 1px 4px rgba(26,26,46,0.06)" }}>
               <div className="habits-grid-row" style={{ display: "grid", gridTemplateColumns: "minmax(168px, 2fr) repeat(7, minmax(44px, 1fr))", borderBottom: `1px solid ${BORDER}` }}>
                 {/* Sticky so it's always the thing left on screen once you scroll right to see
                     the later days, never the thing that scrolls away — a wide week of day

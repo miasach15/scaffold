@@ -12,8 +12,8 @@ import MilestoneBuilderCard from "./MilestoneBuilderCard";
 import ProposalCard from "./ProposalCard";
 
 const toggleBtn = {
-  display: "inline-flex", alignItems: "center", gap: 5, background: SURFACE,
-  border: "1.5px dashed #D1D5DB", borderRadius: 10, padding: "5px 11px 5px 8px",
+  display: "inline-flex", alignItems: "center", gap: 5, background: "#F1F2F6",
+  border: "none", borderRadius: 10, padding: "5px 11px 5px 8px",
   fontSize: 11.5, fontWeight: 700, color: "#7B8794", cursor: "pointer",
 };
 
@@ -245,7 +245,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
       </div>
 
       {!atGoalLimit && (
-        <div data-tour="goals-add" style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: "24px 26px", marginBottom: 20 }}>
+        <div data-tour="goals-add" style={{ background: SURFACE, borderRadius: 14, padding: "24px 26px", marginBottom: 20, boxShadow: "0 1px 4px rgba(26,26,46,0.06)" }}>
           {pendingPlan ? (
             // Used to create everything the instant "Break it down for me" came back —
             // this stages it for review first (edit or drop any step), same ProposalCard
@@ -302,15 +302,14 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
             style={{ ...inputStyle, width: "100%", resize: "vertical", background: SURFACE, padding: "12px 14px", fontSize: 14.5, borderRadius: 12 }}
           />
 
-          {/* Light-touch on purpose — a dashed border and a muted placeholder, same
-              "optional, skip it if you want" visual language the Category/deadline
-              toggle below already uses, not a second required field stacked under the
-              first one. */}
+          {/* Light-touch on purpose — a muted placeholder, same "optional, skip it if
+              you want" visual language the Category/deadline toggle below already
+              uses, not a second required field stacked under the first one. */}
           <input
             value={why}
             onChange={(e) => setWhy(e.target.value)}
             placeholder="Why does this matter to you? (optional)"
-            style={{ ...inputStyle, width: "100%", marginTop: 8, background: SURFACE, border: "1.5px dashed #D1D5DB", fontSize: 13, padding: "9px 12px", borderRadius: 12 }}
+            style={{ ...inputStyle, width: "100%", marginTop: 8, background: "#F1F2F6", border: "none", fontSize: 13, padding: "9px 12px", borderRadius: 12 }}
           />
 
           <div style={{ display: "flex", gap: 8, marginTop: 16, alignItems: "center", flexWrap: "wrap" }}>

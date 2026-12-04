@@ -1,5 +1,5 @@
 import { ListChecks } from "lucide-react";
-import { BORDER, HABIT_COLOR, INK, MUTED, PRIMARY, PRIMARY_DARK, TASK_COLOR, serifFont } from "../../lib/constants";
+import { HABIT_COLOR, INK, MUTED, PRIMARY, PRIMARY_DARK, TASK_COLOR, serifFont } from "../../lib/constants";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { addDays, formatDuration, startOfWeek, toISO } from "../../lib/dateHelpers";
 import { ghostBtn, modalStyle, overlayStyle } from "../../lib/styles";
@@ -9,7 +9,7 @@ import Confetti from "../shared/Confetti";
 
 function StatTile({ value, label }) {
   return (
-    <div style={{ flex: 1, border: `1px solid ${BORDER}`, borderRadius: 12, padding: "10px 8px", textAlign: "center" }}>
+    <div style={{ flex: 1, borderRadius: 12, padding: "10px 8px", textAlign: "center", background: "#F1F2F6" }}>
       <div style={{ fontFamily: serifFont, fontSize: 19, color: INK }}>{value}</div>
       <div style={{ fontSize: 10, color: MUTED, marginTop: 2 }}>{label}</div>
     </div>
@@ -18,7 +18,7 @@ function StatTile({ value, label }) {
 
 function InsightCard({ title, body }) {
   return (
-    <div style={{ border: `1px solid ${BORDER}`, borderRadius: 12, padding: "10px 12px", marginBottom: 8 }}>
+    <div style={{ borderRadius: 12, padding: "10px 12px", marginBottom: 8, background: "#F1F2F6" }}>
       <div style={{ fontSize: 11, fontWeight: 700, color: PRIMARY_DARK, marginBottom: 2 }}>{title}</div>
       <div style={{ fontSize: 12, color: MUTED, lineHeight: 1.4 }}>{body}</div>
     </div>

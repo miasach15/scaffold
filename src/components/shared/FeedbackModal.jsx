@@ -64,8 +64,8 @@ export default function FeedbackModal({ onSubmit, onClose }) {
                   style={{
                     display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 13px", borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: "pointer",
                     transition: "background-color 120ms ease, border-color 120ms ease, color 120ms ease",
-                    border: category === c.key ? "none" : "1.5px solid #D9D3E6",
-                    background: category === c.key ? PRIMARY_TINT : "#FFFFFF",
+                    border: "none",
+                    background: category === c.key ? PRIMARY_TINT : "#F1F2F6",
                     color: category === c.key ? "#1A1A2E" : "#4B5563",
                   }}
                 >
@@ -98,7 +98,7 @@ export default function FeedbackModal({ onSubmit, onClose }) {
               <button
                 type="button"
                 onClick={onClose}
-                style={{ padding: "11px 18px", borderRadius: 14, border: "1.5px solid #D9D3E6", background: "transparent", color: "#1A1A2E", fontSize: 13.5, fontWeight: 700, cursor: "pointer", minHeight: 40 }}
+                style={{ padding: "11px 18px", borderRadius: 14, border: "none", background: "#F1F2F6", color: "#1A1A2E", fontSize: 13.5, fontWeight: 700, cursor: "pointer", minHeight: 40 }}
               >
                 Cancel
               </button>

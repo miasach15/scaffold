@@ -111,7 +111,7 @@ export default function GroupedTaskRow({ groupTitle, groupDueDate, groupDueStart
               onClick={onAddStep}
               className="hoverable"
               style={{
-                display: "inline-flex", alignItems: "center", gap: 5, alignSelf: "flex-start", background: SURFACE, border: "1.5px dashed #D1D5DB",
+                display: "inline-flex", alignItems: "center", gap: 5, alignSelf: "flex-start", background: "#F1F2F6", border: "none",
                 borderRadius: 10, padding: "5px 11px 5px 8px", fontSize: 11.5, fontWeight: 700, color: "#7B8794", cursor: "pointer", marginTop: 2,
               }}
             >

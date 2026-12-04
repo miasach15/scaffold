@@ -142,7 +142,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
                   title={listening ? "Stop listening" : "Talk it out instead of typing"}
                   style={{
                     position: "absolute", top: 8, right: 8, width: 28, height: 28, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center",
-                    border: `1px solid ${listening ? PRIMARY_DARK : "#E5E9ED"}`, background: listening ? PRIMARY_DARK : "#fff", color: listening ? "#fff" : "#93A0AD", cursor: "pointer",
+                    border: "none", background: listening ? PRIMARY_DARK : "#fff", color: listening ? "#fff" : "#93A0AD", cursor: "pointer", boxShadow: listening ? "none" : "0 1px 4px rgba(26,26,46,0.12)",
                   }}
                 >
                   {listening ? <Square size={12} strokeWidth={2.5} fill="currentColor" /> : <Mic size={14} strokeWidth={2.2} />}
@@ -171,7 +171,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 16, overflowY: "auto", minHeight: 0 }}>
                 {drafts.map((d) => (
-                  <div key={d.id} style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid #ECECEC", background: SURFACE }}>
+                  <div key={d.id} style={{ padding: "8px 10px", borderRadius: 10, background: SURFACE }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8 }}>
                       <input
                         value={d.title}
@@ -186,9 +186,8 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
                           key={c}
                           onClick={() => updateDraft(d.id, { category: c })}
                           style={{
-                            padding: "3px 9px", borderRadius: 10, fontSize: 11, fontWeight: 700,
-                            border: `1px solid ${d.category === c ? CATEGORY_COLORS[c].bg : "#E5E9ED"}`,
-                            background: d.category === c ? CATEGORY_COLORS[c].bg : "#fff",
+                            padding: "3px 9px", borderRadius: 10, fontSize: 11, fontWeight: 700, border: "none",
+                            background: d.category === c ? CATEGORY_COLORS[c].bg : "#F1F2F6",
                             color: d.category === c ? INK : "#93A0AD",
                           }}
                         >
@@ -197,7 +196,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
                       ))}
                     </div>
                     {d.category === educationCategory && (
-                      <div style={{ fontSize: 11.5, color: "#7B8794", background: "#fff", border: "1px solid #ECECEC", borderRadius: 10, padding: "8px 10px", marginBottom: 6 }}>
+                      <div style={{ fontSize: 11.5, color: "#7B8794", background: "#F1F2F6", borderRadius: 10, padding: "8px 10px", marginBottom: 6 }}>
                         A test, essay, or homework plans better from{" "}
                         <button
                           type="button"
@@ -221,9 +220,8 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
                         <button
                           onClick={() => updateDraft(d.id, { breakdown: !d.breakdown })}
                           style={{
-                            padding: "3px 9px", borderRadius: 10, fontSize: 11, fontWeight: 700,
-                            border: d.breakdown ? "none" : "1px solid #E5E9ED",
-                            background: d.breakdown ? PRIMARY_TINT : "#fff",
+                            padding: "3px 9px", borderRadius: 10, fontSize: 11, fontWeight: 700, border: "none",
+                            background: d.breakdown ? PRIMARY_TINT : "#F1F2F6",
                             color: d.breakdown ? "#1A1A2E" : "#93A0AD",
                             marginLeft: "auto",
                           }}

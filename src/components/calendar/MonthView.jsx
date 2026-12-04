@@ -94,10 +94,12 @@ export default function MonthView({ monthDate, setMonthDate, events, dueChips, o
                     const col = dotColor(it);
                     return (
                       <div key={i} title={dotLabel(it)} style={{
-                        fontSize: 9.5, fontWeight: 600, color: col.text,
-                        whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", width: "100%",
+                        display: "flex", alignItems: "center", gap: 4,
+                        fontSize: 9.5, fontWeight: 600, color: "#1A1A2E",
+                        whiteSpace: "nowrap", overflow: "hidden", width: "100%",
                       }}>
-                        {dotLabel(it)}
+                        <span style={{ width: 5, height: 5, borderRadius: "50%", background: col.accent || col.border, flexShrink: 0 }} />
+                        <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{dotLabel(it)}</span>
                       </div>
                     );
                   })}

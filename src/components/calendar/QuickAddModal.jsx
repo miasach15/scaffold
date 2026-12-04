@@ -73,9 +73,8 @@ export default function QuickAddModal({ initial, event, hasFollowing, onClose, o
               key={c}
               onClick={() => setCategory(c)}
               style={{
-                padding: "6px 12px", borderRadius: 10, fontSize: 12, fontWeight: 700,
-                border: `1.5px solid ${category === c ? CATEGORY_COLORS[c].bg : "#E5E9ED"}`,
-                background: category === c ? CATEGORY_COLORS[c].bg : "#fff",
+                padding: "6px 12px", borderRadius: 10, fontSize: 12, fontWeight: 700, border: "none",
+                background: category === c ? CATEGORY_COLORS[c].bg : "#F1F2F6",
                 color: category === c ? INK : "#93A0AD",
               }}
             >

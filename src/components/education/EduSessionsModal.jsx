@@ -5,7 +5,7 @@ import { deleteBtn, ghostBtn, inputStyle, modalStyle, noTypeDateProps, overlaySt
 import { EmptyState } from "../shared/Misc";
 import Checkbox from "../shared/Checkbox";
 import ModalPortal from "../shared/ModalPortal";
-import { INK, SURFACE } from "../../lib/constants";
+import { INK } from "../../lib/constants";
 
 // Opened by clicking a deadline row on Education — see which sessions are done, rename
 // or remove any of them, add another, or hand the whole thing to AI to re-plan. The
@@ -145,7 +145,7 @@ export default function EduSessionsModal({ item, col, sessions, onClose, onMarkD
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 12 }}>
                 {sorted.map((s) => (
-                  <div key={s.id} className="hoverable" style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 4px 4px 10px", borderRadius: 10, border: "1px solid #ECECEC", background: s.done ? "#fff" : "#FDFCFA" }}>
+                  <div key={s.id} className="hoverable" style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 4px 4px 10px", borderRadius: 10, background: s.done ? "transparent" : "#F1F2F6" }}>
                     <Checkbox checked={s.done} onClick={() => onToggleSession(s.id, !s.done)} color={col} title="Marks this session done, not the whole assignment" />
                     <div style={{ fontSize: 11, color: "#93A0AD", whiteSpace: "nowrap" }}>{formatShortDate(s.date)}</div>
                     <input
@@ -192,7 +192,7 @@ export default function EduSessionsModal({ item, col, sessions, onClose, onMarkD
                 onClick={() => setShowAI(true)}
                 className="hoverable"
                 style={{
-                  display: "inline-flex", alignItems: "center", gap: 5, background: SURFACE, border: "1.5px dashed #D1D5DB",
+                  display: "inline-flex", alignItems: "center", gap: 5, background: "#F1F2F6", border: "none",
                   borderRadius: 10, padding: "5px 11px 5px 8px", fontSize: 11.5, fontWeight: 700, color: "#7B8794", cursor: "pointer",
                 }}
               >

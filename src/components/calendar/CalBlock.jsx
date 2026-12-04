@@ -1,4 +1,4 @@
-import { ROW_H, SURFACE } from "../../lib/constants";
+import { ROW_H } from "../../lib/constants";
 import { decimalToTimeLabel } from "../../lib/dateHelpers";
 import Checkbox from "../shared/Checkbox";
 
@@ -37,7 +37,7 @@ export default function CalBlock({ item, color, done, isTask, onOpenDetail, onTo
         onPointerDown={canDrag ? (e) => beginPress(e, { kind: dragKind || (isTask ? "task" : "event"), id: item.id, title: item.title }, handleClick) : undefined}
         style={{
           position: "absolute", inset: 0,
-          background: SURFACE, border: `1.5px solid ${accent}`, borderRadius: 10,
+          background: accent, border: "none", borderRadius: 10,
           padding: "6px 10px 6px 9px", overflow: "hidden", cursor: canDrag ? "grab" : "pointer", opacity: done ? 0.5 : 1,
           touchAction: canDrag ? "none" : undefined,
           userSelect: canDrag ? "none" : undefined, WebkitUserSelect: canDrag ? "none" : undefined,
@@ -45,14 +45,14 @@ export default function CalBlock({ item, color, done, isTask, onOpenDetail, onTo
       >
         {isTask && (
           <div style={{ position: "absolute", top: 5, right: 5 }}>
-            <Checkbox checked={done} onClick={(e) => { e.stopPropagation(); onToggleDone(); }} color={{ border: accent }} size={12} />
+            <Checkbox checked={done} onClick={(e) => { e.stopPropagation(); onToggleDone(); }} color={{ border: "#1A1A2E" }} size={12} />
           </div>
         )}
-        <div style={{ fontSize: 11.5, fontWeight: 700, color: accent, textDecoration: done ? "line-through" : "none", lineHeight: 1.25, paddingRight: isTask ? 14 : 0 }}>
+        <div style={{ fontSize: 11.5, fontWeight: 700, color: "#fff", textDecoration: done ? "line-through" : "none", lineHeight: 1.25, paddingRight: isTask ? 14 : 0 }}>
           {item.title}
         </div>
         {height > 30 && item.start != null && (
-          <div style={{ fontSize: 10, color: "#6B7280", marginTop: 1 }}>
+          <div style={{ fontSize: 10, color: "rgba(255,255,255,0.75)", marginTop: 1 }}>
             {decimalToTimeLabel(item.start)}
             {item.category ? ` · ${item.category}` : ""}
           </div>

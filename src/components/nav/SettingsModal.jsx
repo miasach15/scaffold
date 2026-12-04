@@ -171,7 +171,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
               className="hoverable"
               style={{
                 display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
-                padding: "12px 8px", borderRadius: 12, border: "1.5px solid #E5E7EB", background: SURFACE, cursor: "pointer",
+                padding: "12px 8px", borderRadius: 12, border: "none", background: SURFACE, cursor: "pointer", boxShadow: "0 1px 4px rgba(26,26,46,0.06)",
               }}
             >
               <div style={{ display: "flex", alignItems: "center" }}>
@@ -204,8 +204,8 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
                 onClick={() => onSetTheme(key)}
                 style={{
                   display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
-                  padding: "12px 8px", borderRadius: 12, border: `1.5px solid ${active ? theme.primary : "#E5E7EB"}`,
-                  background: SURFACE,
+                  padding: "12px 8px", borderRadius: 12, border: `1.5px solid ${active ? theme.primary : "transparent"}`,
+                  background: "#F1F2F6",
                 }}
               >
                 <div style={{ width: 28, height: 28, borderRadius: "50%", background: theme.primaryDark }} />
@@ -224,8 +224,8 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
               <label
                 style={{
                   display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
-                  padding: "12px 8px", borderRadius: 12, border: `1.5px solid ${isCustom ? customHex : "#E5E7EB"}`,
-                  background: SURFACE, cursor: "pointer",
+                  padding: "12px 8px", borderRadius: 12, border: `1.5px solid ${isCustom ? customHex : "transparent"}`,
+                  background: "#F1F2F6", cursor: "pointer",
                 }}
               >
                 <div

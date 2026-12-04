@@ -54,7 +54,7 @@ export default function BreakdownPreviewModal({ heading, items, onChangeItems, o
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 18 }}>
             {items.map((it, i) => (
-              <div key={i} style={{ padding: "4px 4px 4px 10px", borderRadius: 10, border: "1px solid #ECECEC", background: "#FDFCFA" }}>
+              <div key={i} style={{ padding: "4px 4px 4px 10px", borderRadius: 10, background: "#F1F2F6" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <input
                     value={it.title}

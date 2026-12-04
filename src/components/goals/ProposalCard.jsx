@@ -12,13 +12,13 @@ export default function ProposalCard({ goals, categoryKeys, created, creating, o
     return <div style={{ fontSize: 12, color: MUTED, marginTop: 8 }}>Nothing left here. Try again.</div>;
   }
   return (
-    <div style={{ marginTop: 8, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 14 }}>
+    <div style={{ marginTop: 8, background: SURFACE, borderRadius: 14, padding: 14, boxShadow: "0 1px 4px rgba(26,26,46,0.06)" }}>
       <div style={{ fontSize: 11, fontWeight: 700, color: MUTED, marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.3 }}>
         {created ? "Created" : "Here's the plan"}
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {goals.map((g, gi) => (
-          <div key={gi} style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 12 }}>
+          <div key={gi} style={{ background: SURFACE, borderRadius: 12, padding: 12, boxShadow: "0 1px 4px rgba(26,26,46,0.06)" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8 }}>
               <input
                 value={g.title}

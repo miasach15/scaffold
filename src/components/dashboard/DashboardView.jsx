@@ -541,7 +541,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 28, flex: 1, minHeight: 0 }} className="dashboard-grid">
           <div className="dv-col" style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0 }}>
-            <div className="dv-hero" style={{ background: HERO_BG, border: `1px solid ${BORDER}`, borderRadius: 18, padding: "26px 26px 24px" }}>
+            <div className="dv-hero" style={{ background: HERO_BG, borderRadius: 18, padding: "26px 26px 24px", boxShadow: "0 1px 4px rgba(26,26,46,0.06)" }}>
               <Skeleton width={150} height={24} style={{ marginBottom: 22 }} />
               {[78, 60, 45].map((pct, i) => (
                 <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: i === 2 ? 0 : 18 }}>
@@ -632,7 +632,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
         `}</style>
 
         <div className="dv-col" style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0, flex: 1, minHeight: 0, overflowY: "auto" }}>
-          <div className="dv-hero" style={{ background: HERO_BG, border: `1px solid ${BORDER}`, borderRadius: 18, padding: "26px 26px 24px", flexShrink: 0 }}>
+          <div className="dv-hero" style={{ background: HERO_BG, borderRadius: 18, padding: "26px 26px 24px", flexShrink: 0, boxShadow: "0 1px 4px rgba(26,26,46,0.06)" }}>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 16, gap: 10, flexWrap: "wrap" }}>
               <div className="dv-hero-title" style={{ fontFamily: serifFont, fontSize: 29, color: INK, letterSpacing: -0.4 }}>Today's steps</div>
               <div style={{ fontSize: 11.5, color: MUTED, flexShrink: 0 }}>

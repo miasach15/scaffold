@@ -82,7 +82,6 @@ export default function CategoryEditor({ categoryKeys, categoryColors, onRename,
                 boxShadow: colorPickerKey === key ? `0 0 0 2px ${col.border}` : "none",
               }}
             >
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: col.accent || col.border, flexShrink: 0 }} />
               {key}
               <button onClick={(e) => { e.stopPropagation(); startEdit(key); }} title="Rename" style={{ background: "none", border: "none", cursor: "pointer", color: INK, opacity: 0.45, padding: 3, display: "flex" }}>
                 <Pencil size={11} strokeWidth={2.3} />
@@ -138,7 +137,7 @@ function ColorSwatchGrid({ label, activeColorKey, onPick }) {
   return (
     <div
       style={{
-        marginTop: 8, background: "#FAFAFC", border: "1px solid #E5E0EE", borderRadius: 12,
+        marginTop: 8, background: "#FAFAFC", borderRadius: 12, boxShadow: "0 4px 20px rgba(26,26,46,0.08)",
         padding: 10, display: "flex", flexDirection: "column", gap: 8, width: "fit-content",
       }}
     >

@@ -100,7 +100,7 @@ export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalDe
   };
 
   return (
-    <div className="hoverable" style={{ border: `1px solid ${BORDER}`, borderRadius: 16, overflow: "hidden", background: SURFACE, transition: "box-shadow .15s ease, transform .15s ease" }}>
+    <div className="hoverable" style={{ borderRadius: 16, overflow: "hidden", background: SURFACE, transition: "box-shadow .15s ease, transform .15s ease", boxShadow: "0 1px 4px rgba(26,26,46,0.06)" }}>
       <style>{`
         /* At the 32px serif size below, a narrow phone-width column (title's flex sibling,
            the completed-count/ring/expand/delete cluster, is flexShrink:0 and claims its
@@ -174,7 +174,7 @@ export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalDe
                 <button
                   onClick={() => setEditingDeadline(true)}
                   title="Set an end date: spreads dates across every milestone and action underneath automatically"
-                  style={{ display: "inline-flex", alignItems: "center", gap: 3, background: "transparent", border: `1.5px dashed ${MUTED}`, color: MUTED, borderRadius: 10, padding: "2px 8px 2px 5px", fontSize: 10.5, fontWeight: 700, cursor: "pointer" }}
+                  style={{ display: "inline-flex", alignItems: "center", gap: 3, background: "#F1F2F6", border: "none", color: MUTED, borderRadius: 10, padding: "2px 8px 2px 5px", fontSize: 10.5, fontWeight: 700, cursor: "pointer" }}
                 >
                   <Plus size={11} strokeWidth={2.5} /> end date
                 </button>

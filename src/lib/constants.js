@@ -257,9 +257,12 @@ export const TONE = {
 // + italic 400/700 — see the @import in App.jsx/AuthScreen.jsx/OnboardingQuiz.jsx), so a
 // fontWeight set alongside serifFont now has a real face to switch to.
 export const serifFont = "'DM Sans', -apple-system, sans-serif";
+// No border — a hairline ring around an otherwise-plain card is the exact "white box,
+// gray outline" look that reads as generic/AI-made. The shadow alone says "raised
+// surface" without needing a drawn line to say it too.
 export const cardStyle = {
   background: SURFACE,
-  border: `1px solid ${BORDER}`,
+  border: "none",
   borderRadius: 18,
   boxShadow: "0 4px 24px rgba(26,26,46,0.05)",
   transition: "box-shadow .15s ease, transform .15s ease",
