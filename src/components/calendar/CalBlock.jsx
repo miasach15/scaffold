@@ -1,4 +1,4 @@
-import { ROW_H, fillForLightText } from "../../lib/constants";
+import { ROW_H, textOnColor } from "../../lib/constants";
 import { decimalToTimeLabel } from "../../lib/dateHelpers";
 import Checkbox from "../shared/Checkbox";
 
@@ -12,7 +12,7 @@ export default function CalBlock({ item, color, done, isTask, onOpenDetail, onTo
   // pointer live (see useDragResize) instead of the item's own still-unsaved duration.
   const height = resizeHeight ?? Math.max((item.duration / 60) * ROW_H, 18);
   const accent = color.accent || color.border;
-  const fill = fillForLightText(accent);
+  const onAccent = textOnColor(accent);
   const widthPct = 100 / cols;
   // Only a plain calendar event can be stretched by its bottom edge — a task's duration
   // is its own time-estimate, not something "how long did this actually run" describes,
@@ -38,7 +38,7 @@ export default function CalBlock({ item, color, done, isTask, onOpenDetail, onTo
         onPointerDown={canDrag ? (e) => beginPress(e, { kind: dragKind || (isTask ? "task" : "event"), id: item.id, title: item.title }, handleClick) : undefined}
         style={{
           position: "absolute", inset: 0,
-          background: fill, border: "none", borderRadius: 10,
+          background: accent, border: "none", borderRadius: 10,
           padding: "6px 10px 6px 9px", overflow: "hidden", cursor: canDrag ? "grab" : "pointer", opacity: done ? 0.5 : 1,
           touchAction: canDrag ? "none" : undefined,
           userSelect: canDrag ? "none" : undefined, WebkitUserSelect: canDrag ? "none" : undefined,
@@ -49,11 +49,11 @@ export default function CalBlock({ item, color, done, isTask, onOpenDetail, onTo
             <Checkbox checked={done} onClick={(e) => { e.stopPropagation(); onToggleDone(); }} color={{ border: "#1A1A2E" }} size={12} />
           </div>
         )}
-        <div style={{ fontSize: 11.5, fontWeight: 700, color: "#FDFCFB", textDecoration: done ? "line-through" : "none", lineHeight: 1.25, paddingRight: isTask ? 14 : 0 }}>
+        <div style={{ fontSize: 11.5, fontWeight: 700, color: onAccent, textDecoration: done ? "line-through" : "none", lineHeight: 1.25, paddingRight: isTask ? 14 : 0 }}>
           {item.title}
         </div>
         {height > 30 && item.start != null && (
-          <div style={{ fontSize: 10, color: "rgba(253,252,251,0.75)", marginTop: 1 }}>
+          <div style={{ fontSize: 10, color: onAccent === "#FDFCFB" ? "rgba(253,252,251,0.75)" : "rgba(26,26,46,0.6)", marginTop: 1 }}>
             {decimalToTimeLabel(item.start)}
             {item.category ? ` · ${item.category}` : ""}
           </div>

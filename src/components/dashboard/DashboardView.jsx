@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Flame, GripVertical, NotebookPen, Play, SkipForward } from "lucide-react";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
-import { BORDER, INK, MUTED, PRIMARY, PRIMARY_BTN_BG, PRIMARY_DARK, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
+import { BORDER, INK, MUTED, PRIMARY, PRIMARY_DARK, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
 import { ghostBtn, primaryBtn } from "../../lib/styles";
 
 // Flat experiment: no white card fill/border/shadow, sections just sit directly on the
@@ -895,11 +895,11 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                   title={`Still due ${formatShortDate(upcomingHeadStart.date)} — only moves up if you finish it today`}
                   style={{
                     display: "inline-flex", alignItems: "center", gap: 6,
-                    padding: "10px 16px", borderRadius: 14, border: "none", background: PRIMARY_TINT, color: PRIMARY_BTN_BG,
+                    padding: "10px 16px", borderRadius: 14, border: "none", background: PRIMARY_TINT, color: PRIMARY_TEXT_ON_TINT,
                     fontSize: 13, fontWeight: 600, cursor: "pointer", minHeight: 40,
                   }}
                 >
-                  <Play size={12} color={PRIMARY_BTN_BG} /> Get a head start on "{upcomingHeadStart.title}"
+                  <Play size={12} color={PRIMARY_TEXT_ON_TINT} /> Get a head start on "{upcomingHeadStart.title}"
                 </button>
               </div>
             )}

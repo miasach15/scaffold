@@ -54,15 +54,20 @@ export const LIST_COLOR = { bg: "#FFF2DE", border: "#FFDFAB", text: "#885525" };
 export const PRIMARY = "var(--primary, #8C99DB)";
 export const PRIMARY_DARK = "var(--primary-dark, #8C99DB)";
 export const PRIMARY_TINT = "var(--primary-tint, #E8EBF8)";
-// The accent color as used for a filled button's background specifically — darkened
-// just enough that the brand's cream label (always cream, never swapped for Ink — see
-// fillForLightText below) reads clearly, even on one of the paler presets (Sky, Pink,
-// Peach, Amber...). Everywhere else that reads the user's accent (chips, dots, the
-// FilterPill active state) keeps using the real, undarkened PRIMARY_DARK — only a
-// filled button's own background needs this adjusted version. Set as a CSS var
-// alongside --primary/--primary-dark (ScaffoldApp) so it updates the instant someone
-// picks a different accent, same as the color itself.
-export const PRIMARY_BTN_BG = "var(--primary-btn-bg, #818DC9)";
+// A filled button's label color — cream or Ink depending on whether the user's own
+// accent reads clearly under cream text (see textOnColor below). The color itself
+// stays the real, undarkened PRIMARY_DARK — a darkened stand-in button color was tried
+// instead and rejected: it broke the whole point of "the accent color" for a warm
+// pastel (Coral, Pink, Peach), which had to darken so much to carry a fixed light
+// label that it stopped looking like that color at all. Set as a CSS var alongside
+// --primary/--primary-dark (ScaffoldApp) so it updates the instant someone picks a
+// different accent, same as the color itself.
+export const PRIMARY_ON_COLOR = "var(--primary-on-color, #1A1A2E)";
+// The accent, modestly darkened for use as small TEXT on its own pale PRIMARY_TINT
+// (a quiet suggestion like Dashboard's "Get a head start on X," not a big filled
+// block) — see ensureReadable's own comment for why this is the right tool for text,
+// not textOnColor/a stand-in fill. Set as a CSS var the same way as the others above.
+export const PRIMARY_TEXT_ON_TINT = "var(--primary-text-on-tint, #818DC9)";
 
 // Matched 1:1 to the Figma kit's accent picker (settings-accent-color-picker's
 // color-grid), hex-sampled directly from its color-dot assets. Re-synced against the
@@ -162,25 +167,15 @@ function relativeLuminance(hex) {
 function contrastAgainstWhite(hex) {
   return (1.05) / (relativeLuminance(hex) + 0.05);
 }
-// A filled button/block's label is always the brand's cream — never swaps to Ink
-// depending on the color behind it, so this darkens the FILL instead whenever it's
-// needed, the same hue just deep enough for a light label to actually read clearly.
-// Same mechanism as ensureReadable below (reuses darkenHex, same bounded loop), just
-// aimed at "is this fill dark enough for a light label" instead of "is this fill
-// itself legible against a white page."
-// 3 (not the stricter 4.5) on purpose — a warm pastel (coral, pink, peach, amber)
-// needs several more darkening steps to clear 4.5 than a cool one (sky, teal) does,
-// and by then it's stopped reading as "a deeper version of that color" and started
-// reading as plain brown/olive/mud. 3 is the same floor ensureReadable already uses
-// for "is this legible at all," and keeps enough of the original hue to still look
-// like itself.
-const MIN_CONTRAST_FOR_LIGHT_TEXT = 3;
-export function fillForLightText(hex) {
-  let c = hex;
-  for (let i = 0; i < 20 && contrastAgainstWhite(c) < MIN_CONTRAST_FOR_LIGHT_TEXT; i++) {
-    c = darkenHex(c, 0.08);
-  }
-  return c;
+// A filled button/block keeps its real, true color no matter how light or dark that
+// is — a category's Coral stays Coral, an accent's Sky stays Sky, matching the exact
+// swatch/preview color someone actually picked. The label swaps between the brand's
+// cream and Ink instead, whichever actually reads against that fill. (An earlier
+// version darkened the fill to keep the label fixed at cream — rejected: a warm
+// pastel like Coral or Pink had to darken so much to carry a fixed light label that it
+// stopped looking like that color at all, reading as plain brown/mauve instead.)
+export function textOnColor(hex) {
+  return contrastAgainstWhite(hex) >= 3 ? "#FDFCFB" : "#1A1A2E";
 }
 // A preset swatch is hand-picked to already read clearly as text/an icon/a checkbox
 // fill, but a custom color (picked from a raw color wheel, see resolveTheme/
@@ -189,9 +184,13 @@ export function fillForLightText(hex) {
 // in small steps (reusing darkenHex) until it clears a minimum contrast ratio against a
 // white/near-white page, or gives up after enough steps (true black always passes, so
 // this always terminates) — the hue stays whatever they picked, just not so light it
-// disappears.
+// disappears. Exported too: also the right call for an accent/category color used as
+// small TEXT on its own pale tint (not a big filled block, where textOnColor's
+// adapt-the-label approach is the one that keeps the true color — see Calendar's
+// CalBlock) — a modest one-or-two-step darken here reads as "a slightly deeper version
+// of the same color," not the mud a block-sized fill would risk.
 const MIN_CONTRAST_ON_WHITE = 3;
-function ensureReadable(hex) {
+export function ensureReadable(hex) {
   let c = hex;
   for (let i = 0; i < 20 && contrastAgainstWhite(c) < MIN_CONTRAST_ON_WHITE; i++) {
     c = darkenHex(c, 0.08);
