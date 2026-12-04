@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Bell, Download, LogOut, MessageSquare, Moon, Settings as SettingsIcon, Sun } from "lucide-react";
-import { BUNDLED_THEMES, CATEGORY_COLOR_SWATCHES, PRIMARY, SURFACE, THEME_PRESETS, TONE, serifFont } from "../../lib/constants";
+import { BUNDLED_THEMES, PRIMARY, SURFACE, THEME_PRESETS, TONE, resolveCategoryColor, serifFont } from "../../lib/constants";
 import { downloadJSON, exportAllData } from "../../lib/exportData";
 import { toISO } from "../../lib/dateHelpers";
 import { ghostBtn, inputStyle, modalStyle, overlayStyle } from "../../lib/styles";
@@ -179,7 +179,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
                   <div
                     key={i}
                     style={{
-                      width: 16, height: 16, borderRadius: "50%", background: CATEGORY_COLOR_SWATCHES[swatchKey]?.border,
+                      width: 16, height: 16, borderRadius: "50%", background: resolveCategoryColor(swatchKey).border,
                       marginLeft: i === 0 ? 0 : -5, border: "1.5px solid " + SURFACE,
                     }}
                   />
