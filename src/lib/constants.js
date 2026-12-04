@@ -54,19 +54,13 @@ export const LIST_COLOR = { bg: "#FFF2DE", border: "#FFDFAB", text: "#885525" };
 export const PRIMARY = "var(--primary, #8C99DB)";
 export const PRIMARY_DARK = "var(--primary-dark, #8C99DB)";
 export const PRIMARY_TINT = "var(--primary-tint, #E8EBF8)";
-// A filled button's label color — cream or Ink depending on whether the user's own
-// accent reads clearly under cream text (see textOnColor below). The color itself
-// stays the real, undarkened PRIMARY_DARK — a darkened stand-in button color was tried
-// instead and rejected: it broke the whole point of "the accent color" for a warm
-// pastel (Coral, Pink, Peach), which had to darken so much to carry a fixed light
-// label that it stopped looking like that color at all. Set as a CSS var alongside
-// --primary/--primary-dark (ScaffoldApp) so it updates the instant someone picks a
-// different accent, same as the color itself.
-export const PRIMARY_ON_COLOR = "var(--primary-on-color, #1A1A2E)";
 // The accent, modestly darkened for use as small TEXT on its own pale PRIMARY_TINT
 // (a quiet suggestion like Dashboard's "Get a head start on X," not a big filled
-// block) — see ensureReadable's own comment for why this is the right tool for text,
-// not textOnColor/a stand-in fill. Set as a CSS var the same way as the others above.
+// block) — see ensureReadable's own comment for why this is the right tool here. A
+// filled button/block itself (primaryBtn, Education's accent buttons, Calendar's
+// event/task blocks) just stays the real, undarkened color with a fixed cream label —
+// confirmed directly against the app's own colors rather than left to contrast math.
+// Set as a CSS var the same way as the others above.
 export const PRIMARY_TEXT_ON_TINT = "var(--primary-text-on-tint, #818DC9)";
 
 // Matched 1:1 to the Figma kit's accent picker (settings-accent-color-picker's
@@ -166,16 +160,6 @@ function relativeLuminance(hex) {
 }
 function contrastAgainstWhite(hex) {
   return (1.05) / (relativeLuminance(hex) + 0.05);
-}
-// A filled button/block keeps its real, true color no matter how light or dark that
-// is — a category's Coral stays Coral, an accent's Sky stays Sky, matching the exact
-// swatch/preview color someone actually picked. The label swaps between the brand's
-// cream and Ink instead, whichever actually reads against that fill. (An earlier
-// version darkened the fill to keep the label fixed at cream — rejected: a warm
-// pastel like Coral or Pink had to darken so much to carry a fixed light label that it
-// stopped looking like that color at all, reading as plain brown/mauve instead.)
-export function textOnColor(hex) {
-  return contrastAgainstWhite(hex) >= 3 ? "#FDFCFB" : "#1A1A2E";
 }
 // A preset swatch is hand-picked to already read clearly as text/an icon/a checkbox
 // fill, but a custom color (picked from a raw color wheel, see resolveTheme/

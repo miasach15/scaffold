@@ -59,7 +59,7 @@ import BreakdownPreviewModal from "./components/shared/BreakdownPreviewModal";
 import WhatsInTheWayModal from "./components/shared/WhatsInTheWayModal";
 import { applyEarlyCompletionShift, applyOverdueSessionOps, planEarlyCompletionShift, planOverdueSessionReflow, planPushTaskToNextDay } from "./lib/overdueSessions";
 import { applyOverloadRebalance, planOverloadRebalance } from "./lib/overloadRebalance";
-import { BUNDLED_THEMES, DEFAULT_CATEGORY_COLOR_KEYS, FALLBACK_CATEGORY_COLOR_ROTATION, INK, PAPER_BG, PRIMARY, ensureReadable, resolveCategoryColor, resolveTheme, textOnColor } from "./lib/constants";
+import { BUNDLED_THEMES, DEFAULT_CATEGORY_COLOR_KEYS, FALLBACK_CATEGORY_COLOR_ROTATION, INK, PAPER_BG, PRIMARY, ensureReadable, resolveCategoryColor, resolveTheme } from "./lib/constants";
 import { shouldAutoCompleteEduItem } from "./lib/eduAutoComplete";
 import { loadFocusSession, clearFocusSession } from "./lib/focusSessionStore";
 
@@ -1128,7 +1128,6 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
         "--primary": theme.primary,
         "--primary-dark": theme.primaryDark,
         "--primary-tint": theme.primaryTint,
-        "--primary-on-color": textOnColor(theme.primaryDark),
         "--primary-text-on-tint": ensureReadable(theme.primaryDark),
         fontFamily: "'DM Sans', -apple-system, sans-serif", background: PAPER_BG, height: "100dvh", color: INK,
         display: "flex", overflow: "hidden",
