@@ -117,11 +117,13 @@ export const BUNDLED_THEMES = {
     categories: ["custom:#1F5C3D", "custom:#C41E3A", "custom:#1C3F94", "custom:#A8730E", "charcoal"], dark: false,
   },
   // Soft, muted, nothing saturated enough to read as a corporate brand color — a dusty
-  // blue accent (like a ribbon or ticking stripe) alongside a worn blush, a quiet sage,
-  // a warm muted gold, and a grounding taupe instead of a flat gray.
+  // blue accent (like a ribbon or ticking stripe), a worn blush, an antique mauve, a
+  // second paler blue, and charcoal for a grounding neutral. Deliberately stays in the
+  // blue/pink/mauve family — no sage/gold/taupe, which read as greenish-yellow or muddy
+  // brown once darkened for contrast.
   heirloom: {
     label: "Heirloom", accent: "custom:#6E93A8",
-    categories: ["custom:#6E93A8", "custom:#D29C97", "custom:#8FA888", "custom:#C7A368", "custom:#A68977"], dark: false,
+    categories: ["custom:#6E93A8", "custom:#D29C97", "custom:#9C7B94", "custom:#A9C4D4", "charcoal"], dark: false,
   },
 };
 

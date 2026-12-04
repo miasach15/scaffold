@@ -5,7 +5,6 @@ import { deleteBtn, ghostBtn, inputStyle, modalStyle, noTypeDateProps, overlaySt
 import { EmptyState } from "../shared/Misc";
 import Checkbox from "../shared/Checkbox";
 import ModalPortal from "../shared/ModalPortal";
-import { INK } from "../../lib/constants";
 
 // Opened by clicking a deadline row on Education — see which sessions are done, rename
 // or remove any of them, add another, or hand the whole thing to AI to re-plan. The
@@ -131,7 +130,7 @@ export default function EduSessionsModal({ item, col, sessions, onClose, onMarkD
             <div style={{ fontSize: 12, color: "#93A0AD", marginBottom: 10 }}>
               Shows up every day until {formatShortDate(item.dueDate)}. Checking off a day's reminder only clears that day — once you're completely finished, mark the whole thing done here.
             </div>
-            <button onClick={() => onMarkDone(true)} className="btn-primary" style={{ ...primaryBtn, background: col.accent, color: INK }}>
+            <button onClick={() => onMarkDone(true)} className="btn-primary" style={{ ...primaryBtn, background: col.accent }}>
               Mark completely done
             </button>
           </div>
@@ -178,7 +177,7 @@ export default function EduSessionsModal({ item, col, sessions, onClose, onMarkD
             <button
               onClick={() => onMarkDone(!item.done)}
               className={item.done ? "" : "btn-primary"}
-              style={item.done ? { ...ghostBtn, width: "100%", marginBottom: 14 } : { ...primaryBtn, background: col.accent, color: INK, width: "100%", marginBottom: 14 }}
+              style={item.done ? { ...ghostBtn, width: "100%", marginBottom: 14 } : { ...primaryBtn, background: col.accent, width: "100%", marginBottom: 14 }}
             >
               {item.done ? "Mark not done" : item.type === "Assessment" ? "Done studying" : "Mark done"}
             </button>
@@ -212,7 +211,7 @@ export default function EduSessionsModal({ item, col, sessions, onClose, onMarkD
                   onClick={() => onBreakDown(details)}
                   disabled={!details.trim() || breakingDown}
                   className="btn-primary"
-                  style={{ ...primaryBtn, background: col.accent, color: INK, opacity: details.trim() && !breakingDown ? 1 : 0.5 }}
+                  style={{ ...primaryBtn, background: col.accent, opacity: details.trim() && !breakingDown ? 1 : 0.5 }}
                 >
                   {breakingDown ? "Breaking it down..." : "Replace with AI plan"}
                 </button>
