@@ -1,4 +1,4 @@
-import { BORDER, INK, MUTED, PRIMARY_DARK, SURFACE } from "./constants";
+import { BORDER, INK, MUTED, PAPER_BG, SURFACE } from "./constants";
 
 // Explicit background/color — without them a native <input>/<select> just falls back
 // to the browser's own white-box rendering, which stands out as a flat white hole once
@@ -12,8 +12,11 @@ export const labelStyle = { fontSize: 11.5, fontWeight: 600, color: MUTED, displ
 export const ghostBtn = { padding: "10px 16px", borderRadius: 14, border: `1px solid ${BORDER}`, background: SURFACE, fontSize: 13, fontWeight: 600, color: MUTED, whiteSpace: "nowrap", minHeight: 40 };
 // Flat, not a gradient — a solid-color button reads as a real, considered product;
 // a diagonal gradient slapped on every button is the single most obvious "made by an
-// AI, in a hurry" tell there is.
-export const primaryBtn = { padding: "11px 20px", borderRadius: 14, border: "none", background: PRIMARY_DARK, color: "#fff", fontSize: 13.5, fontWeight: 700, whiteSpace: "nowrap", minHeight: 40 };
+// AI, in a hurry" tell there is. Ink fill, not the user's own accent color — a filled
+// button is chrome, not something anyone picks a color for, and the accent's lighter
+// theme presets (Sky, Pink, Peach, Amber...) don't pass real contrast against white
+// text the way Ink does.
+export const primaryBtn = { padding: "11px 20px", borderRadius: 14, border: "none", background: INK, color: PAPER_BG, fontSize: 13.5, fontWeight: 700, whiteSpace: "nowrap", minHeight: 40 };
 export const suggestionChip = { padding: "7px 13px", borderRadius: 10, border: `1px dashed ${BORDER}`, background: SURFACE, fontSize: 12, fontWeight: 600, color: MUTED };
 export const deleteBtn = { border: "none", background: "none", fontSize: 16, color: "#9CA3AF", padding: "6px 8px", borderRadius: 8, cursor: "pointer" };
 export const rowStyle = { display: "flex", alignItems: "center", gap: 10, padding: "9px 4px", borderBottom: `1px solid ${BORDER}` };

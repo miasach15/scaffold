@@ -138,9 +138,9 @@ export default function OnboardingQuiz({ onComplete }) {
           {step > 0 && <button onClick={() => setStep((s) => s - 1)} style={ghostBtn}>Back</button>}
           <div style={{ flex: 1 }} />
           {step < lastStep ? (
-            <button onClick={() => setStep((s) => s + 1)} className="btn-primary" style={{ ...primaryBtn, background: SKY }}>Next</button>
+            <button onClick={() => setStep((s) => s + 1)} className="btn-primary" style={primaryBtn}>Next</button>
           ) : (
-            <button onClick={finish} className="btn-primary" style={{ ...primaryBtn, background: SKY }}>Get started</button>
+            <button onClick={finish} className="btn-primary" style={primaryBtn}>Get started</button>
           )}
         </div>
         {step < lastStep && (
