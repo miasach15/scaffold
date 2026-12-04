@@ -142,9 +142,16 @@ export function ProgressBar({ done, total, color, track }) {
 // unused now (kept so existing call sites don't need to drop the prop) — filtering by
 // category doesn't need the category's own color repeated here; the label already says
 // which one it is.
-export function FilterPill({ label, active, onClick }) {
+// `color` (optional) is a resolved category/swatch color ({bg, text}) — passed when the
+// filter is actually filtering by a real category (a goal's category, a subject that
+// lives entirely under School) so the active state reads as that category's own color
+// instead of a generic accent tint. Never the category's `text` hue for the label
+// itself, though — same "color is a mark, not text" rule as everywhere else; the label
+// stays a neutral, always-readable ink.
+export function FilterPill({ label, active, color, onClick }) {
+  const bg = color ? color.bg : PRIMARY_TINT;
   return (
-    <button onClick={onClick} style={{ padding: "7px 13px", borderRadius: 10, fontSize: 12.5, fontWeight: 700, border: active ? "none" : "1.5px solid #D9D3E6", background: active ? PRIMARY_TINT : "#fff", color: active ? "#1A1A2E" : "#6B7280" }}>
+    <button onClick={onClick} style={{ padding: "7px 13px", borderRadius: 10, fontSize: 12.5, fontWeight: 700, border: active ? "none" : "1.5px solid #D9D3E6", background: active ? bg : "#fff", color: active ? "#1A1A2E" : "#6B7280" }}>
       {label}
     </button>
   );

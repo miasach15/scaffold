@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronUp, Plus } from "lucide-react";
 import { BORDER, MUTED, PRIMARY_DARK, SURFACE, serifFont } from "../../lib/constants";
-import { useCategoryKeys } from "../../hooks/CategoryColorsContext";
+import { useCategoryColors, useCategoryKeys } from "../../hooks/CategoryColorsContext";
 import { supabase } from "../../lib/supabase";
 import { inputStyle, primaryBtn } from "../../lib/styles";
 import { DatePickerButton, EmptyState, FilterPill, SectionHeader } from "../shared/Misc";
@@ -38,6 +38,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
   // since Education had its own separate system) — now that categories are user-defined,
   // that exclusion doesn't make sense anymore; a goal can be any category the user has.
   const categoryKeys = useCategoryKeys();
+  const categoryColors = useCategoryColors();
   const [filter, setFilter] = useState("All");
   // One input feeds both the AI-breakdown path and the plain-add path — previously two
   // separate textboxes (and two separate deadline/category state pairs) for what is,
@@ -386,7 +387,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
       {goals.length > 0 && (
         <div data-tour="goals-filter" style={{ display: "flex", gap: 6, marginBottom: 14, flexWrap: "wrap" }}>
           {["All", ...categoryKeys].map((c) => (
-            <FilterPill key={c} label={c} active={filter === c} onClick={() => setFilter(c)} />
+            <FilterPill key={c} label={c} active={filter === c} color={c === "All" ? undefined : categoryColors[c]} onClick={() => setFilter(c)} />
           ))}
         </div>
       )}

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Lock, Pencil, Plus, X } from "lucide-react";
-import { CATEGORY_COLOR_SWATCHES } from "../../lib/constants";
+import { CATEGORY_COLOR_SWATCHES, INK } from "../../lib/constants";
 import { ghostBtn, inputStyle } from "../../lib/styles";
 
 // A plain, uncolored color-wheel symbol — shown on the custom swatch before any custom
@@ -51,8 +51,6 @@ export default function CategoryEditor({ categoryKeys, categoryColors, onRename,
     setNewName("");
   };
 
-  const pickerCol = colorPickerKey ? categoryColors[colorPickerKey] || { text: "#4A5568" } : null;
-
   return (
     <div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -78,23 +76,24 @@ export default function CategoryEditor({ categoryKeys, categoryColors, onRename,
               onClick={() => onSetCategoryColor && setColorPickerKey((k) => (k === key ? null : key))}
               title={onSetCategoryColor ? "Click to change this category's color" : undefined}
               style={{
-                display: "inline-flex", alignItems: "center", gap: 3, padding: "5px 6px 5px 12px", borderRadius: 10,
-                border: "none", background: col.bg, color: col.text, fontSize: 12.5, fontWeight: 700,
+                display: "inline-flex", alignItems: "center", gap: 3, padding: "5px 6px 5px 10px", borderRadius: 10,
+                border: "none", background: col.bg, color: INK, fontSize: 12.5, fontWeight: 700,
                 cursor: onSetCategoryColor ? "pointer" : "default",
                 boxShadow: colorPickerKey === key ? `0 0 0 2px ${col.border}` : "none",
               }}
             >
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: col.accent || col.border, flexShrink: 0 }} />
               {key}
-              <button onClick={(e) => { e.stopPropagation(); startEdit(key); }} title="Rename" style={{ background: "none", border: "none", cursor: "pointer", color: col.text, opacity: 0.6, padding: 3, display: "flex" }}>
+              <button onClick={(e) => { e.stopPropagation(); startEdit(key); }} title="Rename" style={{ background: "none", border: "none", cursor: "pointer", color: INK, opacity: 0.45, padding: 3, display: "flex" }}>
                 <Pencil size={11} strokeWidth={2.3} />
               </button>
               {key === protectedKey ? (
-                <span title="Always here (this category can't be removed)" style={{ color: col.text, opacity: 0.5, padding: 3, display: "flex" }}>
+                <span title="Always here (this category can't be removed)" style={{ color: INK, opacity: 0.4, padding: 3, display: "flex" }}>
                   <Lock size={11} strokeWidth={2.3} />
                 </span>
               ) : (
                 categoryKeys.length > 1 && (
-                  <button onClick={(e) => { e.stopPropagation(); onRemove(key); }} title="Remove" style={{ background: "none", border: "none", cursor: "pointer", color: col.text, opacity: 0.6, padding: 3, display: "flex" }}>
+                  <button onClick={(e) => { e.stopPropagation(); onRemove(key); }} title="Remove" style={{ background: "none", border: "none", cursor: "pointer", color: INK, opacity: 0.45, padding: 3, display: "flex" }}>
                     <X size={12} strokeWidth={2.3} />
                   </button>
                 )
@@ -107,7 +106,6 @@ export default function CategoryEditor({ categoryKeys, categoryColors, onRename,
       {colorPickerKey && (
         <ColorSwatchGrid
           label={colorPickerKey}
-          labelColor={pickerCol.text}
           activeColorKey={categoryColors?.[colorPickerKey]}
           onPick={(value) => onSetCategoryColor(colorPickerKey, value)}
         />
@@ -134,7 +132,7 @@ export default function CategoryEditor({ categoryKeys, categoryColors, onRename,
 // last), tucked behind a click now instead of sitting on the page for every category at
 // once. Renders inline, right below the pill row (see the comment above CategoryEditor),
 // rather than floating over nearby content.
-function ColorSwatchGrid({ label, labelColor, activeColorKey, onPick }) {
+function ColorSwatchGrid({ label, activeColorKey, onPick }) {
   const isCustom = typeof activeColorKey === "string" && activeColorKey.startsWith("custom:");
   const customHex = isCustom ? activeColorKey.slice(7) : "#8290D8";
   return (
@@ -144,7 +142,7 @@ function ColorSwatchGrid({ label, labelColor, activeColorKey, onPick }) {
         padding: 10, display: "flex", flexDirection: "column", gap: 8, width: "fit-content",
       }}
     >
-      <div style={{ fontSize: 11, fontWeight: 700, color: labelColor }}>{label}'s color</div>
+      <div style={{ fontSize: 11, fontWeight: 700, color: INK }}>{label}'s color</div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 6, width: "fit-content" }}>
         {Object.entries(CATEGORY_COLOR_SWATCHES).map(([key, swatch]) => {
           const active = activeColorKey === key;

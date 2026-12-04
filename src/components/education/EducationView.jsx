@@ -9,7 +9,7 @@ import { AddRow, DatePickerButton, EmptyState, FilterPill, SectionHeader, SubHea
 import BreakdownPreviewModal from "../shared/BreakdownPreviewModal";
 import EduItemRow from "./EduItemRow";
 import WorkItemRow from "./WorkItemRow";
-import { SURFACE } from "../../lib/constants";
+import { INK, SURFACE } from "../../lib/constants";
 
 const toggleBtn = {
   display: "inline-flex", alignItems: "center", gap: 5, background: SURFACE,
@@ -364,7 +364,7 @@ export default function EducationView({
             <button
               onClick={() => setShowAddForm(true)}
               className="btn-primary hoverable"
-              style={{ ...primaryBtn, display: "inline-flex", alignItems: "center", gap: 6 }}
+              style={{ ...primaryBtn, background: eduCol.accent, color: INK, display: "inline-flex", alignItems: "center", gap: 6 }}
             >
               <Plus size={14} strokeWidth={2.5} /> Add schoolwork
             </button>
@@ -556,9 +556,9 @@ export default function EducationView({
 
       {knownSubjects.length > 0 && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, margin: "10px 0 4px" }}>
-          <FilterPill label="All" active={subjectFilter === "All"} onClick={() => setSubjectFilter("All")} />
+          <FilterPill label="All" active={subjectFilter === "All"} color={eduCol} onClick={() => setSubjectFilter("All")} />
           {knownSubjects.map((s) => (
-            <FilterPill key={s} label={s} active={subjectFilter === s} onClick={() => setSubjectFilter(s)} />
+            <FilterPill key={s} label={s} active={subjectFilter === s} color={eduCol} onClick={() => setSubjectFilter(s)} />
           ))}
         </div>
       )}
