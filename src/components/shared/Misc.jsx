@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { Calendar } from "lucide-react";
-import { BORDER, INK, MUTED, PRIMARY, SURFACE, serifFont } from "../../lib/constants";
+import { BORDER, INK, MUTED, PRIMARY, PRIMARY_TINT, SURFACE, serifFont } from "../../lib/constants";
 import { formatShortDate } from "../../lib/dateHelpers";
 import { noTypeDateProps } from "../../lib/styles";
 import FreehandIcon from "./FreehandIcon";
@@ -144,7 +144,7 @@ export function ProgressBar({ done, total, color, track }) {
 // which one it is.
 export function FilterPill({ label, active, onClick }) {
   return (
-    <button onClick={onClick} style={{ padding: "7px 13px", borderRadius: 10, fontSize: 12.5, fontWeight: 700, border: active ? "none" : "1.5px solid #D9D3E6", background: active ? "#EBE9F6" : "#fff", color: active ? "#1A1A2E" : "#6B7280" }}>
+    <button onClick={onClick} style={{ padding: "7px 13px", borderRadius: 10, fontSize: 12.5, fontWeight: 700, border: active ? "none" : "1.5px solid #D9D3E6", background: active ? PRIMARY_TINT : "#fff", color: active ? "#1A1A2E" : "#6B7280" }}>
       {label}
     </button>
   );

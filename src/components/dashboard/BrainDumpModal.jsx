@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Mic, Square } from "lucide-react";
 import { useCategoryColors, useCategoryKeys } from "../../hooks/CategoryColorsContext";
 import { useSpeechToText } from "../../hooks/useSpeechToText";
-import { PRIMARY_DARK, SURFACE } from "../../lib/constants";
+import { PRIMARY_DARK, PRIMARY_TINT, SURFACE } from "../../lib/constants";
 import { deleteBtn, ghostBtn, inputStyle, modalStyle, overlayStyle, primaryBtn } from "../../lib/styles";
 import { DatePickerButton } from "../shared/Misc";
 import { uid } from "../../lib/id";
@@ -210,7 +210,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events }) {
                           style={{
                             padding: "3px 9px", borderRadius: 10, fontSize: 11, fontWeight: 700,
                             border: d.breakdown ? "none" : "1px solid #E5E9ED",
-                            background: d.breakdown ? "#EBE9F6" : "#fff",
+                            background: d.breakdown ? PRIMARY_TINT : "#fff",
                             color: d.breakdown ? "#1A1A2E" : "#93A0AD",
                             marginLeft: "auto",
                           }}

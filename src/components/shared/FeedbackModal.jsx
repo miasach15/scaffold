@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Bug, Lightbulb, MessageCircle } from "lucide-react";
-import { TONE } from "../../lib/constants";
+import { PRIMARY_TINT, TONE } from "../../lib/constants";
 import { inputStyle, overlayStyle } from "../../lib/styles";
 import ModalPortal from "./ModalPortal";
 import FreehandIcon from "./FreehandIcon";
@@ -65,7 +65,7 @@ export default function FeedbackModal({ onSubmit, onClose }) {
                     display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 13px", borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: "pointer",
                     transition: "background-color 120ms ease, border-color 120ms ease, color 120ms ease",
                     border: category === c.key ? "none" : "1.5px solid #D9D3E6",
-                    background: category === c.key ? "#EBE9F6" : "#FFFFFF",
+                    background: category === c.key ? PRIMARY_TINT : "#FFFFFF",
                     color: category === c.key ? "#1A1A2E" : "#4B5563",
                   }}
                 >

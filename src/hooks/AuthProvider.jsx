@@ -9,9 +9,8 @@ const AuthContext = createContext(null);
 // actually invalidate anything already issued. This does it directly: any session whose
 // last real sign-in (not a silent token refresh — last_sign_in_at only updates on an
 // actual sign-in event) predates this cutoff gets signed out the moment the app loads,
-// landing them back on the sign-in screen. Matches the same cutoff send-daily-agenda
-// uses to decide who gets the daily email, so "signed back in" means the same thing in
-// both places.
+// landing them back on the sign-in screen. Dormant now that the cutoff date has passed —
+// every real sign-in from here on is already after it.
 const SIGNIN_CUTOFF = new Date("2026-10-17T15:20:06Z");
 
 export function AuthProvider({ children }) {

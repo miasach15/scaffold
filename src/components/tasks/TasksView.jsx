@@ -14,7 +14,7 @@ import GroupedTaskRow from "./GroupedTaskRow";
 import EduDeadlineRow from "./EduDeadlineRow";
 import GoalDeadlineRow from "./GoalDeadlineRow";
 import TaskRow from "./TaskRow";
-import { SURFACE } from "../../lib/constants";
+import { PRIMARY_TINT, SURFACE } from "../../lib/constants";
 
 const fieldLabelStyle = { fontSize: 10.5, color: "#93A0AD", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.3, marginBottom: 6 };
 
@@ -444,7 +444,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                     <div
                       style={{
                         padding: "5px 10px", borderRadius: 10, fontSize: 11.5, fontWeight: 700,
-                        border: "none", background: "#EBE9F6", color: "#1A1A2E",
+                        border: "none", background: PRIMARY_TINT, color: "#1A1A2E",
                       }}
                       title="Splits it into named steps leading up to this date, collapsed into one row you can expand"
                     >
