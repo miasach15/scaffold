@@ -114,6 +114,36 @@ function lightenHex(hex, amount) {
   return `#${toHex(mix(r))}${toHex(mix(g))}${toHex(mix(b))}`;
 }
 
+// WCAG relative luminance / contrast ratio against white — used by ensureReadable below
+// to tell whether a color is too pale to read as text/an icon on a light page, not just
+// eyeballed by how light it "looks".
+function relativeLuminance(hex) {
+  const h = hex.replace("#", "");
+  const chans = [0, 2, 4].map((i) => (parseInt(h.slice(i, i + 2), 16) || 0) / 255);
+  const lin = (c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const [r, g, b] = chans.map(lin);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrastAgainstWhite(hex) {
+  return (1.05) / (relativeLuminance(hex) + 0.05);
+}
+// A preset swatch is hand-picked to already read clearly as text/an icon/a checkbox
+// fill, but a custom color (picked from a raw color wheel, see resolveTheme/
+// resolveCategoryColor below) has no such guarantee — someone can pick a near-white
+// yellow and every place that reads it as a foreground color goes illegible. Darkens it
+// in small steps (reusing darkenHex) until it clears a minimum contrast ratio against a
+// white/near-white page, or gives up after enough steps (true black always passes, so
+// this always terminates) — the hue stays whatever they picked, just not so light it
+// disappears.
+const MIN_CONTRAST_ON_WHITE = 3;
+function ensureReadable(hex) {
+  let c = hex;
+  for (let i = 0; i < 20 && contrastAgainstWhite(c) < MIN_CONTRAST_ON_WHITE; i++) {
+    c = darkenHex(c, 0.08);
+  }
+  return c;
+}
+
 // A custom accent color (picked via the settings color wheel) is stored as the plain
 // string "custom:#rrggbb" right in profile.themeColor — no separate DB column needed,
 // since that column already just holds a string and every reader already treats an
@@ -122,7 +152,7 @@ function lightenHex(hex, amount) {
 // instead of indexing THEME_PRESETS directly.
 export function resolveTheme(themeColor) {
   if (typeof themeColor === "string" && themeColor.startsWith("custom:")) {
-    const hex = themeColor.slice(7);
+    const hex = ensureReadable(themeColor.slice(7));
     return { label: "Custom", primary: hex, primaryDark: hex, primaryTint: lightenHex(hex, 0.8) };
   }
   return THEME_PRESETS[themeColor] || THEME_PRESETS[DEFAULT_THEME];
@@ -148,7 +178,7 @@ function darkenHex(hex, amount) {
 // hex instead of hand-picked.
 export function resolveCategoryColor(key) {
   if (typeof key === "string" && key.startsWith("custom:")) {
-    const hex = key.slice(7);
+    const hex = ensureReadable(key.slice(7));
     return { bg: lightenHex(hex, 0.85), border: lightenHex(hex, 0.35), text: darkenHex(hex, 0.45), accent: hex };
   }
   const swatch = CATEGORY_COLOR_SWATCHES[key] || CATEGORY_COLOR_SWATCHES.slate;
