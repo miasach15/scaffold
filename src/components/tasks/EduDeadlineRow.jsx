@@ -26,7 +26,7 @@ export default function EduDeadlineRow({ item, col, sessions, doneCount, total, 
 
   return (
     <div>
-      <div className="hoverable" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 14, background: SURFACE, boxShadow: "0 1px 4px rgba(26,26,46,0.06)" }}>
+      <div className="hoverable" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 14, background: SURFACE }}>
         <Checkbox checked={item.done} onClick={() => onToggleItemDone(item.id, !item.done)} color={col} />
         {/* The subject ("Chemistry", "Calc") is more useful at a glance than the
             Homework/Assignment/Assessment type — falls back to type only for the rare

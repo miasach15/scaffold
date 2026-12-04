@@ -1174,7 +1174,6 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
            state to reveal it with. */
         .hoverable .btn-delete { opacity: 0.35; transition: opacity .15s ease; }
         .hoverable:hover .btn-delete, .hoverable:focus-within .btn-delete { opacity: 1; }
-        .hoverable:hover { box-shadow: 0 4px 16px rgba(15,23,42,0.08) !important; }
         /* The tick drawing itself on (see shared/Checkbox.jsx), not an instant icon swap. */
         @keyframes checkboxTickDraw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
         /* The coral line drawing itself through a just-finished title (see shared/StrikeThrough.jsx). */

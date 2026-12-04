@@ -100,7 +100,7 @@ export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalDe
   };
 
   return (
-    <div className="hoverable" style={{ borderRadius: 16, overflow: "hidden", background: SURFACE, transition: "box-shadow .15s ease, transform .15s ease", boxShadow: "0 1px 4px rgba(26,26,46,0.06)" }}>
+    <div className="hoverable" style={{ borderRadius: 16, overflow: "hidden", background: SURFACE, transition: "box-shadow .15s ease, transform .15s ease" }}>
       <style>{`
         /* At the 32px serif size below, a narrow phone-width column (title's flex sibling,
            the completed-count/ring/expand/delete cluster, is flexShrink:0 and claims its

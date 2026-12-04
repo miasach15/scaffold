@@ -450,7 +450,7 @@ export default function EducationView({
         {addError && <div style={{ fontSize: 12, color: "#B03A3A", marginTop: -2, marginBottom: 8 }}>{addError}</div>}
       </div>
 
-      <div style={{ background: SURFACE, borderRadius: 14, padding: "16px 18px", marginBottom: 16, display: "flex", flexDirection: "column", gap: 14, boxShadow: "0 4px 24px rgba(26,26,46,0.05)" }}>
+      <div style={{ background: SURFACE, borderRadius: 14, padding: "16px 18px", marginBottom: 16, display: "flex", flexDirection: "column", gap: 14 }}>
           {type === "Homework" && (
             <div style={{ fontSize: 12.5, color: "#93A0AD" }}>Homework shows up every day until it's due, skipping a day only if it's already crowded. For something bigger that needs its own spread of sessions, use Assignment instead.</div>
           )}

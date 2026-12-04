@@ -245,7 +245,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
       </div>
 
       {!atGoalLimit && (
-        <div data-tour="goals-add" style={{ background: SURFACE, borderRadius: 14, padding: "24px 26px", marginBottom: 20, boxShadow: "0 1px 4px rgba(26,26,46,0.06)" }}>
+        <div data-tour="goals-add" style={{ background: SURFACE, borderRadius: 14, padding: "24px 26px", marginBottom: 20 }}>
           {pendingPlan ? (
             // Used to create everything the instant "Break it down for me" came back —
             // this stages it for review first (edit or drop any step), same ProposalCard

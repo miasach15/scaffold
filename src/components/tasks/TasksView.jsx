@@ -375,7 +375,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
       </div>
 
       {showMore && (
-        <div style={{ background: SURFACE, borderRadius: 14, padding: "16px 18px", marginBottom: 16, display: "flex", flexDirection: "column", gap: 16, boxShadow: "0 4px 24px rgba(26,26,46,0.05)" }}>
+        <div style={{ background: SURFACE, borderRadius: 14, padding: "16px 18px", marginBottom: 16, display: "flex", flexDirection: "column", gap: 16 }}>
           <div>
             <div style={fieldLabelStyle}>Due by</div>
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>

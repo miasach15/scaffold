@@ -171,7 +171,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
               className="hoverable"
               style={{
                 display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
-                padding: "12px 8px", borderRadius: 12, border: "none", background: SURFACE, cursor: "pointer", boxShadow: "0 1px 4px rgba(26,26,46,0.06)",
+                padding: "12px 8px", borderRadius: 12, border: "none", background: SURFACE, cursor: "pointer",
               }}
             >
               <div style={{ display: "flex", alignItems: "center" }}>

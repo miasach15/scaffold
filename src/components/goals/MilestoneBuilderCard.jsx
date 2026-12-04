@@ -9,7 +9,7 @@ import { deleteBtn, ghostBtn, inputStyle, primaryBtn } from "../../lib/styles";
 export default function MilestoneBuilderCard({ milestone, loading, error, acceptedCount, total, onSetTitle, onSetActionTitle, onRemoveAction, onAccept, onRegenerate, onDiscard }) {
   const isLast = total != null && acceptedCount + 1 >= total;
   return (
-    <div style={{ background: SURFACE, borderRadius: 14, padding: 14, boxShadow: "0 1px 4px rgba(26,26,46,0.06)" }}>
+    <div style={{ background: SURFACE, borderRadius: 14, padding: 14 }}>
       <div style={{ fontSize: 11, fontWeight: 700, color: MUTED, marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.3 }}>
         Milestone {acceptedCount + 1}{total ? ` of ${total}` : ""}
       </div>

@@ -89,7 +89,7 @@ export default function HabitsView({ habits, onAddHabit, onRemoveHabit, onSetDon
               their fixed minimum width and just divide up whatever's left, rather than
               each claiming 44px and pushing the row wider than the phone. */}
           <div style={{ overflowX: "auto" }}>
-            <div style={{ background: SURFACE, borderRadius: 8, boxShadow: "0 1px 4px rgba(26,26,46,0.06)" }}>
+            <div style={{ background: SURFACE, borderRadius: 8 }}>
               <div className="habits-grid-row" style={{ display: "grid", gridTemplateColumns: "minmax(168px, 2fr) repeat(7, minmax(44px, 1fr))", borderBottom: `1px solid ${BORDER}` }}>
                 {/* Sticky so it's always the thing left on screen once you scroll right to see
                     the later days, never the thing that scrolls away — a wide week of day

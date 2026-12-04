@@ -42,7 +42,7 @@ export default function ListCard({ list, onRename, onRemove, onAddItem, onSetIte
   };
 
   return (
-    <div style={{ borderRadius: 16, overflow: "hidden", background: SURFACE, boxShadow: "0 1px 4px rgba(26,26,46,0.06)" }}>
+    <div style={{ borderRadius: 16, overflow: "hidden", background: SURFACE }}>
       <div style={{ padding: "16px 18px 12px", display: "flex", alignItems: "center", gap: 8 }}>
         {editingTitle ? (
           <input

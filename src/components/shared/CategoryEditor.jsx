@@ -137,7 +137,7 @@ function ColorSwatchGrid({ label, activeColorKey, onPick }) {
   return (
     <div
       style={{
-        marginTop: 8, background: "#FAFAFC", borderRadius: 12, boxShadow: "0 4px 20px rgba(26,26,46,0.08)",
+        marginTop: 8, background: "#FAFAFC", borderRadius: 12,
         padding: 10, display: "flex", flexDirection: "column", gap: 8, width: "fit-content",
       }}
     >

@@ -40,7 +40,7 @@ export default function GradeRow({ item, col, categories, onSetScore, onSetCateg
   };
 
   return (
-    <div className="hoverable" style={{ borderRadius: 14, padding: "16px 18px", marginBottom: 12, background: SURFACE, boxShadow: "0 1px 4px rgba(26,26,46,0.06)" }}>
+    <div className="hoverable" style={{ borderRadius: 14, padding: "16px 18px", marginBottom: 12, background: SURFACE }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         <div style={{ flex: 1, minWidth: 140 }}>
           <div style={{ fontSize: 15, fontWeight: 600 }}>{item.title}</div>

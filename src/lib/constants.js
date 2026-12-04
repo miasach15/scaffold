@@ -275,14 +275,15 @@ export const TONE = {
 // + italic 400/700 — see the @import in App.jsx/AuthScreen.jsx/OnboardingQuiz.jsx), so a
 // fontWeight set alongside serifFont now has a real face to switch to.
 export const serifFont = "'DM Sans', -apple-system, sans-serif";
-// No border — a hairline ring around an otherwise-plain card is the exact "white box,
-// gray outline" look that reads as generic/AI-made. The shadow alone says "raised
-// surface" without needing a drawn line to say it too.
+// No border, no shadow — just a flat, slightly-warmer-than-the-page fill. Either a
+// drawn border or a drop shadow around an otherwise-plain card reads as the same
+// generic/AI-made chrome; the background tint alone is enough to read as a distinct
+// surface.
 export const cardStyle = {
   background: SURFACE,
   border: "none",
   borderRadius: 18,
-  boxShadow: "0 4px 24px rgba(26,26,46,0.05)",
+  boxShadow: "none",
   transition: "box-shadow .15s ease, transform .15s ease",
 };
 
