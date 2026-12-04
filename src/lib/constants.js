@@ -93,12 +93,12 @@ export const DEFAULT_THEME = "sky";
 // one at a time, so nothing stops someone from picking a bundle and then nudging one
 // piece of it afterward.
 export const BUNDLED_THEMES = {
-  classic: { label: "Classic", accent: "sky", categories: ["sky", "pink", "emerald", "lilac", "coral"], dark: false },
+  classic: { label: "Classic", accent: "sky", categories: ["sky", "pink", "teal", "lilac", "coral"], dark: false },
   sunset: { label: "Sunset", accent: "coral", categories: ["coral", "amber", "peach", "pink", "mocha"], dark: false },
-  ocean: { label: "Ocean", accent: "teal", categories: ["teal", "sky", "emerald", "slate", "lilac"], dark: false },
+  ocean: { label: "Ocean", accent: "teal", categories: ["teal", "sky", "emerald", "slate", "midnight"], dark: false },
   pastel: { label: "Pastel", accent: "lilac", categories: ["lilac", "pink", "peach", "amber", "emerald"], dark: false },
   monochrome: { label: "Monochrome", accent: "charcoal", categories: ["charcoal", "slate", "mocha", "beige", "midnight"], dark: false },
-  midnight: { label: "Midnight", accent: "midnight", categories: ["midnight", "slate", "charcoal", "mocha", "teal"], dark: true },
+  holiday: { label: "Holiday", accent: "emerald", categories: ["emerald", "coral", "amber", "beige", "charcoal"], dark: false },
 };
 
 // Mixes a hex color toward white by `amount` (0 = unchanged, 1 = white) — used to derive
