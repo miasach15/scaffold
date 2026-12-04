@@ -135,14 +135,16 @@ export function ProgressBar({ done, total, color, track }) {
     </div>
   );
 }
-// Active = a real filled button (Ink fill, light label), not a tinted-by-category pill —
-// a generic filter reads the same regardless of which filter it is, same as a site-style
-// segmented control. Rounded rect, never a pill. `color` is unused now (kept so existing
-// call sites don't need to drop the prop) — filtering by category doesn't need the
-// category's own color repeated here; the label already says which one it is.
+// Active = a light tinted chip with dark text, not a solid fill — a filter can list any
+// number of options and wrap across lines, so (unlike a 2-3-option segmented control) it
+// never gets a shared track to sit on; a solid black chip repeated down a wrapped list
+// of filters was too much black on its own. Rounded rect, never a pill. `color` is
+// unused now (kept so existing call sites don't need to drop the prop) — filtering by
+// category doesn't need the category's own color repeated here; the label already says
+// which one it is.
 export function FilterPill({ label, active, onClick }) {
   return (
-    <button onClick={onClick} style={{ padding: "7px 13px", borderRadius: 10, fontSize: 12.5, fontWeight: 700, border: `1.5px solid ${active ? "#1A1A2E" : "#D9D3E6"}`, background: active ? "#1A1A2E" : "#fff", color: active ? "#FDFCFB" : "#6B7280" }}>
+    <button onClick={onClick} style={{ padding: "7px 13px", borderRadius: 10, fontSize: 12.5, fontWeight: 700, border: active ? "none" : "1.5px solid #D9D3E6", background: active ? "#EBE9F6" : "#fff", color: active ? "#1A1A2E" : "#6B7280" }}>
       {label}
     </button>
   );
