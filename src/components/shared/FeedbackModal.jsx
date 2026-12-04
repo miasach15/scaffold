@@ -64,9 +64,9 @@ export default function FeedbackModal({ onSubmit, onClose }) {
                   style={{
                     display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 13px", borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: "pointer",
                     transition: "background-color 120ms ease, border-color 120ms ease, color 120ms ease",
-                    border: `1.5px solid ${category === c.key ? "#1A1A2E" : "#D9D3E6"}`,
-                    background: category === c.key ? "#1A1A2E" : "#FFFFFF",
-                    color: category === c.key ? "#FDFCFB" : "#4B5563",
+                    border: category === c.key ? "none" : "1.5px solid #D9D3E6",
+                    background: category === c.key ? "#EBE9F6" : "#FFFFFF",
+                    color: category === c.key ? "#1A1A2E" : "#4B5563",
                   }}
                 >
                   <c.icon size={14} strokeWidth={2.2} />

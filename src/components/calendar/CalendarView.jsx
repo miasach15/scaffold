@@ -80,12 +80,14 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
   const goPrev = () => (isDay ? onSetDayView(toISO(addDays(days[0], -1))) : setWeekStart(addDays(weekStart, -7)));
   const goNext = () => (isDay ? onSetDayView(toISO(addDays(days[0], 1))) : setWeekStart(addDays(weekStart, 7)));
   const goToday = () => (isDay ? onSetDayView(todayISO) : setWeekStart(startOfWeek(new Date())));
-  // A real segmented control (one pill, a solid-filled active segment) instead of three
-  // separately bordered buttons that only changed border color when active — closer to
-  // how both iOS's UISegmentedControl and Google Calendar's own view switcher read.
+  // A real segmented control — one gray track, the active segment a plain white pill
+  // sitting on it — instead of three separately bordered buttons that only changed
+  // border color when active. White, not a dark fill: this sits right next to other
+  // controls on the page, and a solid black segment here was one black shape too many.
   const segmentBtnStyle = (active) => ({
-    border: "none", borderRadius: 10, padding: "6px 12px", fontSize: 12.5, fontWeight: 600,
-    background: active ? "#1A1A2E" : "transparent", color: active ? "#FDFCFB" : MUTED,
+    border: "none", borderRadius: 8, padding: "6px 12px", fontSize: 12.5, fontWeight: active ? 700 : 600,
+    background: active ? "#fff" : "transparent", color: active ? "#1A1A2E" : MUTED,
+    boxShadow: active ? "0 1px 3px rgba(26,26,46,0.12)" : "none",
   });
   const iconNavBtnStyle = { ...ghostBtn, width: 36, height: 36, minHeight: 0, padding: 0, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "50%" };
 

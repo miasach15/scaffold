@@ -209,9 +209,9 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events }) {
                           onClick={() => updateDraft(d.id, { breakdown: !d.breakdown })}
                           style={{
                             padding: "3px 9px", borderRadius: 10, fontSize: 11, fontWeight: 700,
-                            border: `1px solid ${d.breakdown ? "#1A1A2E" : "#E5E9ED"}`,
-                            background: d.breakdown ? "#1A1A2E" : "#fff",
-                            color: d.breakdown ? "#FDFCFB" : "#93A0AD",
+                            border: d.breakdown ? "none" : "1px solid #E5E9ED",
+                            background: d.breakdown ? "#EBE9F6" : "#fff",
+                            color: d.breakdown ? "#1A1A2E" : "#93A0AD",
                             marginLeft: "auto",
                           }}
                           title="Splits this into named steps leading up to the due date"
@@ -222,14 +222,14 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events }) {
                     </div>
                     {d.date && d.breakdown && (
                       <div style={{ marginTop: 6 }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <div style={{ display: "inline-flex", alignItems: "center", gap: 2, background: "#F1F2F6", borderRadius: 9, padding: 3 }}>
                           <button
                             onClick={() => updateDraft(d.id, { scheduleMode: "every" })}
                             style={{
-                              padding: "3px 9px", borderRadius: 10, fontSize: 11, fontWeight: 700,
-                              border: `1px solid ${d.scheduleMode === "every" ? "#1A1A2E" : "#E5E9ED"}`,
-                              background: d.scheduleMode === "every" ? "#1A1A2E" : "#fff",
-                              color: d.scheduleMode === "every" ? "#FDFCFB" : "#93A0AD",
+                              padding: "3px 9px", borderRadius: 7, fontSize: 11, fontWeight: d.scheduleMode === "every" ? 700 : 600, border: "none",
+                              background: d.scheduleMode === "every" ? "#fff" : "transparent",
+                              color: d.scheduleMode === "every" ? "#1A1A2E" : "#93A0AD",
+                              boxShadow: d.scheduleMode === "every" ? "0 1px 3px rgba(26,26,46,0.12)" : "none",
                             }}
                             title="Steps can land on any day between now and the due date"
                           >
@@ -238,10 +238,10 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events }) {
                           <button
                             onClick={() => updateDraft(d.id, { scheduleMode: "pick" })}
                             style={{
-                              padding: "3px 9px", borderRadius: 10, fontSize: 11, fontWeight: 700,
-                              border: `1px solid ${d.scheduleMode === "pick" ? "#1A1A2E" : "#E5E9ED"}`,
-                              background: d.scheduleMode === "pick" ? "#1A1A2E" : "#fff",
-                              color: d.scheduleMode === "pick" ? "#FDFCFB" : "#93A0AD",
+                              padding: "3px 9px", borderRadius: 7, fontSize: 11, fontWeight: d.scheduleMode === "pick" ? 700 : 600, border: "none",
+                              background: d.scheduleMode === "pick" ? "#fff" : "transparent",
+                              color: d.scheduleMode === "pick" ? "#1A1A2E" : "#93A0AD",
+                              boxShadow: d.scheduleMode === "pick" ? "0 1px 3px rgba(26,26,46,0.12)" : "none",
                             }}
                             title="Only use a set number of your least-busy days (this figures out which ones)"
                           >

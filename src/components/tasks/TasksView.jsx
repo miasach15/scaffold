@@ -444,7 +444,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                     <div
                       style={{
                         padding: "5px 10px", borderRadius: 10, fontSize: 11.5, fontWeight: 700,
-                        border: "1px solid #1A1A2E", background: "#1A1A2E", color: "#FDFCFB",
+                        border: "none", background: "#EBE9F6", color: "#1A1A2E",
                       }}
                       title="Splits it into named steps leading up to this date, collapsed into one row you can expand"
                     >
@@ -460,14 +460,14 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                   </div>
 
                   <div style={{ marginTop: 10 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    <div style={{ display: "inline-flex", alignItems: "center", gap: 2, background: "#F1F2F6", borderRadius: 10, padding: 3 }}>
                       <button
                         onClick={() => setScheduleMode("every")}
                         style={{
-                          padding: "5px 10px", borderRadius: 10, fontSize: 11.5, fontWeight: 700,
-                          border: `1px solid ${scheduleMode === "every" ? "#1A1A2E" : "#E5E9ED"}`,
-                          background: scheduleMode === "every" ? "#1A1A2E" : "#fff",
-                          color: scheduleMode === "every" ? "#FDFCFB" : "#93A0AD",
+                          padding: "5px 10px", borderRadius: 8, fontSize: 11.5, fontWeight: scheduleMode === "every" ? 700 : 600, border: "none",
+                          background: scheduleMode === "every" ? "#fff" : "transparent",
+                          color: scheduleMode === "every" ? "#1A1A2E" : "#93A0AD",
+                          boxShadow: scheduleMode === "every" ? "0 1px 3px rgba(26,26,46,0.12)" : "none",
                         }}
                         title="Steps can land on any day between now and the due date"
                       >
@@ -476,10 +476,10 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                       <button
                         onClick={() => setScheduleMode("pick")}
                         style={{
-                          padding: "5px 10px", borderRadius: 10, fontSize: 11.5, fontWeight: 700,
-                          border: `1px solid ${scheduleMode === "pick" ? "#1A1A2E" : "#E5E9ED"}`,
-                          background: scheduleMode === "pick" ? "#1A1A2E" : "#fff",
-                          color: scheduleMode === "pick" ? "#FDFCFB" : "#93A0AD",
+                          padding: "5px 10px", borderRadius: 8, fontSize: 11.5, fontWeight: scheduleMode === "pick" ? 700 : 600, border: "none",
+                          background: scheduleMode === "pick" ? "#fff" : "transparent",
+                          color: scheduleMode === "pick" ? "#1A1A2E" : "#93A0AD",
+                          boxShadow: scheduleMode === "pick" ? "0 1px 3px rgba(26,26,46,0.12)" : "none",
                         }}
                         title="Only use a set number of your least-busy days (this figures out which ones)"
                       >
@@ -502,22 +502,24 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                       </div>
                     )}
                     {scheduleMode === "every" && (
-                      <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
                         <span style={{ fontSize: 12, color: "#93A0AD" }}>Starting</span>
-                        {["today", "tomorrow"].map((f) => (
-                          <button
-                            key={f}
-                            onClick={() => setStartFrom(f)}
-                            style={{
-                              padding: "4px 10px", borderRadius: 10, fontSize: 11.5, fontWeight: 700, textTransform: "capitalize",
-                              border: `1px solid ${startFrom === f ? "#1A1A2E" : "#E5E9ED"}`,
-                              background: startFrom === f ? "#1A1A2E" : "#fff",
-                              color: startFrom === f ? "#FDFCFB" : "#93A0AD",
-                            }}
-                          >
-                            {f}
-                          </button>
-                        ))}
+                        <div style={{ display: "inline-flex", alignItems: "center", gap: 2, background: "#F1F2F6", borderRadius: 9, padding: 3 }}>
+                          {["today", "tomorrow"].map((f) => (
+                            <button
+                              key={f}
+                              onClick={() => setStartFrom(f)}
+                              style={{
+                                padding: "4px 10px", borderRadius: 7, fontSize: 11.5, fontWeight: startFrom === f ? 700 : 600, textTransform: "capitalize", border: "none",
+                                background: startFrom === f ? "#fff" : "transparent",
+                                color: startFrom === f ? "#1A1A2E" : "#93A0AD",
+                                boxShadow: startFrom === f ? "0 1px 3px rgba(26,26,46,0.12)" : "none",
+                              }}
+                            >
+                              {f}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>

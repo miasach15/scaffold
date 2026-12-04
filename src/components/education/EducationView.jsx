@@ -377,7 +377,7 @@ export default function EducationView({
       <div data-tour="education-add">
         <AddRow>
           <input placeholder="Title..." aria-label="Title" value={title} onChange={(e) => { setTitle(e.target.value); setAddError(null); }} onKeyDown={(e) => e.key === "Enter" && add()} style={{ ...inputStyle, flex: 1, minWidth: 160 }} />
-          <div role="group" aria-label="Type" style={{ display: "flex", gap: 6 }}>
+          <div role="group" aria-label="Type" style={{ display: "inline-flex", gap: 2, background: "#F1F2F6", borderRadius: 11, padding: 3 }}>
             {["Assignment", "Assessment", "Homework"].map((t) => (
               <button
                 key={t}
@@ -395,10 +395,10 @@ export default function EducationView({
                   if (t !== "Assignment") { setUseAI(false); setAssignmentDetails(""); }
                 }}
                 style={{
-                  padding: "8px 12px", borderRadius: 10, fontSize: 12.5, fontWeight: 700, whiteSpace: "nowrap",
-                  border: `1px solid ${type === t ? "#1A1A2E" : "#E5E9ED"}`,
-                  background: type === t ? "#1A1A2E" : "#fff",
-                  color: type === t ? "#FDFCFB" : "#93A0AD",
+                  padding: "7px 11px", borderRadius: 8, fontSize: 12.5, fontWeight: type === t ? 700 : 600, whiteSpace: "nowrap", border: "none",
+                  background: type === t ? "#fff" : "transparent",
+                  color: type === t ? "#1A1A2E" : "#93A0AD",
+                  boxShadow: type === t ? "0 1px 3px rgba(26,26,46,0.12)" : "none",
                 }}
               >
                 {t}
@@ -460,20 +460,24 @@ export default function EducationView({
               <div style={{ fontSize: 12.5, color: "#4A5568", marginBottom: 6 }}>{workVerb} it:</div>
               <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                 {/* An assessment always crams into the N days right before it — no "every day" option, that's an assignment-only spread. */}
-                {type !== "Assessment" && ["days", "everyday"].map((m) => (
-                  <button
-                    key={m}
-                    onClick={() => setWorkMode(m)}
-                    style={{
-                      padding: "5px 10px", borderRadius: 10, fontSize: 11.5, fontWeight: 700,
-                      border: `1px solid ${workMode === m ? "#1A1A2E" : "#E5E9ED"}`,
-                      background: workMode === m ? "#1A1A2E" : "#fff",
-                      color: workMode === m ? "#FDFCFB" : "#93A0AD",
-                    }}
-                  >
-                    {m === "everyday" ? "Every day" : "Pick days"}
-                  </button>
-                ))}
+                {type !== "Assessment" && (
+                  <div style={{ display: "inline-flex", alignItems: "center", gap: 2, background: "#F1F2F6", borderRadius: 10, padding: 3 }}>
+                    {["days", "everyday"].map((m) => (
+                      <button
+                        key={m}
+                        onClick={() => setWorkMode(m)}
+                        style={{
+                          padding: "5px 10px", borderRadius: 8, fontSize: 11.5, fontWeight: workMode === m ? 700 : 600, border: "none",
+                          background: workMode === m ? "#fff" : "transparent",
+                          color: workMode === m ? "#1A1A2E" : "#93A0AD",
+                          boxShadow: workMode === m ? "0 1px 3px rgba(26,26,46,0.12)" : "none",
+                        }}
+                      >
+                        {m === "everyday" ? "Every day" : "Pick days"}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {(type === "Assessment" || workMode === "days") && (
                   <input
                     type="number" min={1} max={type === "Assessment" ? 7 : 30} value={workDays}
@@ -486,22 +490,24 @@ export default function EducationView({
                 {type !== "Assessment" && workMode === "days" && <span style={{ fontSize: 12, color: "#93A0AD" }}>days to spread it across</span>}
               </div>
               {workMode === "everyday" && (
-                <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
                   <span style={{ fontSize: 12, color: "#93A0AD" }}>Starting</span>
-                  {["today", "tomorrow"].map((f) => (
-                    <button
-                      key={f}
-                      onClick={() => setStartFrom(f)}
-                      style={{
-                        padding: "4px 10px", borderRadius: 10, fontSize: 11.5, fontWeight: 700, textTransform: "capitalize",
-                        border: `1px solid ${startFrom === f ? "#1A1A2E" : "#E5E9ED"}`,
-                        background: startFrom === f ? "#1A1A2E" : "#fff",
-                        color: startFrom === f ? "#FDFCFB" : "#93A0AD",
-                      }}
-                    >
-                      {f}
-                    </button>
-                  ))}
+                  <div style={{ display: "inline-flex", alignItems: "center", gap: 2, background: "#F1F2F6", borderRadius: 9, padding: 3 }}>
+                    {["today", "tomorrow"].map((f) => (
+                      <button
+                        key={f}
+                        onClick={() => setStartFrom(f)}
+                        style={{
+                          padding: "4px 10px", borderRadius: 7, fontSize: 11.5, fontWeight: startFrom === f ? 700 : 600, textTransform: "capitalize", border: "none",
+                          background: startFrom === f ? "#fff" : "transparent",
+                          color: startFrom === f ? "#1A1A2E" : "#93A0AD",
+                          boxShadow: startFrom === f ? "0 1px 3px rgba(26,26,46,0.12)" : "none",
+                        }}
+                      >
+                        {f}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
