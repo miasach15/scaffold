@@ -109,9 +109,12 @@ export const BUNDLED_THEMES = {
     label: "Monochrome", accent: "custom:#2B2B2E",
     categories: ["custom:#1E1E21", "custom:#3A3A3E", "custom:#55555A", "custom:#707075", "custom:#8B8B90"], dark: false,
   },
+  // Pine green + holly red for Christmas, a deep Hanukkah blue alongside them rather
+  // than one or the other, gold for shared dreidel/ornament gold, charcoal reading as
+  // silver/menorah metal — not just one holiday's palette.
   holiday: {
     label: "Holiday", accent: "custom:#1F5C3D",
-    categories: ["custom:#1F5C3D", "custom:#B6372F", "custom:#9C7A1A", "beige", "charcoal"], dark: false,
+    categories: ["custom:#1F5C3D", "custom:#B6372F", "custom:#1C3F94", "custom:#9C7A1A", "charcoal"], dark: false,
   },
 };
 
