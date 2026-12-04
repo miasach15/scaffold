@@ -62,7 +62,7 @@ export const PRIMARY_TINT = "var(--primary-tint, #E8EBF8)";
 // filled button's own background needs this adjusted version. Set as a CSS var
 // alongside --primary/--primary-dark (ScaffoldApp) so it updates the instant someone
 // picks a different accent, same as the color itself.
-export const PRIMARY_BTN_BG = "var(--primary-btn-bg, #646E9C)";
+export const PRIMARY_BTN_BG = "var(--primary-btn-bg, #818DC9)";
 
 // Matched 1:1 to the Figma kit's accent picker (settings-accent-color-picker's
 // color-grid), hex-sampled directly from its color-dot assets. Re-synced against the
@@ -168,7 +168,13 @@ function contrastAgainstWhite(hex) {
 // Same mechanism as ensureReadable below (reuses darkenHex, same bounded loop), just
 // aimed at "is this fill dark enough for a light label" instead of "is this fill
 // itself legible against a white page."
-const MIN_CONTRAST_FOR_LIGHT_TEXT = 4.5;
+// 3 (not the stricter 4.5) on purpose — a warm pastel (coral, pink, peach, amber)
+// needs several more darkening steps to clear 4.5 than a cool one (sky, teal) does,
+// and by then it's stopped reading as "a deeper version of that color" and started
+// reading as plain brown/olive/mud. 3 is the same floor ensureReadable already uses
+// for "is this legible at all," and keeps enough of the original hue to still look
+// like itself.
+const MIN_CONTRAST_FOR_LIGHT_TEXT = 3;
 export function fillForLightText(hex) {
   let c = hex;
   for (let i = 0; i < 20 && contrastAgainstWhite(c) < MIN_CONTRAST_FOR_LIGHT_TEXT; i++) {
