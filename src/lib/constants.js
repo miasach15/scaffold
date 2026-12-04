@@ -114,7 +114,7 @@ export const BUNDLED_THEMES = {
   // silver/menorah metal — not just one holiday's palette.
   holiday: {
     label: "Holiday", accent: "custom:#1F5C3D",
-    categories: ["custom:#1F5C3D", "custom:#C41E3A", "custom:#1C3F94", "custom:#9C7A1A", "charcoal"], dark: false,
+    categories: ["custom:#1F5C3D", "custom:#C41E3A", "custom:#1C3F94", "custom:#A8730E", "charcoal"], dark: false,
   },
 };
 
