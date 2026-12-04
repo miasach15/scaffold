@@ -229,7 +229,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
   return (
     <div>
       <div style={{ marginBottom: 10 }}>
-        <SectionHeader title="Goals" subtitle="Big projects, broken into a clear, day-by-day path." />
+        <SectionHeader title="Goals" />
         {/* The one page in the app that's about something months out, not today's list —
             worth a beat of its own tone instead of reading exactly like every other
             page. Same hand-drawn icon the onboarding tour already uses for "Scaffold
