@@ -116,6 +116,13 @@ export const BUNDLED_THEMES = {
     label: "Holiday", accent: "custom:#1F5C3D",
     categories: ["custom:#1F5C3D", "custom:#C41E3A", "custom:#1C3F94", "custom:#A8730E", "charcoal"], dark: false,
   },
+  // Soft, muted, nothing saturated enough to read as a corporate brand color — a dusty
+  // blue accent (like a ribbon or ticking stripe) alongside a worn blush, a quiet sage,
+  // a warm muted gold, and a grounding taupe instead of a flat gray.
+  heirloom: {
+    label: "Heirloom", accent: "custom:#6E93A8",
+    categories: ["custom:#6E93A8", "custom:#D29C97", "custom:#8FA888", "custom:#C7A368", "custom:#A68977"], dark: false,
+  },
 };
 
 // Mixes a hex color toward white by `amount` (0 = unchanged, 1 = white) — used to derive

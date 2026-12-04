@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Mic, Square } from "lucide-react";
 import { useCategoryColors, useCategoryKeys } from "../../hooks/CategoryColorsContext";
 import { useSpeechToText } from "../../hooks/useSpeechToText";
-import { PRIMARY_DARK, PRIMARY_TINT, SURFACE } from "../../lib/constants";
+import { INK, PRIMARY_DARK, PRIMARY_TINT, SURFACE } from "../../lib/constants";
 import { deleteBtn, ghostBtn, inputStyle, modalStyle, overlayStyle, primaryBtn } from "../../lib/styles";
 import { DatePickerButton } from "../shared/Misc";
 import { uid } from "../../lib/id";
@@ -42,7 +42,7 @@ function cleanupTaskTitle(raw) {
 // set) the same "break it into steps" AI breakdown TasksView offers. Nothing is added
 // until "Add N tasks" is confirmed, same as BreakdownPreviewModal's review-before-confirm
 // pattern.
-export default function BrainDumpModal({ onClose, onAddTask, tasks, events }) {
+export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educationCategory, onGoToEducation }) {
   const CATEGORY_COLORS = useCategoryColors();
   const categoryKeys = useCategoryKeys();
   const [dump, setDump] = useState("");
@@ -189,13 +189,26 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events }) {
                             padding: "3px 9px", borderRadius: 10, fontSize: 11, fontWeight: 700,
                             border: `1px solid ${d.category === c ? CATEGORY_COLORS[c].bg : "#E5E9ED"}`,
                             background: d.category === c ? CATEGORY_COLORS[c].bg : "#fff",
-                            color: d.category === c ? CATEGORY_COLORS[c].text : "#93A0AD",
+                            color: d.category === c ? INK : "#93A0AD",
                           }}
                         >
                           {c}
                         </button>
                       ))}
                     </div>
+                    {d.category === educationCategory && (
+                      <div style={{ fontSize: 11.5, color: "#7B8794", background: "#fff", border: "1px solid #ECECEC", borderRadius: 10, padding: "8px 10px", marginBottom: 6 }}>
+                        A test, essay, or homework plans better from{" "}
+                        <button
+                          type="button"
+                          onClick={onGoToEducation}
+                          style={{ background: "none", border: "none", padding: 0, font: "inherit", fontWeight: 700, color: PRIMARY_DARK, cursor: "pointer", textDecoration: "underline" }}
+                        >
+                          {educationCategory}
+                        </button>{" "}
+                        instead — it plans work sessions and tracks toward your grade automatically.
+                      </div>
+                    )}
                     <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                       <DatePickerButton
                         value={d.date}

@@ -596,7 +596,16 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
         </div>
       </div>
 
-      {showBrainDump && <BrainDumpModal onClose={() => setShowBrainDump(false)} onAddTask={onAddTask} tasks={tasks} events={events} />}
+      {showBrainDump && (
+        <BrainDumpModal
+          onClose={() => setShowBrainDump(false)}
+          onAddTask={onAddTask}
+          tasks={tasks}
+          events={events}
+          educationCategory={profile?.educationCategory}
+          onGoToEducation={() => { setShowBrainDump(false); setView("education"); }}
+        />
+      )}
 
       <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 28, flex: 1, minHeight: 0 }} className="dashboard-grid">
         <style>{`

@@ -1,4 +1,4 @@
-import { cardStyle, serifFont } from "../../lib/constants";
+import { BORDER, serifFont } from "../../lib/constants";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { addMonths, monthLabel, monthMatrix, toISO } from "../../lib/dateHelpers";
 import { ghostBtn } from "../../lib/styles";
@@ -58,7 +58,7 @@ export default function MonthView({ monthDate, setMonthDate, events, dueChips, o
           .mv-dots { display: flex !important; }
         }
       `}</style>
-      <div style={{ ...cardStyle, overflow: "hidden", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+      <div style={{ overflow: "hidden", flex: 1, minHeight: 0, display: "flex", flexDirection: "column", borderTop: `1px solid ${BORDER}` }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", borderBottom: "1px solid #EDF0F3", flexShrink: 0 }}>
           {["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"].map((d) => (
             <div key={d} style={{ padding: "8px 4px", textAlign: "center", fontSize: 10.5, color: "#9CA3AF", fontWeight: 700, letterSpacing: 0.6 }}>{d}</div>

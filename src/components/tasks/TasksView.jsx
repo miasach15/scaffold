@@ -14,7 +14,7 @@ import GroupedTaskRow from "./GroupedTaskRow";
 import EduDeadlineRow from "./EduDeadlineRow";
 import GoalDeadlineRow from "./GoalDeadlineRow";
 import TaskRow from "./TaskRow";
-import { PRIMARY_TINT, SURFACE } from "../../lib/constants";
+import { INK, PRIMARY_TINT, SURFACE } from "../../lib/constants";
 
 const fieldLabelStyle = { fontSize: 10.5, color: "#93A0AD", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.3, marginBottom: 6 };
 
@@ -400,7 +400,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                     // chip doesn't change size when toggled.
                     border: `1px solid ${category === c ? CATEGORY_COLORS[c].bg : "#E5E9ED"}`,
                     background: category === c ? CATEGORY_COLORS[c].bg : "#fff",
-                    color: category === c ? CATEGORY_COLORS[c].text : "#93A0AD",
+                    color: category === c ? INK : "#93A0AD",
                   }}
                 >
                   {c}

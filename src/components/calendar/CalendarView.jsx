@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { MUTED, PRIMARY, ROW_H, cardStyle, serifFont } from "../../lib/constants";
+import { BORDER, MUTED, PRIMARY, ROW_H, serifFont } from "../../lib/constants";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { useDragReschedule } from "../../hooks/useDragReschedule";
 import { useDragResize } from "../../hooks/useDragResize";
@@ -125,7 +125,10 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
         </div>
       </div>
 
-      <div style={{ ...cardStyle, overflow: "hidden", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+      {/* No card chrome here on purpose — this IS the page, not a tile sitting on it.
+          A border/shadow/rounded-corner wrapper around the one thing a whole screen is
+          for just reads as a smaller rectangle floating inside a bigger one. */}
+      <div style={{ overflow: "hidden", flex: 1, minHeight: 0, display: "flex", flexDirection: "column", borderTop: `1px solid ${BORDER}` }}>
         {/* Day view keeps a horizontal-scroll floor so its single column stays readable
             on a narrow phone. Week view deliberately has none — all 7 days need to stay
             visible together rather than sliding off to the side, so its columns just

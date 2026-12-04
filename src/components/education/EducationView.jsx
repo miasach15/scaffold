@@ -440,7 +440,7 @@ export default function EducationView({
               style={{ ...inputStyle, width: 112, padding: "4px 8px", fontSize: 12.5 }}
             />
           )}
-          <button onClick={add} disabled={breakingDown} className="btn-primary" style={{ ...primaryBtn, opacity: breakingDown ? 0.6 : 1 }}>
+          <button onClick={add} disabled={breakingDown} className="btn-primary" style={{ ...primaryBtn, background: eduCol.accent, color: INK, opacity: breakingDown ? 0.6 : 1 }}>
             {type === "Assignment" && useAI ? (breakingDown ? "Breaking it down..." : "Break it down for me") : schedulable ? "Review plan" : "Add"}
           </button>
           <button onClick={resetAddForm} title="Cancel" style={{ background: "none", border: "none", color: "#C2C9D1", fontSize: 20, cursor: "pointer", padding: "0 4px" }}>
