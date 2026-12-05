@@ -34,11 +34,12 @@ function CompletionRing({ pct, size = 48 }) {
   );
 }
 
-export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalDeadline, onAddGoal, onAddMilestone, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRenameAction, onSetActionDueDate }) {
+export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalCategory, onSetGoalDeadline, onAddGoal, onAddMilestone, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRenameAction, onSetActionDueDate }) {
   const CATEGORY_COLORS = useCategoryColors();
   const categoryKeys = useCategoryKeys();
   const [milestoneTitle, setMilestoneTitle] = useState("");
   const [coachOpen, setCoachOpen] = useState(false);
+  const [editingCategory, setEditingCategory] = useState(false);
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState(goal.title);
   const [editingDeadline, setEditingDeadline] = useState(false);
@@ -116,7 +117,36 @@ export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalDe
       <div style={{ padding: "20px 22px 14px" }}>
         <div className="goal-card-head" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 10, fontWeight: 700, color: col.text, textTransform: "uppercase", marginBottom: 8 }}>{goal.category}</div>
+            {onSetGoalCategory ? (
+              <div style={{ position: "relative", marginBottom: 8 }}>
+                <button
+                  onClick={() => setEditingCategory((x) => !x)}
+                  title="Change this goal's category"
+                  style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 10, fontWeight: 700, color: col.text, textTransform: "uppercase" }}
+                >
+                  {goal.category}
+                </button>
+                {editingCategory && (
+                  <div style={{ position: "absolute", top: "calc(100% + 4px)", left: 0, zIndex: 5, background: SURFACE, borderRadius: 12, boxShadow: "0 4px 20px rgba(26,26,46,0.12)", padding: 8, display: "flex", flexWrap: "wrap", gap: 6, width: 200 }}>
+                    {categoryKeys.map((key) => {
+                      const kcol = CATEGORY_COLORS[key];
+                      const active = key === goal.category;
+                      return (
+                        <button
+                          key={key}
+                          onClick={() => { onSetGoalCategory(goal.id, key); setEditingCategory(false); }}
+                          style={{ padding: "4px 10px", borderRadius: 10, fontSize: 11.5, fontWeight: 600, border: "none", background: active ? kcol.bg : "#F1F2F6", color: INK, cursor: "pointer" }}
+                        >
+                          {key}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div style={{ fontSize: 10, fontWeight: 700, color: col.text, textTransform: "uppercase", marginBottom: 8 }}>{goal.category}</div>
+            )}
             {editingTitle ? (
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <input

@@ -16,6 +16,22 @@ function fail(label, error) {
   reportSaveError(`Couldn't save that — ${error?.message || error?.code || "unknown error"}.`);
 }
 
+// Goal actions live in their own table, not `tasks` — distributeDatesByLoad's own load-
+// balancing only ever sees the real Tasks/Events tables, so spreading one milestone's
+// actions had no idea another milestone (in this goal or any other) already claimed a
+// given day, and could easily land right on top of it even when a quieter day was sitting
+// unused elsewhere in the window. Folds every already-dated action, across every goal,
+// in as the same kind of load entry distributeDatesByLoad already expects ({date,
+// duration}) — 30 min is the same "quick thing" placeholder weight used elsewhere a real
+// duration isn't tracked.
+function goalActionLoad(allGoals) {
+  const entries = [];
+  allGoals.forEach((g) => g.milestones.forEach((m) => m.actions.forEach((a) => {
+    if (a.dueDate) entries.push({ date: a.dueDate, duration: 30 });
+  })));
+  return entries;
+}
+
 const actionFromRow = (row) => ({ id: row.id, title: row.title, dueDate: row.due_date, done: row.done, orderIndex: row.order_index, daysNeeded: row.days_needed });
 const milestoneFromRow = (row) => ({
   id: row.id,
@@ -96,6 +112,15 @@ export function useGoals(userId, tasks, events) {
     if (error) fail("renameGoal", error);
   }, []);
 
+  // A goal's category was only ever set at creation — nothing stopped you from
+  // outgrowing it (a "learn guitar" goal first filed under Personal turning out to
+  // belong under Extracurriculars, say), but there was no way to move it afterward.
+  const setGoalCategory = useCallback(async (goalId, category) => {
+    setGoals((gs) => gs.map((g) => (g.id !== goalId ? g : { ...g, category })));
+    const { error } = await supabase.from("goals").update({ category }).eq("id", goalId);
+    if (error) fail("setGoalCategory", error);
+  }, []);
+
   const addMilestone = useCallback(
     async (goalId, title) => {
       if (!userId || !title.trim()) return null;
@@ -144,7 +169,7 @@ export function useGoals(userId, tasks, events) {
       // runway before its own due date instead of every action getting an equal slice —
       // keeps a multi-day action's due date from landing right on top of the next one's.
       const weights = undated.map((a) => a.daysNeeded || 1);
-      const autoDates = distributeDatesByLoad(startISO, endISO, undated.length, tasks, events, null, weights);
+      const autoDates = distributeDatesByLoad(startISO, endISO, undated.length, [...tasks, ...goalActionLoad(goals)], events, null, weights);
       undated.forEach((a, i) => dateForAction.set(a.id, autoDates[i]));
     }
 
@@ -188,6 +213,10 @@ export function useGoals(userId, tasks, events) {
     }
 
     const actionDateFor = new Map();
+    // Accumulates as milestones below are processed in order, so the second milestone's
+    // spread already knows which days the first milestone's actions just claimed (see
+    // goalActionLoad's own comment for why this can't come from `tasks` alone).
+    const justAssigned = [];
     goal.milestones.forEach((m) => {
       const mDueDate = milestoneDateFor.get(m.id) || m.dueDate;
       const undatedActions = m.actions.filter((a) => !a.dueDate);
@@ -196,8 +225,11 @@ export function useGoals(userId, tasks, events) {
       const lastWorkDay = dayBefore(mDueDate);
       const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
       const weights = undatedActions.map((a) => a.daysNeeded || 1);
-      const autoDates = distributeDatesByLoad(startISO, endISO, undatedActions.length, tasks, events, null, weights);
-      undatedActions.forEach((a, i) => actionDateFor.set(a.id, autoDates[i]));
+      const autoDates = distributeDatesByLoad(startISO, endISO, undatedActions.length, [...tasks, ...goalActionLoad(goals), ...justAssigned], events, null, weights);
+      undatedActions.forEach((a, i) => {
+        actionDateFor.set(a.id, autoDates[i]);
+        justAssigned.push({ date: autoDates[i], duration: 30 });
+      });
     });
 
     setGoals((gs) => gs.map((g) => (g.id !== goalId ? g : {
@@ -320,5 +352,5 @@ export function useGoals(userId, tasks, events) {
     if (error) fail("renameCategoryEverywhere", error);
   }, [userId]);
 
-  return { goals, loading, addGoal, removeGoal, renameGoal, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setActionDone, removeAction, renameAction, setActionDueDate, renameCategoryEverywhere };
+  return { goals, loading, addGoal, removeGoal, renameGoal, setGoalCategory, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setActionDone, removeAction, renameAction, setActionDueDate, renameCategoryEverywhere };
 }
