@@ -718,6 +718,12 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             if ((dayLoad.get(candidate) || 0) >= DAY_LOAD_LIMIT || bigDays.has(nextDay)) break;
             effectiveDate = candidate;
           }
+          // Counts this action's own chosen day immediately, so the next goal action
+          // processed in this same pass sees it too — otherwise two goal actions could
+          // both land on the same day without ever counting against each other or
+          // against DAY_LOAD_LIMIT, since goal actions weren't included in the load map
+          // built above.
+          bump(effectiveDate);
           // `date` controls WHEN this chip shows up (the work-window-open day, which
           // can be earlier than the real deadline for a multi-day action) — `dueDate`
           // is the action's actual due date, kept separate so anything displaying an

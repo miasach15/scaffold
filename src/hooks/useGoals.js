@@ -32,6 +32,19 @@ function goalActionLoad(allGoals) {
   return entries;
 }
 
+// A milestone's own action-date window used to always start at "today," regardless of
+// any earlier milestone in the same goal — so an auto-fill could easily hand a later
+// milestone's action an earlier date than an earlier milestone's own action, which reads
+// as the dates "skipping around" instead of following the milestones in order. Floors the
+// window at the latest due date among this milestone's earlier-due siblings (never before
+// today, and never past this milestone's own due date), so one goal's action dates always
+// progress milestone by milestone.
+function milestoneWindowStart(todayISO, dueDate, siblingDueDates) {
+  let start = todayISO;
+  siblingDueDates.forEach((d) => { if (d && d < dueDate && d > start) start = d; });
+  return dueDate > start ? start : dueDate;
+}
+
 const actionFromRow = (row) => ({ id: row.id, title: row.title, dueDate: row.due_date, done: row.done, orderIndex: row.order_index, daysNeeded: row.days_needed });
 const milestoneFromRow = (row) => ({
   id: row.id,
@@ -160,7 +173,8 @@ export function useGoals(userId, tasks, events) {
     const dateForAction = new Map();
     if (dueDate && undated.length > 0) {
       const todayISO = toISO(new Date());
-      const startISO = dueDate > todayISO ? todayISO : dueDate;
+      const siblingDueDates = goal.milestones.filter((m) => m.id !== milestoneId).map((m) => m.dueDate);
+      const startISO = milestoneWindowStart(todayISO, dueDate, siblingDueDates);
       // Work leads up to the milestone's due date but never lands on it — you shouldn't
       // still be working the day it's due.
       const lastWorkDay = dayBefore(dueDate);
@@ -213,15 +227,22 @@ export function useGoals(userId, tasks, events) {
     }
 
     const actionDateFor = new Map();
-    // Accumulates as milestones below are processed in order, so the second milestone's
-    // spread already knows which days the first milestone's actions just claimed (see
-    // goalActionLoad's own comment for why this can't come from `tasks` alone).
+    // Accumulates as milestones below are processed in due-date order, so the second
+    // milestone's spread already knows which days the first milestone's actions just
+    // claimed (see goalActionLoad's own comment for why this can't come from `tasks`
+    // alone) — and, via milestoneWindowStart, never starts before the previous milestone's
+    // own due date, so action dates always progress milestone by milestone instead of
+    // every milestone's window independently starting back at today.
     const justAssigned = [];
-    goal.milestones.forEach((m) => {
-      const mDueDate = milestoneDateFor.get(m.id) || m.dueDate;
+    const orderedMilestones = goal.milestones
+      .map((m) => ({ m, mDueDate: milestoneDateFor.get(m.id) || m.dueDate }))
+      .filter((x) => x.mDueDate)
+      .sort((a, b) => a.mDueDate.localeCompare(b.mDueDate));
+    let previousDue = null;
+    orderedMilestones.forEach(({ m, mDueDate }) => {
       const undatedActions = m.actions.filter((a) => !a.dueDate);
-      if (!mDueDate || undatedActions.length === 0) return;
-      const startISO = mDueDate > todayISO ? todayISO : mDueDate;
+      if (undatedActions.length === 0) { previousDue = mDueDate; return; }
+      const startISO = milestoneWindowStart(todayISO, mDueDate, previousDue ? [previousDue] : []);
       const lastWorkDay = dayBefore(mDueDate);
       const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
       const weights = undatedActions.map((a) => a.daysNeeded || 1);
@@ -230,6 +251,7 @@ export function useGoals(userId, tasks, events) {
         actionDateFor.set(a.id, autoDates[i]);
         justAssigned.push({ date: autoDates[i], duration: 30 });
       });
+      previousDue = mDueDate;
     });
 
     setGoals((gs) => gs.map((g) => (g.id !== goalId ? g : {
@@ -356,20 +378,27 @@ export function useGoals(userId, tasks, events) {
     const todayISO = toISO(new Date());
     const dateForAction = new Map();
     const settled = []; // {date, duration} for every action already placed in this pass
-    goals.forEach((g) => g.milestones.forEach((m) => {
-      if (!m.dueDate) return;
-      const active = m.actions.filter((a) => !a.done);
-      if (active.length === 0) return;
-      const startISO = m.dueDate > todayISO ? todayISO : m.dueDate;
-      const lastWorkDay = dayBefore(m.dueDate);
-      const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
-      const weights = active.map((a) => a.daysNeeded || 1);
-      const autoDates = distributeDatesByLoad(startISO, endISO, active.length, [...tasks, ...settled], events, null, weights);
-      active.forEach((a, i) => {
-        dateForAction.set(a.id, autoDates[i]);
-        settled.push({ date: autoDates[i], duration: 30 });
+    goals.forEach((g) => {
+      // Sorted so each milestone's window (via milestoneWindowStart) never starts before
+      // the previous one's own due date — otherwise every milestone's actions independently
+      // start back at today and can land out of milestone order.
+      const orderedMilestones = g.milestones.filter((m) => m.dueDate).slice().sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+      let previousDue = null;
+      orderedMilestones.forEach((m) => {
+        const active = m.actions.filter((a) => !a.done);
+        if (active.length === 0) { previousDue = m.dueDate; return; }
+        const startISO = milestoneWindowStart(todayISO, m.dueDate, previousDue ? [previousDue] : []);
+        const lastWorkDay = dayBefore(m.dueDate);
+        const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
+        const weights = active.map((a) => a.daysNeeded || 1);
+        const autoDates = distributeDatesByLoad(startISO, endISO, active.length, [...tasks, ...settled], events, null, weights);
+        active.forEach((a, i) => {
+          dateForAction.set(a.id, autoDates[i]);
+          settled.push({ date: autoDates[i], duration: 30 });
+        });
+        previousDue = m.dueDate;
       });
-    }));
+    });
 
     setGoals((gs) => gs.map((g) => ({
       ...g,
