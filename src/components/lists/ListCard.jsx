@@ -62,7 +62,7 @@ export default function ListCard({ list, onRename, onRemove, onAddItem, onSetIte
             <Pencil size={12} strokeWidth={2.3} color={MUTED} style={{ flexShrink: 0 }} />
           </div>
         )}
-        {total > 0 && <div style={{ fontSize: 11.5, fontWeight: 700, color: LIST_COLOR.text, whiteSpace: "nowrap", flexShrink: 0 }}>{done}/{total}</div>}
+        {total > 0 && <div style={{ fontSize: 11.5, fontWeight: 700, color: "#93A0AD", whiteSpace: "nowrap", flexShrink: 0 }}>{done}/{total}</div>}
         <button onClick={() => setExpanded((x) => !x)} title={expanded ? "Collapse" : "Expand"} style={{ background: "none", border: "none", cursor: "pointer", color: MUTED, padding: 4, display: "flex", flexShrink: 0 }}>
           {expanded ? <ChevronDown size={15} strokeWidth={2.3} /> : <ChevronRight size={15} strokeWidth={2.3} />}
         </button>

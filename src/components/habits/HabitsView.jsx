@@ -45,7 +45,7 @@ export default function HabitsView({ habits, onAddHabit, onRemoveHabit, onSetDon
         title="Habits"
         right={habits.length > 0 && (
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ fontSize: 12, fontWeight: 700, color: PRIMARY_DARK }}>Weekly Completion:</span>
+            <span style={{ fontSize: 12, fontWeight: 500, color: PRIMARY_DARK }}>Weekly Completion:</span>
             <span style={{ fontSize: 14, fontWeight: 800, color: INK }}>{weeklyPct}%</span>
           </div>
         )}
