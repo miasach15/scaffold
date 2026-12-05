@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronUp, ChevronDown } from "lucide-react";
+import { ChevronUp, ChevronDown, Play } from "lucide-react";
 import { decimalToTimeInput, decimalToTimeLabel, formatShortDate, timeToDecimal } from "../../lib/dateHelpers";
 import { inputStyle, noTypeDateProps } from "../../lib/styles";
 import { INK, MUTED, PRIMARY_DARK, SURFACE } from "../../lib/constants";
@@ -29,7 +29,7 @@ function MiniProgressBar({ pct }) {
   );
 }
 
-export default function MilestoneBlock({ milestone, col, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onRenameAction, onSetActionDueDate }) {
+export default function MilestoneBlock({ milestone, col, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onRenameAction, onSetActionDueDate, onOpenFocus }) {
   const [actionTitle, setActionTitle] = useState("");
   const [actionDate, setActionDate] = useState("");
   const [editingMilestone, setEditingMilestone] = useState(false);
@@ -209,6 +209,11 @@ export default function MilestoneBlock({ milestone, col, onAddAction, onMoveActi
                 </div>
               ) : (
                 <button onClick={() => setEditingDateId(a.id)} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 10.5, color: MUTED, fontWeight: 600, whiteSpace: "nowrap", padding: 0 }}>+ date</button>
+              )}
+              {onOpenFocus && !a.done && (
+                <button onClick={() => onOpenFocus(a.id, a.title)} title="Start a focus session on this" style={{ background: "none", border: "none", cursor: "pointer", padding: 2, color: MUTED, display: "flex" }}>
+                  <Play size={12} strokeWidth={2.2} />
+                </button>
               )}
               <button onClick={() => onRemoveAction(a.id)} className="btn-delete" style={deleteBtn}>×</button>
             </div>

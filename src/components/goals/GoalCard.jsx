@@ -34,7 +34,7 @@ function CompletionRing({ pct, size = 48 }) {
   );
 }
 
-export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalCategory, onSetGoalDeadline, onAddGoal, onAddMilestone, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRenameAction, onSetActionDueDate }) {
+export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalCategory, onSetGoalDeadline, onAddGoal, onAddMilestone, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRenameAction, onSetActionDueDate, onOpenFocus }) {
   const CATEGORY_COLORS = useCategoryColors();
   const categoryKeys = useCategoryKeys();
   const [milestoneTitle, setMilestoneTitle] = useState("");
@@ -264,6 +264,7 @@ export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalCa
                   onSetMilestoneDueDate={(date, dueStart) => onSetMilestoneDueDate(goal.id, m.id, date, dueStart)}
                   onRenameAction={(aid, title) => onRenameAction(goal.id, m.id, aid, title)}
                   onSetActionDueDate={(aid, date) => onSetActionDueDate(goal.id, m.id, aid, date)}
+                  onOpenFocus={onOpenFocus ? (aid, title) => onOpenFocus(goal.id, m.id, aid, title, goal.category) : undefined}
                 />
               ))}
             </div>

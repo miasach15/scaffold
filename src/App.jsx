@@ -88,7 +88,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   const { profile, loading: profileLoading, updateProfile } = useProfile(userId);
   const { events, loading: eventsLoading, addEvents, updateEvent, removeEvent, renameCategoryEverywhere: renameCategoryInEvents } = useEvents(userId);
   const { tasks, loading: tasksLoading, addTask, setTaskDone: setTaskDoneRaw, setTaskCategory, renameTask, setTaskDate, setTaskStart, setTaskDuration, setTaskNotes, toggleCheckedStep, setTaskCheckedSteps, removeTask, restoreTasks, removeTasksByEduId, rescheduleTask, reorderTasks, renameCategoryEverywhere: renameCategoryInTasks, setGroupDueDate } = useTasks(userId);
-  const { goals, addGoal, removeGoal, renameGoal, setGoalCategory, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setActionDone, removeAction, renameAction, setActionDueDate, renameCategoryEverywhere: renameCategoryInGoals } = useGoals(userId, tasks, events);
+  const { goals, addGoal, removeGoal, renameGoal, setGoalCategory, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setActionDone, removeAction, renameAction, setActionDueDate, redistributeActionDates, renameCategoryEverywhere: renameCategoryInGoals } = useGoals(userId, tasks, events);
   const { habits, loading: habitsLoading, addHabit, addHabitsBulk, removeHabit, setDone: setHabitDone } = useHabits(userId);
   const { lists, addList, removeList, renameList, addItem: addListItem, setItemDone: setListItemDone, removeItem: removeListItem, renameItem: renameListItem } = useLists(userId);
   const { eduItems, loading: eduItemsLoading, addEduItems, setDone: setEduDoneRaw, removeItem: removeEduItemRaw, restoreItems: restoreEduItems, setScore: setEduScore, setGradeCategory: setEduGradeCategory, setItemWeight: setEduItemWeight, setDeadline: setEduDeadlineRaw, setFlexible: setEduFlexible, setSubject: setEduSubject } = useEduItems(userId);
@@ -617,6 +617,14 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   const openTaskDetail = (id) => {
     const t = tasks.find((x) => x.id === id);
     if (t) setEditingTask(t);
+  };
+  // A goal action isn't a row in `tasks` — it lives in its own goal_actions table (see
+  // useGoals) — so it can't just go through the regular openFocus above, which looks
+  // the id up there. `kind: "goalAction"` plus the goal/milestone ids it needs is
+  // carried on focusTask itself so completing the session (below) knows to call
+  // setActionDone instead of setTaskDone.
+  const openGoalActionFocus = (goalId, milestoneId, actionId, title, category) => {
+    setFocusTask({ id: actionId, title, kind: "goalAction", goalId, milestoneId, groupId: null, notes: null, checkedSteps: [], category: category || null, duration: null, resumeState: null });
   };
 
   const days = useMemo(
@@ -1404,6 +1412,8 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             onRemoveAction={removeAction}
             onRenameAction={renameAction}
             onSetActionDueDate={setActionDueDate}
+            onOpenFocus={openGoalActionFocus}
+            onRedistributeActionDates={redistributeActionDates}
           />
         )}
         {view === "habits" && (
@@ -1558,10 +1568,13 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
           onCheckOffNoteStep={requestNoteStepDone}
           resumeState={focusTask.resumeState}
           onClose={() => { clearFocusSession(); setFocusTask(null); }}
-          onComplete={(investedMin) => { if (focusTask.id) setTaskDone(focusTask.id, true, investedMin); }}
-          onOpenDetail={openTaskDetail}
+          onComplete={(investedMin) => {
+            if (focusTask.kind === "goalAction") setActionDone(focusTask.goalId, focusTask.milestoneId, focusTask.id, true);
+            else if (focusTask.id) setTaskDone(focusTask.id, true, investedMin);
+          }}
+          onOpenDetail={focusTask.kind === "goalAction" ? undefined : openTaskDetail}
           onSwitchTask={openFocus}
-          onUpdateEstimate={setTaskDuration}
+          onUpdateEstimate={focusTask.kind === "goalAction" ? undefined : setTaskDuration}
           portalTarget={view === "dashboard" ? dashboardFocusSlot : null}
         />
       )}

@@ -344,6 +344,48 @@ export function useGoals(userId, tasks, events) {
     if (error) fail("renameAction", error);
   }, []);
 
+  // A one-time cleanup for goals/actions that already got their dates assigned before
+  // the cross-goal-awareness fix above existed — those were spread blind to each other,
+  // so two unrelated actions could easily have landed on the same day even with open
+  // days sitting unused elsewhere in the window. Re-spreads every not-done action in
+  // every milestone that has its own due date, across the same window the original
+  // auto-fill would have used, this time with full visibility of everything else. A
+  // milestone with no due date of its own is left alone (there's no window to spread
+  // across), same as a manually-typed action date would be if this ever ran again.
+  const redistributeActionDates = useCallback(async () => {
+    const todayISO = toISO(new Date());
+    const dateForAction = new Map();
+    const settled = []; // {date, duration} for every action already placed in this pass
+    goals.forEach((g) => g.milestones.forEach((m) => {
+      if (!m.dueDate) return;
+      const active = m.actions.filter((a) => !a.done);
+      if (active.length === 0) return;
+      const startISO = m.dueDate > todayISO ? todayISO : m.dueDate;
+      const lastWorkDay = dayBefore(m.dueDate);
+      const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
+      const weights = active.map((a) => a.daysNeeded || 1);
+      const autoDates = distributeDatesByLoad(startISO, endISO, active.length, [...tasks, ...settled], events, null, weights);
+      active.forEach((a, i) => {
+        dateForAction.set(a.id, autoDates[i]);
+        settled.push({ date: autoDates[i], duration: 30 });
+      });
+    }));
+
+    setGoals((gs) => gs.map((g) => ({
+      ...g,
+      milestones: g.milestones.map((m) => ({
+        ...m,
+        actions: m.actions.map((a) => (dateForAction.has(a.id) ? { ...a, dueDate: dateForAction.get(a.id) } : a)),
+      })),
+    })));
+
+    const results = await Promise.all(
+      Array.from(dateForAction, ([actionId, d]) => supabase.from("goal_actions").update({ due_date: d }).eq("id", actionId))
+    );
+    const firstError = results.find((r) => r.error)?.error;
+    if (firstError) fail("redistributeActionDates", firstError);
+  }, [goals, tasks, events]);
+
   // See useTasks' renameCategoryEverywhere — carries every goal already tagged with the
   // old category name over to the new one.
   const renameCategoryEverywhere = useCallback(async (oldKey, newKey) => {
@@ -352,5 +394,5 @@ export function useGoals(userId, tasks, events) {
     if (error) fail("renameCategoryEverywhere", error);
   }, [userId]);
 
-  return { goals, loading, addGoal, removeGoal, renameGoal, setGoalCategory, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setActionDone, removeAction, renameAction, setActionDueDate, renameCategoryEverywhere };
+  return { goals, loading, addGoal, removeGoal, renameGoal, setGoalCategory, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setActionDone, removeAction, renameAction, setActionDueDate, redistributeActionDates, renameCategoryEverywhere };
 }

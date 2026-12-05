@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { ChevronUp, Plus } from "lucide-react";
 import { BORDER, MUTED, PRIMARY_DARK, SURFACE, serifFont } from "../../lib/constants";
-import { useCategoryColors, useCategoryKeys } from "../../hooks/CategoryColorsContext";
+import { useCategoryKeys } from "../../hooks/CategoryColorsContext";
 import { supabase } from "../../lib/supabase";
 import { inputStyle, primaryBtn } from "../../lib/styles";
-import { DatePickerButton, EmptyState, FilterPill, SectionHeader } from "../shared/Misc";
+import { DatePickerButton, EmptyState, SectionHeader } from "../shared/Misc";
 import FreehandIcon from "../shared/FreehandIcon";
 import GoalCard from "./GoalCard";
 import GoalCoachModal from "./GoalCoachModal";
@@ -33,13 +33,11 @@ const GOAL_EXAMPLES = [
   "Save up for a car",
 ];
 
-export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveGoal, onRenameGoal, onSetGoalCategory, onSetGoalDeadline, onAddMilestone, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRenameAction, onSetActionDueDate }) {
+export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveGoal, onRenameGoal, onSetGoalCategory, onSetGoalDeadline, onAddMilestone, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRenameAction, onSetActionDueDate, onOpenFocus, onRedistributeActionDates }) {
   // Goals used to hardcode Personal/Health/Social (deliberately leaving out Education,
   // since Education had its own separate system) — now that categories are user-defined,
   // that exclusion doesn't make sense anymore; a goal can be any category the user has.
   const categoryKeys = useCategoryKeys();
-  const categoryColors = useCategoryColors();
-  const [filter, setFilter] = useState("All");
   // One input feeds both the AI-breakdown path and the plain-add path — previously two
   // separate textboxes (and two separate deadline/category state pairs) for what is,
   // from the user's point of view, one action: describing a goal.
@@ -57,6 +55,15 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
   // prompt asking for the whole picture at once. Only feeds the AI breakdown (there's
   // nowhere for it to live on a plain manually-added goal); never required either way.
   const [why, setWhy] = useState("");
+  const [redistributing, setRedistributing] = useState(false);
+  const [redistributed, setRedistributed] = useState(false);
+  const runRedistribute = async () => {
+    if (!onRedistributeActionDates || redistributing) return;
+    setRedistributing(true);
+    await onRedistributeActionDates();
+    setRedistributing(false);
+    setRedistributed(true);
+  };
 
   const resetForm = () => {
     setOutcome("");
@@ -219,7 +226,6 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
     }
   };
 
-  const filtered = filter === "All" ? goals : goals.filter((g) => g.category === filter);
   // A handful of big projects at once is plenty — past that it stops being a focused set
   // of things you're actually pushing on. The add card just quietly stops showing up
   // rather than surfacing a "you've hit your limit" message.
@@ -242,6 +248,15 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
             "small steps, but the kind that add up"
           </div>
         </div>
+        {onRedistributeActionDates && goals.length > 0 && (
+          <button
+            onClick={runRedistribute}
+            disabled={redistributing}
+            style={{ background: "none", border: "none", padding: 0, marginTop: 6, fontSize: 11.5, color: MUTED, textDecoration: "underline", cursor: redistributing ? "default" : "pointer" }}
+          >
+            {redistributing ? "Spreading out due dates..." : redistributed ? "Done — dates spread out" : "Spread out overlapping action due dates"}
+          </button>
+        )}
       </div>
 
       {!atGoalLimit && (
@@ -383,22 +398,11 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
         />
       )}
 
-      {goals.length > 0 && (
-        <div data-tour="goals-filter" style={{ display: "flex", gap: 6, marginBottom: 14, flexWrap: "wrap" }}>
-          {["All", ...categoryKeys].map((c) => (
-            <FilterPill key={c} label={c} active={filter === c} color={c === "All" ? undefined : categoryColors[c]} onClick={() => setFilter(c)} />
-          ))}
-        </div>
-      )}
-
       {goals.length === 0 ? (
         <EmptyState text="No goals yet." icon="select-target-crosshair-1" />
       ) : (
-        filtered.length === 0 ? (
-          <EmptyState text={`No ${filter} goals yet.`} />
-        ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            {filtered.map((g) => (
+            {goals.map((g) => (
               <GoalCard
                 key={g.id}
                 goal={g}
@@ -417,10 +421,10 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
                 onRemoveAction={onRemoveAction}
                 onRenameAction={onRenameAction}
                 onSetActionDueDate={onSetActionDueDate}
+                onOpenFocus={onOpenFocus}
               />
             ))}
           </div>
-        )
       )}
     </div>
   );
