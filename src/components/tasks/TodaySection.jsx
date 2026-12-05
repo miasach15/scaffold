@@ -397,7 +397,7 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
                     style={{
                       display: "block", width: "100%", textAlign: "left", background: "none", border: "none", padding: 0,
                       fontSize: active && !it.done ? 16.5 : 15, fontWeight: active && !it.done ? 500 : 400,
-                      color: it.done ? "#000000" : overdue ? TONE.carried.text : urgent ? TONE.warn.text : "#000000",
+                      color: INK,
                       textDecoration: it.done ? "line-through" : "none",
                       whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
                     }}
@@ -421,11 +421,10 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
                   )}
                 </div>
                 {!it.done && tagLabel && (
-                  // "Due today" isn't a warning — it's just today — so it gets the same
-                  // calm, plain ink every other non-urgent label in this row already
-                  // uses, not the brown "urgent" tone that's actually meant for a real
-                  // days-away countdown.
-                  <div style={{ fontSize: 11, color: overdue ? TONE.carried.text : dueToday ? INK : TONE.warn.text, whiteSpace: "nowrap", fontWeight: 600, flexShrink: 0 }}>{tagLabel}</div>
+                  // Same flattened, always-neutral tone the shared UrgencyBadge renders
+                  // everywhere else (Dashboard included) — overdue/urgent/due-today all
+                  // say something different, but none of them get a colored alarm here.
+                  <div style={{ fontSize: 11, color: TONE.neutral.text, whiteSpace: "nowrap", fontWeight: 600, flexShrink: 0 }}>{tagLabel}</div>
                 )}
                 {!it.done && waitingOnWindow && (
                   <div style={{ fontSize: 11, color: "#B4BCC5", whiteSpace: "nowrap", flexShrink: 0 }}>due {formatShortDate(it.date)}</div>
