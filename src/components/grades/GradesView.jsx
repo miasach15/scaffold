@@ -108,15 +108,17 @@ export default function GradesView({
         </div>
       )}
 
-      <AddRow>
-        <input
-          placeholder="Add a class (e.g. AP Bio)..." aria-label="New class name" value={newClassName}
-          onChange={(e) => setNewClassName(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && addClass()}
-          style={{ ...inputStyle, flex: 1, maxWidth: 280 }}
-        />
-        <button onClick={addClass} className="btn-primary" style={primaryBtn}>Add</button>
-      </AddRow>
+      <div style={{ marginBottom: 14 }}>
+        <AddRow>
+          <input
+            placeholder="Add a class (e.g. AP Bio)..." aria-label="New class name" value={newClassName}
+            onChange={(e) => setNewClassName(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && addClass()}
+            style={{ ...inputStyle, flex: 1, maxWidth: 280 }}
+          />
+          <button onClick={addClass} className="btn-primary" style={primaryBtn}>Add</button>
+        </AddRow>
+      </div>
 
       {orderedKeys.length === 0 ? (
         <EmptyState text="No classes yet. Add one above, or it'll show up automatically once you enter a subject on a School item." icon="notes-book" />
