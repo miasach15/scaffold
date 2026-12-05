@@ -3,7 +3,7 @@ import {
   Home, Calendar as CalendarIcon, CheckSquare, GraduationCap, Percent, Target, Repeat,
   Search, ListChecks, List, MessageCircle, Settings, LogOut, Menu, X,
 } from "lucide-react";
-import { BORDER, INK, MUTED, PAPER_BG, PRIMARY_DARK, serifFont } from "../../lib/constants";
+import { BORDER, INK, MUTED, PAPER_BG, PRIMARY_DARK, SURFACE, serifFont } from "../../lib/constants";
 import { Monogram } from "../shared/Misc";
 
 // Education sits right under Tasks (the "what am I working on" cluster), Grades right
@@ -107,7 +107,7 @@ export default function Sidebar({ view, setView, onOpenWeeklyReview, onOpenSetti
       <div
         className={`sb-rail${open ? " sb-open" : ""}`}
         style={{
-          width: 240, flexShrink: 0, background: PAPER_BG, borderRight: `1px solid ${BORDER}`,
+          width: 240, flexShrink: 0, background: SURFACE, borderRight: `1px solid ${BORDER}`,
           padding: 24, display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%",
         }}
       >
