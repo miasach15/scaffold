@@ -162,46 +162,81 @@ export function useGoals(userId, tasks, events) {
     if (error) fail("renameMilestone", error);
   }, []);
 
-  // Setting/changing a milestone's target date auto-fills due dates on any of its
-  // actions that don't have one yet, spreading them evenly up to that date.
+  // Setting/changing a milestone's target date can't just move that one milestone in
+  // isolation — milestones must stay in creation order (milestone 2 never due before
+  // milestone 1, never after milestone 3), so a date that would put this one out of
+  // sequence with a sibling instead cascades: every milestone on the wrong side of it gets
+  // pushed/pulled by a day to restore order, same direction the edit pushed in. Once every
+  // milestone's date is settled, every not-done action across the WHOLE goal (not just
+  // this milestone's undated ones) gets re-spread into the new windows in due-date order —
+  // a cascade can open up room a stale action date was needlessly avoiding, or close a gap
+  // two actions were overlapping into, so a full re-spread is the only way to actually
+  // guarantee no two actions in this goal still land on top of each other when a quieter
+  // day was available.
   const setMilestoneDueDate = useCallback(async (goalId, milestoneId, dueDate, dueStart = null) => {
     const goal = goals.find((g) => g.id === goalId);
-    const milestone = goal?.milestones.find((m) => m.id === milestoneId);
-    if (!milestone) return;
+    const milestoneIndex = goal?.milestones.findIndex((m) => m.id === milestoneId) ?? -1;
+    if (milestoneIndex < 0) return;
 
-    const undated = milestone.actions.filter((a) => !a.dueDate);
-    const dateForAction = new Map();
-    if (dueDate && undated.length > 0) {
-      const todayISO = toISO(new Date());
-      const siblingDueDates = goal.milestones.filter((m) => m.id !== milestoneId).map((m) => m.dueDate);
-      const startISO = milestoneWindowStart(todayISO, dueDate, siblingDueDates);
-      // Work leads up to the milestone's due date but never lands on it — you shouldn't
-      // still be working the day it's due.
-      const lastWorkDay = dayBefore(dueDate);
-      const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
-      // A bigger action (see goal_actions.days_needed) claims proportionally more of the
-      // runway before its own due date instead of every action getting an equal slice —
-      // keeps a multi-day action's due date from landing right on top of the next one's.
-      const weights = undated.map((a) => a.daysNeeded || 1);
-      const autoDates = distributeDatesByLoad(startISO, endISO, undated.length, [...tasks, ...goalActionLoad(goals)], events, null, weights);
-      undated.forEach((a, i) => dateForAction.set(a.id, autoDates[i]));
+    const newDueDates = goal.milestones.map((m) => m.dueDate);
+    newDueDates[milestoneIndex] = dueDate || null;
+    for (let i = milestoneIndex + 1; i < newDueDates.length; i++) {
+      if (!newDueDates[i] || !newDueDates[i - 1]) continue;
+      if (newDueDates[i] <= newDueDates[i - 1]) newDueDates[i] = toISO(addDays(new Date(newDueDates[i - 1] + "T00:00:00"), 1));
     }
+    for (let i = milestoneIndex - 1; i >= 0; i--) {
+      if (!newDueDates[i] || !newDueDates[i + 1]) continue;
+      if (newDueDates[i] >= newDueDates[i + 1]) newDueDates[i] = toISO(addDays(new Date(newDueDates[i + 1] + "T00:00:00"), -1));
+    }
+
+    const updatedMilestones = goal.milestones.map((m, i) => ({ ...m, dueDate: newDueDates[i] }));
+    const todayISO = toISO(new Date());
+    const dateForAction = new Map();
+    const settled = [];
+    // Everything NOT in this goal still counts as load to steer clear of — only this
+    // goal's own actions get fully recomputed below, so its own (about-to-be-stale) dates
+    // are deliberately left out here instead of double-counting against the fresh ones.
+    const otherGoalsLoad = goalActionLoad(goals.filter((g) => g.id !== goalId));
+    const orderedMilestones = updatedMilestones.filter((m) => m.dueDate).slice().sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    let previousDue = null;
+    orderedMilestones.forEach((m) => {
+      const active = m.actions.filter((a) => !a.done);
+      if (active.length === 0) { previousDue = m.dueDate; return; }
+      const startISO = milestoneWindowStart(todayISO, m.dueDate, previousDue ? [previousDue] : []);
+      const lastWorkDay = dayBefore(m.dueDate);
+      const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
+      const weights = active.map((a) => a.daysNeeded || 1);
+      const autoDates = distributeDatesByLoad(startISO, endISO, active.length, [...tasks, ...otherGoalsLoad, ...settled], events, null, weights);
+      active.forEach((a, i) => {
+        dateForAction.set(a.id, autoDates[i]);
+        settled.push({ date: autoDates[i], duration: 30 });
+      });
+      previousDue = m.dueDate;
+    });
 
     setGoals((gs) => gs.map((g) => (g.id !== goalId ? g : {
       ...g,
-      milestones: g.milestones.map((m) => (m.id !== milestoneId ? m : {
+      milestones: g.milestones.map((m, i) => ({
         ...m,
-        dueDate: dueDate || null,
-        dueStart,
+        dueDate: newDueDates[i],
+        dueStart: m.id === milestoneId ? dueStart : m.dueStart,
         actions: m.actions.map((a) => (dateForAction.has(a.id) ? { ...a, dueDate: dateForAction.get(a.id) } : a)),
       })),
     })));
 
-    const results = [await supabase.from("milestones").update({ due_date: dueDate || null, due_start: dueStart }).eq("id", milestoneId)];
+    const results = [];
+    goal.milestones.forEach((m, i) => {
+      if (m.id === milestoneId) {
+        results.push(supabase.from("milestones").update({ due_date: newDueDates[i] || null, due_start: dueStart }).eq("id", m.id));
+      } else if (newDueDates[i] !== m.dueDate) {
+        results.push(supabase.from("milestones").update({ due_date: newDueDates[i] || null }).eq("id", m.id));
+      }
+    });
     for (const [actionId, d] of dateForAction) {
-      results.push(await supabase.from("goal_actions").update({ due_date: d }).eq("id", actionId));
+      results.push(supabase.from("goal_actions").update({ due_date: d }).eq("id", actionId));
     }
-    const firstError = results.find((r) => r.error)?.error;
+    const resolved = await Promise.all(results);
+    const firstError = resolved.find((r) => r.error)?.error;
     if (firstError) fail("setMilestoneDueDate", firstError);
   }, [goals, tasks, events]);
 
