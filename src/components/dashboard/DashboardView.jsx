@@ -1066,7 +1066,19 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                   >
                     <span style={{ fontSize: 11, fontWeight: 700, color: selected ? "#fff" : INK }}>{label}</span>
                     <span style={{ fontSize: 9.5, color: selected ? "rgba(255,255,255,0.8)" : MUTED }}>{date.getDate()}</span>
-                    <span style={{ width: 4, height: 4, borderRadius: "50%", marginTop: 1, background: itemCount > 0 ? (selected ? "#fff" : PRIMARY_DARK) : "transparent" }} />
+                    {/* Size now actually tracks workload (1/2/3+ things that day) instead
+                        of every non-empty day getting the exact same dot regardless of
+                        how much is on it. Fixed-height wrapper keeps every chip the same
+                        height whether or not that day has anything on it. */}
+                    <span style={{ height: 8, display: "flex", alignItems: "center", marginTop: 1 }}>
+                      {itemCount > 0 && (
+                        <span style={{
+                          width: itemCount === 1 ? 4 : itemCount === 2 ? 6 : 8,
+                          height: itemCount === 1 ? 4 : itemCount === 2 ? 6 : 8,
+                          borderRadius: "50%", background: selected ? "#fff" : PRIMARY_DARK,
+                        }} />
+                      )}
+                    </span>
                   </button>
                 );
               })}
