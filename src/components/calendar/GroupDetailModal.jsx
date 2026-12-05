@@ -68,7 +68,7 @@ export default function GroupDetailModal({ groupTitle, groupDueDate, groupDueSta
                   onClick={() => onOpenStep(s.id)}
                   style={{
                     flex: 1, minWidth: 0, textAlign: "left", background: "none", border: "none", padding: 0, cursor: "pointer",
-                    fontSize: 13.5, fontWeight: 600, color: "#000000",
+                    fontSize: 13.5, fontWeight: 500, color: "#000000",
                     textDecoration: s.done ? "line-through" : "none", opacity: s.done ? 0.5 : 1,
                     overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                   }}

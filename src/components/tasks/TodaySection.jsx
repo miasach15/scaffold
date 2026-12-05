@@ -282,7 +282,7 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
               className="hoverable"
               style={{
                 display: "inline-flex", alignItems: "center", gap: 6, background: "#F1F2F6", border: "none",
-                borderRadius: 14, padding: "7px 13px 7px 10px", fontSize: 12.5, fontWeight: 600, color: "#1A1A2E", cursor: "pointer",
+                borderRadius: 14, padding: "7px 13px 7px 10px", fontSize: 12.5, fontWeight: 500, color: "#1A1A2E", cursor: "pointer",
               }}
               title="Picks the one most pressing thing and hides everything else"
             >
@@ -312,7 +312,7 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
                 {it.onMoveToToday && (
                   <button
                     onClick={it.onMoveToToday}
-                    style={{ background: "none", border: "none", cursor: "pointer", color: "#93A0AD", fontSize: 13, fontWeight: 600, textDecoration: "underline", minHeight: 44, minWidth: 44, padding: "0 12px", flexShrink: 0 }}
+                    style={{ background: "none", border: "none", cursor: "pointer", color: "#93A0AD", fontSize: 13, fontWeight: 500, textDecoration: "underline", minHeight: 44, minWidth: 44, padding: "0 12px", flexShrink: 0 }}
                   >
                     Move to today
                   </button>
@@ -343,7 +343,7 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
             {hiddenOverdueCount > 0 && (
               <button
                 onClick={() => setShowAllOverdue(true)}
-                style={{ alignSelf: "flex-start", background: "none", border: "none", padding: 0, fontSize: 12.5, color: "#93A0AD", fontWeight: 600, cursor: "pointer" }}
+                style={{ alignSelf: "flex-start", background: "none", border: "none", padding: 0, fontSize: 12.5, color: "#93A0AD", fontWeight: 500, cursor: "pointer" }}
               >
                 +{hiddenOverdueCount} more
               </button>
@@ -448,7 +448,7 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
           {hiddenCount > 0 && (
             <button
               onClick={() => setExpanded(true)}
-              style={{ alignSelf: "flex-start", background: "none", border: "none", padding: 0, fontSize: 12.5, color: "#93A0AD", fontWeight: 600, cursor: "pointer" }}
+              style={{ alignSelf: "flex-start", background: "none", border: "none", padding: 0, fontSize: 12.5, color: "#93A0AD", fontWeight: 500, cursor: "pointer" }}
             >
               Show {hiddenCount} more
             </button>
@@ -456,7 +456,7 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
           {expanded && sortedAll.length > VISIBLE_CAP && (
             <button
               onClick={() => setExpanded(false)}
-              style={{ alignSelf: "flex-start", background: "none", border: "none", padding: 0, fontSize: 12.5, color: "#93A0AD", fontWeight: 600, cursor: "pointer" }}
+              style={{ alignSelf: "flex-start", background: "none", border: "none", padding: 0, fontSize: 12.5, color: "#93A0AD", fontWeight: 500, cursor: "pointer" }}
             >
               Show less
             </button>

@@ -62,7 +62,7 @@ export default function FeedbackModal({ onSubmit, onClose }) {
                   onClick={() => setCategory((cur) => (cur === c.key ? null : c.key))}
                   aria-pressed={category === c.key}
                   style={{
-                    display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 13px", borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: "pointer",
+                    display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 13px", borderRadius: 10, fontSize: 13, fontWeight: 600, cursor: "pointer",
                     transition: "background-color 120ms ease, border-color 120ms ease, color 120ms ease",
                     border: "none",
                     background: category === c.key ? PRIMARY_TINT : "#F1F2F6",
@@ -98,7 +98,7 @@ export default function FeedbackModal({ onSubmit, onClose }) {
               <button
                 type="button"
                 onClick={onClose}
-                style={{ padding: "11px 18px", borderRadius: 14, border: "none", background: "#F1F2F6", color: "#1A1A2E", fontSize: 13.5, fontWeight: 700, cursor: "pointer", minHeight: 40 }}
+                style={{ padding: "11px 18px", borderRadius: 14, border: "none", background: "#F1F2F6", color: "#1A1A2E", fontSize: 13.5, fontWeight: 600, cursor: "pointer", minHeight: 40 }}
               >
                 Cancel
               </button>
@@ -107,7 +107,7 @@ export default function FeedbackModal({ onSubmit, onClose }) {
                 disabled={!message.trim() || submitting}
                 style={{
                   flex: 1, padding: "11px 20px", borderRadius: 14, border: "none", cursor: message.trim() ? "pointer" : "default",
-                  background: "#1A1A2E", color: "#FDFCFB", fontSize: 13.5, fontWeight: 700, minHeight: 40,
+                  background: "#1A1A2E", color: "#FDFCFB", fontSize: 13.5, fontWeight: 600, minHeight: 40,
                   opacity: message.trim() ? 1 : 0.4,
                 }}
               >

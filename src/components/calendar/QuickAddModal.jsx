@@ -73,7 +73,7 @@ export default function QuickAddModal({ initial, event, hasFollowing, onClose, o
               key={c}
               onClick={() => setCategory(c)}
               style={{
-                padding: "6px 12px", borderRadius: 10, fontSize: 12, fontWeight: 700, border: "none",
+                padding: "6px 12px", borderRadius: 10, fontSize: 12, fontWeight: 600, border: "none",
                 background: category === c ? CATEGORY_COLORS[c].bg : "#F1F2F6",
                 color: category === c ? INK : "#93A0AD",
               }}
@@ -119,7 +119,7 @@ export default function QuickAddModal({ initial, event, hasFollowing, onClose, o
                   key={d}
                   onClick={() => toggleCustomDay(d)}
                   style={{
-                    width: 40, padding: "6px 0", borderRadius: 8, fontSize: 11.5, fontWeight: 700,
+                    width: 40, padding: "6px 0", borderRadius: 8, fontSize: 11.5, fontWeight: 600,
                     border: `1.5px solid ${active ? "var(--primary, #7B6EF0)" : "#E5E9ED"}`,
                     background: SURFACE,
                     color: active ? "var(--primary-dark, #5849C4)" : "#93A0AD",

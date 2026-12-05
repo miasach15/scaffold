@@ -85,7 +85,7 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
   // border color when active. White, not a dark fill: this sits right next to other
   // controls on the page, and a solid black segment here was one black shape too many.
   const segmentBtnStyle = (active) => ({
-    border: "none", borderRadius: 8, padding: "6px 12px", fontSize: 12.5, fontWeight: active ? 700 : 600,
+    border: "none", borderRadius: 8, padding: "6px 12px", fontSize: 12.5, fontWeight: active ? 600 : 500,
     background: active ? "#fff" : "transparent", color: active ? "#1A1A2E" : MUTED,
     boxShadow: active ? "0 1px 3px rgba(26,26,46,0.12)" : "none",
   });

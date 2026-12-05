@@ -143,7 +143,7 @@ export default function Sidebar({ view, setView, onOpenWeeklyReview, onOpenSetti
                     background: "none", borderTop: "none", borderRight: "none", borderBottom: "none",
                     borderLeft: `2px solid ${active ? PRIMARY_DARK : "transparent"}`,
                     color: active ? INK : MUTED,
-                    fontSize: 14.5, fontWeight: active ? 700 : 500, textAlign: "left", width: "calc(100% + 14px)",
+                    fontSize: 14.5, fontWeight: active ? 600 : 500, textAlign: "left", width: "calc(100% + 14px)",
                   }}
                 >
                   {item.label}
@@ -203,13 +203,13 @@ export default function Sidebar({ view, setView, onOpenWeeklyReview, onOpenSetti
               style={{ color: active ? PRIMARY_DARK : MUTED }}
             >
               <item.icon size={21} strokeWidth={active ? 2.4 : 2} />
-              <span style={{ fontSize: 10, fontWeight: active ? 700 : 500 }}>{item.label}</span>
+              <span style={{ fontSize: 10, fontWeight: active ? 600 : 500 }}>{item.label}</span>
             </button>
           );
         })}
         <button onClick={() => setOpen(true)} className="sb-tab-btn" style={{ color: moreActive ? PRIMARY_DARK : MUTED }}>
           <Menu size={21} strokeWidth={moreActive ? 2.4 : 2} />
-          <span style={{ fontSize: 10, fontWeight: moreActive ? 700 : 500 }}>More</span>
+          <span style={{ fontSize: 10, fontWeight: moreActive ? 600 : 500 }}>More</span>
         </button>
       </div>
     </>

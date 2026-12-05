@@ -77,7 +77,7 @@ export default function CategoryEditor({ categoryKeys, categoryColors, onRename,
               title={onSetCategoryColor ? "Click to change this category's color" : undefined}
               style={{
                 display: "inline-flex", alignItems: "center", gap: 3, padding: "5px 6px 5px 10px", borderRadius: 10,
-                border: "none", background: col.bg, color: INK, fontSize: 12.5, fontWeight: 700,
+                border: "none", background: col.bg, color: INK, fontSize: 12.5, fontWeight: 600,
                 cursor: onSetCategoryColor ? "pointer" : "default",
                 boxShadow: colorPickerKey === key ? `0 0 0 2px ${col.border}` : "none",
               }}

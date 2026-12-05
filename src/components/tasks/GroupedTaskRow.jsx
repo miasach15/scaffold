@@ -40,7 +40,7 @@ export default function GroupedTaskRow({ groupTitle, groupDueDate, groupDueStart
           style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 0, background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer" }}
         >
           {expanded ? <ChevronDown size={15} strokeWidth={2.3} color="#93A0AD" /> : <ChevronRight size={15} strokeWidth={2.3} color="#93A0AD" />}
-          <div style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600, color: INK, textDecoration: allDone ? "line-through" : "none", opacity: allDone ? 0.5 : 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{groupTitle}</div>
+          <div style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 500, color: INK, textDecoration: allDone ? "line-through" : "none", opacity: allDone ? 0.5 : 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{groupTitle}</div>
         </button>
         {onSetGroupDeadline && editingDue ? (
           <div
@@ -112,7 +112,7 @@ export default function GroupedTaskRow({ groupTitle, groupDueDate, groupDueStart
               className="hoverable"
               style={{
                 display: "inline-flex", alignItems: "center", gap: 5, alignSelf: "flex-start", background: "#F1F2F6", border: "none",
-                borderRadius: 10, padding: "5px 11px 5px 8px", fontSize: 11.5, fontWeight: 700, color: "#7B8794", cursor: "pointer", marginTop: 2,
+                borderRadius: 10, padding: "5px 11px 5px 8px", fontSize: 11.5, fontWeight: 600, color: "#7B8794", cursor: "pointer", marginTop: 2,
               }}
             >
               <Plus size={12} strokeWidth={2.5} /> Add step

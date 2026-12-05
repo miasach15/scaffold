@@ -82,7 +82,7 @@ export default function WhatNowModal({ items, onClose, onOpenFocus }) {
               {items.length > 1 && (
                 <button
                   onClick={() => setMode((m) => (m === "quick" ? "urgent" : "quick"))}
-                  style={{ background: "none", border: "none", padding: "2px 0 0", fontSize: 12, fontWeight: 600, color: "#93A0AD", cursor: "pointer", textDecoration: "underline" }}
+                  style={{ background: "none", border: "none", padding: "2px 0 0", fontSize: 12, fontWeight: 500, color: "#93A0AD", cursor: "pointer", textDecoration: "underline" }}
                 >
                   {mode === "quick" ? "Back to what's due" : "Something quick instead"}
                 </button>

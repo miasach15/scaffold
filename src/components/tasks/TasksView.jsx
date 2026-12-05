@@ -363,7 +363,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
               style={{
                 display: "inline-flex", alignItems: "center", gap: 5, background: "#F1F2F6",
                 border: "none", borderRadius: 10, padding: "6px 12px 6px 9px",
-                fontSize: 12, fontWeight: 700, color: "#7B8794", cursor: "pointer",
+                fontSize: 12, fontWeight: 600, color: "#7B8794", cursor: "pointer",
                 marginBottom: showMore ? 10 : 16,
               }}
             >
@@ -394,7 +394,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                   key={c}
                   onClick={() => setCategory(c)}
                   style={{
-                    padding: "4px 11px", borderRadius: 10, fontSize: 11.5, fontWeight: 700, border: "none",
+                    padding: "4px 11px", borderRadius: 10, fontSize: 11.5, fontWeight: 600, border: "none",
                     background: category === c ? CATEGORY_COLORS[c].bg : "#F1F2F6",
                     color: category === c ? INK : "#93A0AD",
                   }}
@@ -409,7 +409,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                 <button
                   type="button"
                   onClick={onGoToEducation}
-                  style={{ background: "none", border: "none", padding: 0, font: "inherit", fontWeight: 700, color: "var(--primary-dark, #5849C4)", cursor: "pointer", textDecoration: "underline" }}
+                  style={{ background: "none", border: "none", padding: 0, font: "inherit", fontWeight: 600, color: "var(--primary-dark, #5849C4)", cursor: "pointer", textDecoration: "underline" }}
                 >
                   {educationCategory}
                 </button>{" "}
@@ -429,7 +429,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                   className="hoverable"
                   style={{
                     display: "inline-flex", alignItems: "center", gap: 5, background: "#F1F2F6", border: "none",
-                    borderRadius: 10, padding: "5px 11px 5px 8px", fontSize: 11.5, fontWeight: 700, color: "#7B8794", cursor: "pointer",
+                    borderRadius: 10, padding: "5px 11px 5px 8px", fontSize: 11.5, fontWeight: 600, color: "#7B8794", cursor: "pointer",
                   }}
                 >
                   <Plus size={12} strokeWidth={2.5} /> Break it down with AI
@@ -460,7 +460,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                       <button
                         onClick={() => setScheduleMode("every")}
                         style={{
-                          padding: "5px 10px", borderRadius: 8, fontSize: 11.5, fontWeight: scheduleMode === "every" ? 700 : 600, border: "none",
+                          padding: "5px 10px", borderRadius: 8, fontSize: 11.5, fontWeight: scheduleMode === "every" ? 600 : 500, border: "none",
                           background: scheduleMode === "every" ? "#fff" : "transparent",
                           color: scheduleMode === "every" ? "#1A1A2E" : "#93A0AD",
                           boxShadow: scheduleMode === "every" ? "0 1px 3px rgba(26,26,46,0.12)" : "none",
@@ -472,7 +472,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                       <button
                         onClick={() => setScheduleMode("pick")}
                         style={{
-                          padding: "5px 10px", borderRadius: 8, fontSize: 11.5, fontWeight: scheduleMode === "pick" ? 700 : 600, border: "none",
+                          padding: "5px 10px", borderRadius: 8, fontSize: 11.5, fontWeight: scheduleMode === "pick" ? 600 : 500, border: "none",
                           background: scheduleMode === "pick" ? "#fff" : "transparent",
                           color: scheduleMode === "pick" ? "#1A1A2E" : "#93A0AD",
                           boxShadow: scheduleMode === "pick" ? "0 1px 3px rgba(26,26,46,0.12)" : "none",
@@ -506,7 +506,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                               key={f}
                               onClick={() => setStartFrom(f)}
                               style={{
-                                padding: "4px 10px", borderRadius: 7, fontSize: 11.5, fontWeight: startFrom === f ? 700 : 600, textTransform: "capitalize", border: "none",
+                                padding: "4px 10px", borderRadius: 7, fontSize: 11.5, fontWeight: startFrom === f ? 600 : 500, textTransform: "capitalize", border: "none",
                                 background: startFrom === f ? "#fff" : "transparent",
                                 color: startFrom === f ? "#1A1A2E" : "#93A0AD",
                                 boxShadow: startFrom === f ? "0 1px 3px rgba(26,26,46,0.12)" : "none",
@@ -558,7 +558,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                 className="hoverable"
                 style={{
                   display: "inline-flex", alignItems: "center", gap: 5, background: "#F1F2F6", border: "none",
-                  borderRadius: 10, padding: "6px 12px 6px 9px", fontSize: 12, fontWeight: 700, color: "#7B8794", cursor: "pointer",
+                  borderRadius: 10, padding: "6px 12px 6px 9px", fontSize: 12, fontWeight: 600, color: "#7B8794", cursor: "pointer",
                   marginTop: 14, marginBottom: showLater ? 10 : 0,
                 }}
               >

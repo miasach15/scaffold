@@ -186,7 +186,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
                           key={c}
                           onClick={() => updateDraft(d.id, { category: c })}
                           style={{
-                            padding: "3px 9px", borderRadius: 10, fontSize: 11, fontWeight: 700, border: "none",
+                            padding: "3px 9px", borderRadius: 10, fontSize: 11, fontWeight: 600, border: "none",
                             background: d.category === c ? CATEGORY_COLORS[c].bg : "#F1F2F6",
                             color: d.category === c ? INK : "#93A0AD",
                           }}
@@ -201,7 +201,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
                         <button
                           type="button"
                           onClick={onGoToEducation}
-                          style={{ background: "none", border: "none", padding: 0, font: "inherit", fontWeight: 700, color: PRIMARY_DARK, cursor: "pointer", textDecoration: "underline" }}
+                          style={{ background: "none", border: "none", padding: 0, font: "inherit", fontWeight: 600, color: PRIMARY_DARK, cursor: "pointer", textDecoration: "underline" }}
                         >
                           {educationCategory}
                         </button>{" "}
@@ -220,7 +220,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
                         <button
                           onClick={() => updateDraft(d.id, { breakdown: !d.breakdown })}
                           style={{
-                            padding: "3px 9px", borderRadius: 10, fontSize: 11, fontWeight: 700, border: "none",
+                            padding: "3px 9px", borderRadius: 10, fontSize: 11, fontWeight: 600, border: "none",
                             background: d.breakdown ? PRIMARY_TINT : "#F1F2F6",
                             color: d.breakdown ? "#1A1A2E" : "#93A0AD",
                             marginLeft: "auto",
@@ -237,7 +237,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
                           <button
                             onClick={() => updateDraft(d.id, { scheduleMode: "every" })}
                             style={{
-                              padding: "3px 9px", borderRadius: 7, fontSize: 11, fontWeight: d.scheduleMode === "every" ? 700 : 600, border: "none",
+                              padding: "3px 9px", borderRadius: 7, fontSize: 11, fontWeight: d.scheduleMode === "every" ? 600 : 500, border: "none",
                               background: d.scheduleMode === "every" ? "#fff" : "transparent",
                               color: d.scheduleMode === "every" ? "#1A1A2E" : "#93A0AD",
                               boxShadow: d.scheduleMode === "every" ? "0 1px 3px rgba(26,26,46,0.12)" : "none",
@@ -249,7 +249,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
                           <button
                             onClick={() => updateDraft(d.id, { scheduleMode: "pick" })}
                             style={{
-                              padding: "3px 9px", borderRadius: 7, fontSize: 11, fontWeight: d.scheduleMode === "pick" ? 700 : 600, border: "none",
+                              padding: "3px 9px", borderRadius: 7, fontSize: 11, fontWeight: d.scheduleMode === "pick" ? 600 : 500, border: "none",
                               background: d.scheduleMode === "pick" ? "#fff" : "transparent",
                               color: d.scheduleMode === "pick" ? "#1A1A2E" : "#93A0AD",
                               boxShadow: d.scheduleMode === "pick" ? "0 1px 3px rgba(26,26,46,0.12)" : "none",

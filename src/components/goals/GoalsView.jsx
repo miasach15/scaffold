@@ -14,7 +14,7 @@ import ProposalCard from "./ProposalCard";
 const toggleBtn = {
   display: "inline-flex", alignItems: "center", gap: 5, background: "#F1F2F6",
   border: "none", borderRadius: 10, padding: "5px 11px 5px 8px",
-  fontSize: 11.5, fontWeight: 700, color: "#7B8794", cursor: "pointer",
+  fontSize: 11.5, fontWeight: 600, color: "#7B8794", cursor: "pointer",
 };
 
 // A handful of varied examples instead of the one static placeholder every visit — a
@@ -320,7 +320,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
               onClick={addGoalManually}
               disabled={!canAct}
               style={{
-                background: "none", border: "none", padding: "0 2px", fontSize: 13, fontWeight: 600,
+                background: "none", border: "none", padding: "0 2px", fontSize: 13, fontWeight: 500,
                 color: MUTED, textDecoration: "underline", textUnderlineOffset: 2,
                 opacity: canAct ? 1 : 0.4, cursor: canAct ? "pointer" : "default",
               }}
@@ -357,7 +357,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
               className="hoverable"
               style={{
                 display: "inline-flex", alignItems: "center", gap: 6, background: "none", border: "none", padding: 0,
-                fontSize: 12.5, fontWeight: 600, color: MUTED, cursor: "pointer",
+                fontSize: 12.5, fontWeight: 500, color: MUTED, cursor: "pointer",
               }}
             >
               Not sure yet? Talk it through with AI instead

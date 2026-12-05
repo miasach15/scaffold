@@ -94,7 +94,7 @@ export default function GradeRow({ item, categories, onSetScore, onSetCategory, 
                 onChange={(e) => setPossible(e.target.value)}
                 style={{ ...inputStyle, width: 66, padding: "7px 9px", fontSize: 13.5 }}
               />
-              <button onClick={save} className="btn-primary" style={{ ...ghostBtn, fontSize: 13, padding: "7px 11px", fontWeight: 700 }}>Save</button>
+              <button onClick={save} className="btn-primary" style={{ ...ghostBtn, fontSize: 13, padding: "7px 11px", fontWeight: 600 }}>Save</button>
               <button onClick={cancel} title="Cancel" style={{ background: "none", border: "none", cursor: "pointer", color: "#93A0AD", fontSize: 16, padding: "0 3px" }}>×</button>
             </div>
           ) : hasScore ? (
@@ -103,7 +103,7 @@ export default function GradeRow({ item, categories, onSetScore, onSetCategory, 
               title="Click to edit score"
               style={{ background: "#F1F2F6", border: "none", borderRadius: 8, padding: "7px 12px", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 1 }}
             >
-              <span style={{ fontSize: 15, fontWeight: 700, color: INK }}>{pct}%</span>
+              <span style={{ fontSize: 15, fontWeight: 600, color: INK }}>{pct}%</span>
               <span style={{ fontSize: 11, color: "#93A0AD" }}>{item.scoreEarned}/{item.scorePossible}</span>
             </button>
           ) : (

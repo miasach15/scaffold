@@ -69,7 +69,7 @@ export default function TaskRow({ t, onToggleDone, onRemove, showDate, onOpenDet
       {overdue && onSetDate && (
         <button
           onClick={() => onSetDate(t.id, getLocalToday())}
-          style={{ background: "none", border: "none", cursor: "pointer", color: "#93A0AD", fontSize: 13, fontWeight: 600, textDecoration: "underline", minHeight: 44, minWidth: 44, padding: "0 12px", flexShrink: 0 }}
+          style={{ background: "none", border: "none", cursor: "pointer", color: "#93A0AD", fontSize: 13, fontWeight: 500, textDecoration: "underline", minHeight: 44, minWidth: 44, padding: "0 12px", flexShrink: 0 }}
         >
           Move to today
         </button>
@@ -120,7 +120,7 @@ export default function TaskRow({ t, onToggleDone, onRemove, showDate, onOpenDet
           title="Add a due date"
           style={{
             display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 3, background: "#F1F2F6", border: "none",
-            borderRadius: 10, padding: "0 9px 0 6px", minHeight: 44, minWidth: 44, fontSize: 11.5, fontWeight: 700, color: "#93A0AD", cursor: "pointer", whiteSpace: "nowrap",
+            borderRadius: 10, padding: "0 9px 0 6px", minHeight: 44, minWidth: 44, fontSize: 11.5, fontWeight: 600, color: "#93A0AD", cursor: "pointer", whiteSpace: "nowrap",
           }}
         >
           <Plus size={12} strokeWidth={2.5} />

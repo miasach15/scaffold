@@ -232,7 +232,7 @@ export default function ClassCard({
                                   onClick={() => onSetCategoryScoreMode(cls.id, cat.id, m.key)}
                                   title={m.key === "sum" ? "Points added up across everything in this category (sum(earned)/sum(possible))" : "The average of each assignment's own percentage, regardless of how many points each was out of"}
                                   style={{
-                                    border: "none", borderRadius: 6, padding: "4px 8px", fontSize: 11, fontWeight: 700, cursor: "pointer",
+                                    border: "none", borderRadius: 6, padding: "4px 8px", fontSize: 11, fontWeight: 600, cursor: "pointer",
                                     background: (cat.scoreMode || "sum") === m.key ? "#fff" : "transparent",
                                     color: (cat.scoreMode || "sum") === m.key ? "#4A5568" : "#93A0AD",
                                     boxShadow: (cat.scoreMode || "sum") === m.key ? "0 1px 2px rgba(0,0,0,0.08)" : "none",
@@ -386,7 +386,7 @@ export default function ClassCard({
             <div style={{ marginTop: 18, borderTop: `1px solid ${BORDER}`, paddingTop: 16 }}>
               <button
                 onClick={() => setScenarioOpen((x) => !x)}
-                style={{ background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 14, fontWeight: 700, color: INK, display: "flex", alignItems: "center", gap: 5 }}
+                style={{ background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 14, fontWeight: 600, color: INK, display: "flex", alignItems: "center", gap: 5 }}
               >
                 {scenarioOpen ? <ChevronDown size={14} strokeWidth={2.3} /> : <ChevronRight size={14} strokeWidth={2.3} />}
                 Try a scenario

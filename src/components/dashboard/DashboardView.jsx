@@ -786,7 +786,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                                   className="hoverable"
                                   style={{
                                     flexShrink: 0, padding: "6px 14px", borderRadius: 14, border: "none", cursor: "pointer",
-                                    background: PRIMARY_DARK, color: PAPER_BG, fontSize: 12, fontWeight: 600,
+                                    background: PRIMARY_DARK, color: PAPER_BG, fontSize: 12, fontWeight: 500,
                                   }}
                                 >
                                   Start
@@ -823,7 +823,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                     {hiddenUntimedCount > 0 && (
                       <button
                         onClick={() => setUntimedExpanded(true)}
-                        style={{ alignSelf: "flex-start", background: "none", border: "none", padding: "6px 0 0", fontSize: 12, color: MUTED, fontWeight: 600, cursor: "pointer" }}
+                        style={{ alignSelf: "flex-start", background: "none", border: "none", padding: "6px 0 0", fontSize: 12, color: MUTED, fontWeight: 500, cursor: "pointer" }}
                       >
                         Show {hiddenUntimedCount} more
                       </button>
@@ -831,7 +831,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                     {untimedExpanded && displayUntimed.length > UNTIMED_VISIBLE_CAP && (
                       <button
                         onClick={() => setUntimedExpanded(false)}
-                        style={{ alignSelf: "flex-start", background: "none", border: "none", padding: "6px 0 0", fontSize: 12, color: MUTED, fontWeight: 600, cursor: "pointer" }}
+                        style={{ alignSelf: "flex-start", background: "none", border: "none", padding: "6px 0 0", fontSize: 12, color: MUTED, fontWeight: 500, cursor: "pointer" }}
                       >
                         Show less
                       </button>
@@ -867,7 +867,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                   style={{
                     display: "inline-flex", alignItems: "center", gap: 6,
                     padding: "10px 16px", borderRadius: 14, border: "none", background: PRIMARY_TINT, color: PRIMARY_TEXT_ON_TINT,
-                    fontSize: 13, fontWeight: 600, cursor: "pointer", minHeight: 40,
+                    fontSize: 13, fontWeight: 500, cursor: "pointer", minHeight: 40,
                   }}
                 >
                   <Play size={12} color={PRIMARY_TEXT_ON_TINT} /> Get a head start on "{upcomingHeadStart.title}"
@@ -949,7 +949,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                     style={{
                       display: "flex", alignItems: "center", justifyContent: "center", gap: 5, width: "100%",
                       padding: "7px", borderRadius: 14, border: "none", background: "#F1F2F6", color: MUTED,
-                      fontSize: 12.5, fontWeight: 600, cursor: "pointer",
+                      fontSize: 12.5, fontWeight: 500, cursor: "pointer",
                     }}
                   >
                     <Play size={11} color={MUTED} /> Start to focus
@@ -1039,7 +1039,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                       background: selected ? PRIMARY_DARK : "#F1F2F6",
                     }}
                   >
-                    <span style={{ fontSize: 11, fontWeight: 700, color: selected ? "#fff" : INK }}>{label}</span>
+                    <span style={{ fontSize: 11, fontWeight: 600, color: selected ? "#fff" : INK }}>{label}</span>
                     <span style={{ fontSize: 9.5, color: selected ? "rgba(255,255,255,0.8)" : MUTED }}>{date.getDate()}</span>
                     {/* One dot per thing scheduled that day (capped at 4, since a chip
                         this narrow can't fit more) instead of a single dot whose size
@@ -1056,7 +1056,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
             </div>
             <button
               onClick={() => setUpcomingExpanded((v) => !v)}
-              style={{ alignSelf: "flex-start", background: "none", border: "none", padding: "6px 0 0", fontSize: 12, color: MUTED, fontWeight: 600, cursor: "pointer" }}
+              style={{ alignSelf: "flex-start", background: "none", border: "none", padding: "6px 0 0", fontSize: 12, color: MUTED, fontWeight: 500, cursor: "pointer" }}
             >
               {upcomingExpanded ? "Show less" : "Show the rest of the week"}
             </button>
@@ -1097,7 +1097,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                   )}
                   <button
                     onClick={() => { onSelectDay?.(selectedUpcomingDay); setView("calendar"); }}
-                    style={{ display: "block", background: "none", border: "none", padding: "8px 0 0", fontSize: 11.5, color: MUTED, fontWeight: 600, cursor: "pointer" }}
+                    style={{ display: "block", background: "none", border: "none", padding: "8px 0 0", fontSize: 11.5, color: MUTED, fontWeight: 500, cursor: "pointer" }}
                   >
                     Open in calendar
                   </button>

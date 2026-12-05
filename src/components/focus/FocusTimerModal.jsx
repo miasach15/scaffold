@@ -784,7 +784,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                 style={{
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%",
                   padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: "#F1F2F6", color: MUTED,
-                  fontSize: 14.5, fontWeight: 600, cursor: "pointer", marginBottom: compact ? 8 : 12,
+                  fontSize: 14.5, fontWeight: 500, cursor: "pointer", marginBottom: compact ? 8 : 12,
                 }}
               >
                 <Play size={16} color={MUTED} /> Back to it
@@ -795,7 +795,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                   style={{
                     display: "block", width: "100%", textAlign: "center", marginBottom: compact ? 8 : 12,
                     padding: compact ? "8px" : "10px", borderRadius: 14, background: "#F1F2F6", color: MUTED,
-                    fontSize: 12.5, fontWeight: 600, cursor: "pointer",
+                    fontSize: 12.5, fontWeight: 500, cursor: "pointer",
                   }}
                 >
                   Switch to "{otherTask.title}" instead
@@ -815,7 +815,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                 style={{
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%",
                   padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: "#F1F2F6", color: MUTED,
-                  fontSize: 14.5, fontWeight: 600, cursor: "pointer", marginBottom: compact ? 8 : 12,
+                  fontSize: 14.5, fontWeight: 500, cursor: "pointer", marginBottom: compact ? 8 : 12,
                 }}
               >
                 <Play size={16} color={MUTED} /> Keep going — {roundMinutes}m more
@@ -826,7 +826,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                   style={{
                     display: "block", width: "100%", textAlign: "center", marginBottom: compact ? 8 : 10,
                     padding: compact ? "8px" : "10px", borderRadius: 14, background: "#F1F2F6", color: MUTED,
-                    fontSize: 12.5, fontWeight: 600, cursor: "pointer",
+                    fontSize: 12.5, fontWeight: 500, cursor: "pointer",
                   }}
                 >
                   Switch to "{otherTask.title}" instead
@@ -834,7 +834,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
               )}
               <button
                 onClick={startBreak}
-                style={{ display: "block", width: "100%", background: "none", border: "none", padding: compact ? "0 0 8px" : "0 0 10px", fontSize: 12.5, fontWeight: 600, color: MUTED, cursor: "pointer", textDecoration: "underline" }}
+                style={{ display: "block", width: "100%", background: "none", border: "none", padding: compact ? "0 0 8px" : "0 0 10px", fontSize: 12.5, fontWeight: 500, color: MUTED, cursor: "pointer", textDecoration: "underline" }}
               >
                 Or take a {BREAK_MIN}m break
               </button>
@@ -855,7 +855,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                   style={{
                     display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%",
                     padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: "#F1F2F6", color: MUTED,
-                    fontSize: 14.5, fontWeight: 600, cursor: "pointer", marginBottom: 8,
+                    fontSize: 14.5, fontWeight: 500, cursor: "pointer", marginBottom: 8,
                   }}
                 >
                   Switch to "{otherTask.title}"
@@ -866,7 +866,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                   style={{
                     display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%",
                     padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: "#F1F2F6", color: MUTED,
-                    fontSize: 14.5, fontWeight: 600, cursor: "pointer", marginBottom: 8,
+                    fontSize: 14.5, fontWeight: 500, cursor: "pointer", marginBottom: 8,
                   }}
                 >
                   Take a {BREAK_MIN}m break
@@ -890,7 +890,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
               {otherTask && (
                 <button
                   onClick={startBreak}
-                  style={{ display: "block", width: "100%", background: "none", border: "none", padding: compact ? "0 0 8px" : "0 0 10px", fontSize: 12.5, fontWeight: 600, color: MUTED, cursor: "pointer", textDecoration: "underline" }}
+                  style={{ display: "block", width: "100%", background: "none", border: "none", padding: compact ? "0 0 8px" : "0 0 10px", fontSize: 12.5, fontWeight: 500, color: MUTED, cursor: "pointer", textDecoration: "underline" }}
                 >
                   Or just take a {BREAK_MIN}m break
                 </button>
@@ -931,7 +931,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
           )}
 
           {task.id && (
-            <button onClick={markComplete} style={{ display: "block", width: "100%", background: "none", border: "none", padding: compact ? "0 0 8px" : "0 0 12px", fontSize: 12.5, fontWeight: 600, color: PRIMARY_DARK, cursor: "pointer" }}>
+            <button onClick={markComplete} style={{ display: "block", width: "100%", background: "none", border: "none", padding: compact ? "0 0 8px" : "0 0 12px", fontSize: 12.5, fontWeight: 500, color: PRIMARY_DARK, cursor: "pointer" }}>
               Mark complete
             </button>
           )}
@@ -1035,7 +1035,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                 </div>
                 <button
                   onClick={() => { onUpdateEstimate(task.id, totalSessionMin); setEstimatePromptClosed(true); }}
-                  style={{ flexShrink: 0, padding: "6px 12px", borderRadius: 14, border: "none", background: "#F1F2F6", color: MUTED, fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+                  style={{ flexShrink: 0, padding: "6px 12px", borderRadius: 14, border: "none", background: "#F1F2F6", color: MUTED, fontSize: 12, fontWeight: 600, cursor: "pointer" }}
                 >
                   Update
                 </button>
@@ -1071,7 +1071,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
             )}
 
             <div style={{ display: "flex", gap: 10 }}>
-              <button onClick={takeBreak} style={{ ...ghostBtn, flex: 1, background: SURFACE, fontWeight: 700 }}>Take a short break</button>
+              <button onClick={takeBreak} style={{ ...ghostBtn, flex: 1, background: SURFACE, fontWeight: 600 }}>Take a short break</button>
               <button onClick={continueToDashboard} style={{ ...primaryBtn, flex: 1 }}>Continue to Dashboard</button>
             </div>
           </div>

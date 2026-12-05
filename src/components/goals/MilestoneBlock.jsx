@@ -144,7 +144,7 @@ export default function MilestoneBlock({ milestone, col, onAddAction, onMoveActi
             {milestone.dueStart != null && <span style={{ fontSize: 11, color: MUTED }}>{decimalToTimeLabel(milestone.dueStart)}</span>}
           </div>
         ) : (
-          <button onClick={() => setEditingMilestoneDate(true)} title="Set a target date: this will auto-fill dates for actions below" style={{ background: "none", border: "none", cursor: "pointer", fontSize: 10.5, color: MUTED, fontWeight: 600, whiteSpace: "nowrap", padding: 0 }}>+ target date</button>
+          <button onClick={() => setEditingMilestoneDate(true)} title="Set a target date: this will auto-fill dates for actions below" style={{ background: "none", border: "none", cursor: "pointer", fontSize: 10.5, color: MUTED, fontWeight: 500, whiteSpace: "nowrap", padding: 0 }}>+ target date</button>
         )}
         {total > 0 && <MiniProgressBar pct={pct} />}
         <button onClick={onRemoveMilestone} className="btn-delete" style={deleteBtn}>×</button>
@@ -208,7 +208,7 @@ export default function MilestoneBlock({ milestone, col, onAddAction, onMoveActi
                   <UrgencyBadge iso={a.dueDate} done={a.done} leadDays={2} />
                 </div>
               ) : (
-                <button onClick={() => setEditingDateId(a.id)} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 10.5, color: MUTED, fontWeight: 600, whiteSpace: "nowrap", padding: 0 }}>+ date</button>
+                <button onClick={() => setEditingDateId(a.id)} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 10.5, color: MUTED, fontWeight: 500, whiteSpace: "nowrap", padding: 0 }}>+ date</button>
               )}
               {onOpenFocus && !a.done && (
                 <button onClick={() => onOpenFocus(a.id, a.title)} title="Start a focus session on this" style={{ background: "none", border: "none", cursor: "pointer", padding: 2, color: MUTED, display: "flex" }}>

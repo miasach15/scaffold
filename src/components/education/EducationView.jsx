@@ -395,7 +395,7 @@ export default function EducationView({
                   if (t !== "Assignment") { setUseAI(false); setAssignmentDetails(""); }
                 }}
                 style={{
-                  padding: "7px 11px", borderRadius: 8, fontSize: 12.5, fontWeight: type === t ? 700 : 600, whiteSpace: "nowrap", border: "none",
+                  padding: "7px 11px", borderRadius: 8, fontSize: 12.5, fontWeight: type === t ? 600 : 500, whiteSpace: "nowrap", border: "none",
                   background: type === t ? "#fff" : "transparent",
                   color: type === t ? "#1A1A2E" : "#93A0AD",
                   boxShadow: type === t ? "0 1px 3px rgba(26,26,46,0.12)" : "none",
@@ -467,7 +467,7 @@ export default function EducationView({
                         key={m}
                         onClick={() => setWorkMode(m)}
                         style={{
-                          padding: "5px 10px", borderRadius: 8, fontSize: 11.5, fontWeight: workMode === m ? 700 : 600, border: "none",
+                          padding: "5px 10px", borderRadius: 8, fontSize: 11.5, fontWeight: workMode === m ? 600 : 500, border: "none",
                           background: workMode === m ? "#fff" : "transparent",
                           color: workMode === m ? "#1A1A2E" : "#93A0AD",
                           boxShadow: workMode === m ? "0 1px 3px rgba(26,26,46,0.12)" : "none",
@@ -498,7 +498,7 @@ export default function EducationView({
                         key={f}
                         onClick={() => setStartFrom(f)}
                         style={{
-                          padding: "4px 10px", borderRadius: 7, fontSize: 11.5, fontWeight: startFrom === f ? 700 : 600, textTransform: "capitalize", border: "none",
+                          padding: "4px 10px", borderRadius: 7, fontSize: 11.5, fontWeight: startFrom === f ? 600 : 500, textTransform: "capitalize", border: "none",
                           background: startFrom === f ? "#fff" : "transparent",
                           color: startFrom === f ? "#1A1A2E" : "#93A0AD",
                           boxShadow: startFrom === f ? "0 1px 3px rgba(26,26,46,0.12)" : "none",

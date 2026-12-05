@@ -70,7 +70,7 @@ export default function TaskDetailModal({ task, onClose, onRename, onToggleDone,
               onClick={() => setEditingDate(true)}
               style={{
                 display: "inline-flex", alignItems: "center", gap: 3, background: "#F1F2F6", border: "none",
-                borderRadius: 10, padding: "4px 10px 4px 7px", fontSize: 12, fontWeight: 700, color: "#93A0AD", cursor: "pointer",
+                borderRadius: 10, padding: "4px 10px 4px 7px", fontSize: 12, fontWeight: 600, color: "#93A0AD", cursor: "pointer",
               }}
             >
               <Plus size={12} strokeWidth={2.5} />

@@ -53,7 +53,7 @@ export default function WhatsInTheWayModal({ taskTitle, onClose, onSnooze, onBre
                 disabled={r.loading}
                 style={{ ...ghostBtn, width: "100%", textAlign: "left", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "10px 14px", opacity: r.loading ? 0.6 : 1 }}
               >
-                <span style={{ fontWeight: 700 }}>{r.loading ? "Breaking it down…" : r.label}</span>
+                <span style={{ fontWeight: 600 }}>{r.loading ? "Breaking it down…" : r.label}</span>
                 {!r.loading && <span style={{ fontSize: 11.5, fontWeight: 400, color: "#93A0AD" }}>{r.detail}</span>}
               </button>
             ))}

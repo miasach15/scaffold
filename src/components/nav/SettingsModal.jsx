@@ -185,7 +185,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
                   />
                 ))}
               </div>
-              <span style={{ fontSize: 11.5, fontWeight: 600, color: "#4A5568", display: "flex", alignItems: "center", gap: 3 }}>
+              <span style={{ fontSize: 11.5, fontWeight: 500, color: "#4A5568", display: "flex", alignItems: "center", gap: 3 }}>
                 {bundle.dark && <Moon size={10} strokeWidth={2.4} />}
                 {bundle.label}
               </span>
@@ -209,7 +209,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
                 }}
               >
                 <div style={{ width: 28, height: 28, borderRadius: "50%", background: theme.primaryDark }} />
-                <span style={{ fontSize: 12, fontWeight: 600, color: active ? theme.primaryDark : "#4A5568" }}>{theme.label}</span>
+                <span style={{ fontSize: 12, fontWeight: 500, color: active ? theme.primaryDark : "#4A5568" }}>{theme.label}</span>
               </button>
             );
           })}
@@ -236,7 +236,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
                 >
                   {!isCustom && <ColorWheelIcon size={16} />}
                 </div>
-                <span style={{ fontSize: 12, fontWeight: 600, color: isCustom ? customHex : "#4A5568" }}>Custom</span>
+                <span style={{ fontSize: 12, fontWeight: 500, color: isCustom ? customHex : "#4A5568" }}>Custom</span>
                 <input
                   type="color"
                   value={customHex}
@@ -464,7 +464,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
                     onClick={handleDeleteAccount}
                     disabled={deleteConfirmText.trim().toUpperCase() !== "DELETE" || deleting}
                     style={{
-                      flex: 1, padding: "9px 0", borderRadius: 10, border: "none", fontSize: 13, fontWeight: 700, color: "#fff",
+                      flex: 1, padding: "9px 0", borderRadius: 10, border: "none", fontSize: 13, fontWeight: 600, color: "#fff",
                       background: TONE.danger.text, cursor: deleteConfirmText.trim().toUpperCase() === "DELETE" && !deleting ? "pointer" : "default",
                       opacity: deleteConfirmText.trim().toUpperCase() === "DELETE" && !deleting ? 1 : 0.5,
                     }}

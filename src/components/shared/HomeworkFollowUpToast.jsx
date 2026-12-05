@@ -24,13 +24,13 @@ export default function HomeworkFollowUpToast({ title, onWholeThing, onJustToday
         <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
           <button
             onClick={onJustToday}
-            style={{ background: "rgba(255,255,255,0.14)", border: "none", borderRadius: 8, color: "#fff", fontWeight: 700, fontSize: 12, padding: "6px 10px", cursor: "pointer", whiteSpace: "nowrap" }}
+            style={{ background: "rgba(255,255,255,0.14)", border: "none", borderRadius: 8, color: "#fff", fontWeight: 600, fontSize: 12, padding: "6px 10px", cursor: "pointer", whiteSpace: "nowrap" }}
           >
             Just today
           </button>
           <button
             onClick={onWholeThing}
-            style={{ background: "#fff", border: "none", borderRadius: 8, color: "#232833", fontWeight: 700, fontSize: 12, padding: "6px 10px", cursor: "pointer", whiteSpace: "nowrap" }}
+            style={{ background: "#fff", border: "none", borderRadius: 8, color: "#232833", fontWeight: 600, fontSize: 12, padding: "6px 10px", cursor: "pointer", whiteSpace: "nowrap" }}
           >
             All done
           </button>

@@ -25,7 +25,7 @@ export default function UndoToast({ label, onUndo }) {
           onClick={onUndo}
           style={{
             display: "inline-flex", alignItems: "center", gap: 4, background: "rgba(255,255,255,0.14)",
-            border: "none", borderRadius: 8, color: "#fff", fontWeight: 700, fontSize: 12.5, padding: "6px 10px", cursor: "pointer",
+            border: "none", borderRadius: 8, color: "#fff", fontWeight: 600, fontSize: 12.5, padding: "6px 10px", cursor: "pointer",
           }}
         >
           <Undo2 size={13} strokeWidth={2.3} /> Undo

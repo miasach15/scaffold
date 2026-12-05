@@ -87,7 +87,7 @@ export default function EduDeadlineRow({ item, col, sessions, doneCount, total, 
                 className="hoverable"
                 style={{
                   display: "inline-flex", alignItems: "center", gap: 5, background: "#F1F2F6", border: "none",
-                  borderRadius: 10, padding: "5px 11px 5px 8px", fontSize: 11.5, fontWeight: 700, color: "#7B8794", cursor: "pointer", marginTop: 2,
+                  borderRadius: 10, padding: "5px 11px 5px 8px", fontSize: 11.5, fontWeight: 600, color: "#7B8794", cursor: "pointer", marginTop: 2,
                 }}
               >
                 <Plus size={12} strokeWidth={2.5} /> Add session
