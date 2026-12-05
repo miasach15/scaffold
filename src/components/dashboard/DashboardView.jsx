@@ -4,10 +4,9 @@ import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { BORDER, INK, MUTED, PRIMARY, PRIMARY_DARK, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
 import { ghostBtn, primaryBtn } from "../../lib/styles";
 
-// Flat by design: no white card fill/border/shadow anywhere on this page, including
-// "Today's steps" itself (a dedicated white "hero" card was tried and dropped — it
-// still read as its own floating box on the page) — every section just sits directly
-// on the page's own background, one continuous surface instead of white boxes on gray.
+// The page's own header (greeting/date) stays flat — no card, just sitting on the
+// page's background. "Today's steps" below it is the one real card on the page (see
+// dv-hero) — the hierarchy reads as "this section is the point," everything else flat.
 const flatSection = { background: "transparent", border: "none", borderRadius: 0, boxShadow: "none" };
 import { addDays, currentStreak as habitStreak, decimalToTimeLabel, defaultLeadDays, formatShortDate, pad, toISO } from "../../lib/dateHelpers";
 import { compareTaskPriority, isStalePlainTask, staleSessionCount, STALE_SESSION_THRESHOLD } from "../../lib/taskPriority";
@@ -510,7 +509,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 28, flex: 1, minHeight: 0 }} className="dashboard-grid">
           <div className="dv-col" style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0 }}>
-            <div className="dv-hero" style={{ background: "transparent", borderRadius: 0, padding: "0 0 24px" }}>
+            <div className="dv-hero" style={{ background: SURFACE, borderRadius: 18, padding: "26px 26px 24px" }}>
               <Skeleton width={150} height={24} style={{ marginBottom: 22 }} />
               {[78, 60, 45].map((pct, i) => (
                 <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: i === 2 ? 0 : 18 }}>
@@ -595,13 +594,13 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
              spacing all step down together instead of just the padding shrinking oddly
              on its own. */
           @media (max-width: 640px) {
-            .dv-hero { padding: 0 0 14px !important; }
+            .dv-hero { padding: 16px 16px 14px !important; }
             .dv-hero-title { font-size: 24px !important; }
           }
         `}</style>
 
         <div className="dv-col" style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0, flex: 1, minHeight: 0, overflowY: "auto" }}>
-          <div className="dv-hero" style={{ background: "transparent", borderRadius: 0, padding: "0 0 24px", flexShrink: 0 }}>
+          <div className="dv-hero" style={{ background: SURFACE, borderRadius: 18, padding: "26px 26px 24px", flexShrink: 0 }}>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 16, gap: 10, flexWrap: "wrap" }}>
               <div className="dv-hero-title" style={{ fontFamily: serifFont, fontSize: 29, color: INK, letterSpacing: -0.4 }}>Today's steps</div>
               <div style={{ fontSize: 11.5, color: MUTED, flexShrink: 0 }}>
@@ -908,9 +907,9 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
               Today's steps no matter how much the content inside shrank, since two
               same-shaped boxes side by side register as "two cards of comparable
               importance" regardless of their internal sizing. Sitting flush in the
-              column, same as every other section on this page now (Today's steps
-              included — see dv-hero above, no longer its own card either), is what
-              actually settles that. The bound task's own category color is still the
+              column, same as every other section on this page (everything but Today's
+              steps itself, which is the one deliberate card — see dv-hero above), is
+              what actually settles that. The bound task's own category color is still the
               one accent used throughout. No duration
               picker here anymore — every round is a fixed 20 minutes (see
               FocusTimerModal's BLOCK_MIN), auto-chained up to a budget that scales with
