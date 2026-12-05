@@ -718,7 +718,13 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             if ((dayLoad.get(candidate) || 0) >= DAY_LOAD_LIMIT || bigDays.has(nextDay)) break;
             effectiveDate = candidate;
           }
-          chips.push({ id: a.id, kind: "goal", title: a.title, date: effectiveDate, done: a.done, category: g.category, goalId: g.id, milestoneId: m.id });
+          // `date` controls WHEN this chip shows up (the work-window-open day, which
+          // can be earlier than the real deadline for a multi-day action) — `dueDate`
+          // is the action's actual due date, kept separate so anything displaying an
+          // urgency label ("Due Mon"/"Carried over") shows the real deadline instead of
+          // the work-window day, which would otherwise read as carried over/overdue
+          // days before the action is actually late.
+          chips.push({ id: a.id, kind: "goal", title: a.title, date: effectiveDate, dueDate: a.dueDate, done: a.done, category: g.category, goalId: g.id, milestoneId: m.id });
         });
       });
     });

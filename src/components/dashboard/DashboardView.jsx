@@ -205,7 +205,11 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   // these out of what actually gets saved as a task order.
   const goalUntimedItems = [
     ...dueGoalMilestones.map((c) => ({ id: `goal-${c.id}`, title: c.title, date: c.date, duration: null, notes: null, category: c.category, isGoalItem: true, goalKind: "milestone", goalChip: c })),
-    ...dueGoalActions.map((c) => ({ id: `goal-${c.id}`, title: c.title, date: c.date, duration: null, notes: null, category: c.category, isGoalItem: true, goalKind: "action", goalChip: c })),
+    // `c.date` is the work-window-open day (can be earlier than the real due date for
+    // a multi-day action) — the row's own urgency badge shows `c.dueDate` instead (see
+    // App.jsx's dueChips), so it never claims "Carried over"/"Due X" against a day that
+    // isn't actually the action's deadline.
+    ...dueGoalActions.map((c) => ({ id: `goal-${c.id}`, title: c.title, date: c.date, dueDate: c.dueDate, duration: null, notes: null, category: c.category, isGoalItem: true, goalKind: "action", goalChip: c })),
   ];
 
   // Tasks always come first and are ordered by how urgent they are — a timed task is
@@ -748,7 +752,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                             </div>
                             <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0, marginLeft: "auto" }}>
                               {t.date && (
-                                <div style={{ flexShrink: 0 }}><UrgencyBadge iso={t.date} done={t.done} leadDays={t.groupId || t.eduId ? null : defaultLeadDays(t)} /></div>
+                                <div style={{ flexShrink: 0 }}><UrgencyBadge iso={t.dueDate ?? t.date} done={t.done} leadDays={t.groupId || t.eduId ? null : defaultLeadDays(t)} /></div>
                               )}
                               {onPushTomorrow && !t.isGoalItem && (
                                 // padding+negative-margin enlarges the tap target well past the
