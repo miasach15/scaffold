@@ -37,7 +37,7 @@ function TimelineRow({ item, col, isFirst, isLast, isPast, onCheckOffNoteStep })
         <div style={{ width: 10, height: 10, borderRadius: "50%", flexShrink: 0, marginTop: 8, background: isPast ? "transparent" : isFirst ? col.accent : "#fff", border: isPast ? `1.5px solid ${BORDER}` : isFirst ? "none" : `1.5px solid ${col.border}` }} />
         {!isLast && <div style={{ flex: 1, width: 1.5, background: col.border, marginTop: 2 }} />}
       </div>
-      <div style={{ flex: 1, background: SURFACE, borderRadius: 10, padding: "8px 12px", minWidth: 0 }}>
+      <div style={{ flex: 1, background: "transparent", borderRadius: 10, padding: "8px 12px", minWidth: 0 }}>
         <div style={{ fontSize: 10, fontWeight: 600, color: MUTED, textTransform: "uppercase" }}>{item.category}</div>
         <div style={{ fontSize: 13.5, fontWeight: 600, color: INK, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           <WorkTitle title={item.title} mutedColor={MUTED} />
@@ -686,7 +686,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                             ref={(el) => { if (el) rowElsRef.current[t.id] = el; else delete rowElsRef.current[t.id]; }}
                             style={{
                               display: "flex", alignItems: "center", flexWrap: "wrap", columnGap: isTop ? 10 : 8, rowGap: 8, padding: "10px 12px", borderRadius: 14,
-                              background: SURFACE,
+                              background: "transparent",
                               border: isTop ? `1.5px solid ${PRIMARY}` : "none",
                               // Lifted, not faded — it's being carried, not discarded. zIndex
                               // keeps it drawn over whatever row it's currently passing over
