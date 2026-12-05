@@ -220,8 +220,18 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
       onToggle: () => { if (!e.done) markJustDone(`edu-${e.id}`); onSetEduDone(e.id, !e.done); }, onOpen: onGoToEducation,
     }));
 
+  // Same one-action-at-a-time rule as Dashboard's own goal rows: only the single earliest
+  // undone action per goal shows, so the next one doesn't appear until this one's done.
+  // A just-finished action stays exempt so its own win animation/checkbox still gets to
+  // play out here before it's gone, instead of being replaced mid-animation.
+  const earliestGoalChipByGoal = new Map();
+  (goalChips || []).forEach((c) => {
+    if (c.done || !c.date || c.date > todayISO) return; // a just-done item never competes for the slot
+    const current = earliestGoalChipByGoal.get(c.goalId);
+    if (!current || c.date < current.date) earliestGoalChipByGoal.set(c.goalId, c);
+  });
   const goalItems = (goalChips || [])
-    .filter((c) => (!c.done || justDone.has(`goal-${c.id}`)) && c.date && c.date <= todayISO)
+    .filter((c) => (!c.done && earliestGoalChipByGoal.get(c.goalId) === c) || (c.done && justDone.has(`goal-${c.id}`)))
     .map((c) => ({
       // `c.date` is the work-window-open day (can be earlier than the real due date
       // for a multi-day action); `dueDate` keeps the real deadline so the badge below

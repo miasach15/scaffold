@@ -195,7 +195,18 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   // day-to-day step), but it has no independently-settable "done" (derived from its
   // actions), so its row just opens Goals rather than offering a checkbox that would
   // silently no-op.
-  const dueGoalActions = (goalActionChips || []).filter((c) => !c.done && c.date && c.date <= todayISO);
+  // Only the single earliest (most overdue, or soonest-due if none are overdue) undone
+  // action per goal shows at once — same "one row, work through it in order" idea as a
+  // task breakdown's own group row above. The next action for that goal only appears once
+  // this one is checked off, instead of every goal action due-or-earlier all landing on
+  // the list at the same time.
+  const dueGoalActionsRaw = (goalActionChips || []).filter((c) => !c.done && c.date && c.date <= todayISO);
+  const earliestGoalActionByGoal = new Map();
+  dueGoalActionsRaw.forEach((c) => {
+    const current = earliestGoalActionByGoal.get(c.goalId);
+    if (!current || c.date < current.date) earliestGoalActionByGoal.set(c.goalId, c);
+  });
+  const dueGoalActions = Array.from(earliestGoalActionByGoal.values());
   const dueGoalMilestones = (goalMilestoneChips || []).filter((c) => !c.done && c.date && c.date <= todayISO);
   // Folded into "Anytime today" as plain rows (not a separate labeled section) — same
   // synthetic-item trick TodaySection already uses to merge goal chips into its own
