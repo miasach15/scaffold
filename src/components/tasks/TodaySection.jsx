@@ -390,7 +390,7 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
             // composite one, and the only case "break it down" actually applies to.
             const stuckIsActionable = stuckOnThis && !it.groupId && !it.eduId && onOpenWhatsInTheWay;
             return (
-              <div key={it.id} style={{ display: "flex", alignItems: "center", gap: 10, opacity: it.done ? 0.5 : active ? 1 : 0.65 }}>
+              <div key={it.id} style={{ display: "flex", alignItems: "center", gap: 10, opacity: it.done ? 0.5 : active ? 1 : 0.85 }}>
                 <Checkbox
                   checked={!!it.done}
                   onClick={it.onToggle}
