@@ -1,11 +1,18 @@
+import { useState } from "react";
 import { ListChecks } from "lucide-react";
-import { HABIT_COLOR, INK, MUTED, PRIMARY, PRIMARY_DARK, TASK_COLOR, serifFont } from "../../lib/constants";
+import { HABIT_COLOR, INK, MUTED, PAPER_BG, PRIMARY, PRIMARY_DARK, TASK_COLOR, serifFont } from "../../lib/constants";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { addDays, formatDuration, startOfWeek, toISO } from "../../lib/dateHelpers";
 import { ghostBtn, modalStyle, overlayStyle } from "../../lib/styles";
 import { EmptyState } from "../shared/Misc";
 import ModalPortal from "../shared/ModalPortal";
 import Confetti from "../shared/Confetti";
+import GradientBlobs from "../shared/GradientBlobs";
+
+// Same reflective-moment treatment as onboarding's opener (see GradientBlobs) — asked
+// once, every time the review opens, before the stats. Not persisted anywhere: it's a
+// beat to land on before the numbers, not a tracked mood metric.
+const MOOD_OPTIONS = ["Pretty good", "Kind of a lot", "Rough one", "Not sure"];
 
 function StatTile({ value, label }) {
   return (
@@ -42,6 +49,7 @@ function ReviewSection({ title, items, color }) {
 }
 
 export default function WeeklyReviewModal({ tasks, goals, habits, onClose }) {
+  const [moodStep, setMoodStep] = useState(true);
   const CATEGORY_COLORS = useCategoryColors();
   const weekStart = toISO(startOfWeek(new Date()));
   const weekEnd = toISO(addDays(startOfWeek(new Date()), 6));
@@ -81,7 +89,28 @@ export default function WeeklyReviewModal({ tasks, goals, habits, onClose }) {
   return (
     <ModalPortal>
     <div className="sheet-overlay" style={overlayStyle} onClick={onClose}>
-      {isSunday && <Confetti />}
+      {isSunday && !moodStep && <Confetti />}
+      {moodStep ? (
+        <div className="sheet-surface" style={{ ...modalStyle, background: PAPER_BG, width: 420, maxHeight: "80dvh", overflow: "hidden", position: "relative" }} onClick={(e) => e.stopPropagation()}>
+          <GradientBlobs />
+          <div style={{ position: "relative", padding: "20px 4px 4px" }}>
+            <div style={{ fontSize: 11, letterSpacing: "0.06em", color: MUTED, marginBottom: 10 }}>WEEKLY REVIEW</div>
+            <div style={{ fontFamily: serifFont, fontStyle: "italic", fontWeight: 500, fontSize: 26, color: INK, letterSpacing: -0.3, lineHeight: 1.2, marginBottom: 22 }}>How was your week?</div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 6 }}>
+              {MOOD_OPTIONS.map((m) => (
+                <button
+                  key={m}
+                  onClick={() => setMoodStep(false)}
+                  style={{ textAlign: "left", padding: "13px 16px", borderRadius: 16, fontSize: 14, fontWeight: 600, border: "none", background: "rgba(255,255,255,0.55)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", color: INK, cursor: "pointer" }}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+            <button onClick={() => setMoodStep(false)} style={{ border: "none", background: "none", marginTop: 10, fontSize: 12, color: MUTED, padding: 0, cursor: "pointer" }}>Skip to my numbers</button>
+          </div>
+        </div>
+      ) : (
       <div className="sheet-surface" style={{ ...modalStyle, width: 420, maxHeight: "80dvh", overflowY: "auto" }} onClick={(e) => e.stopPropagation()}>
         <div style={{ fontFamily: serifFont, fontSize: 24, fontWeight: 500, letterSpacing: -0.25, marginBottom: 2, display: "flex", alignItems: "center", gap: 8 }}><ListChecks size={20} color={PRIMARY} strokeWidth={2} /> Weekly Review</div>
         <div style={{ fontSize: 12.5, color: "#93A0AD", marginBottom: 16 }}>{weekStart} to {weekEnd}</div>
@@ -117,6 +146,7 @@ export default function WeeklyReviewModal({ tasks, goals, habits, onClose }) {
 
         <button onClick={onClose} style={{ ...ghostBtn, width: "100%", marginTop: 12 }}>Close</button>
       </div>
+      )}
     </div>
     </ModalPortal>
   );

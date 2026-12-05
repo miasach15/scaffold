@@ -1,9 +1,17 @@
 import { useState } from "react";
-import { BORDER, CATEGORY_COLOR_SWATCHES, DEFAULT_CATEGORY_KEYS, FALLBACK_CATEGORY_COLOR_ROTATION, HABIT_COLOR, INK, MUTED, PAPER_BG, THEME_PRESETS, cardStyle, serifFont } from "../../lib/constants";
+import { CATEGORY_COLOR_SWATCHES, DEFAULT_CATEGORY_KEYS, FALLBACK_CATEGORY_COLOR_ROTATION, HABIT_COLOR, INK, MUTED, PAPER_BG, THEME_PRESETS, serifFont } from "../../lib/constants";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { Monogram } from "../shared/Misc";
-import { ghostBtn, primaryBtn, inputStyle } from "../../lib/styles";
+import { primaryBtn } from "../../lib/styles";
 import CategoryEditor from "../shared/CategoryEditor";
+import GradientBlobs from "../shared/GradientBlobs";
+
+// A translucent "glass" surface for anything that needs to sit readably on top of the
+// blurred backdrop below — the capsule input, the habit-pick tiles, the category editor's
+// own panel, the Back button. Deliberately the one place in the app that uses a pill/glass
+// look instead of the usual flat opaque surface — this screen borrows a different, more
+// expressive reference on purpose (see the user's request), everywhere else stays flat.
+const glassSurface = { background: "rgba(255,255,255,0.55)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" };
 
 // Same opening-flow accent as AuthScreen — Sky, matching the dedicated "scaffold-opening"
 // launch screen in Figma — not the user's own app theme (which doesn't exist yet at this
@@ -57,15 +65,17 @@ export default function OnboardingQuiz({ onComplete }) {
   const finish = () => onComplete({ name: name.trim(), categoryKeys, habitPicks, workStyle: "Mix of both", educationCategory: eduKey });
   const skip = () => onComplete({ name: "", categoryKeys: DEFAULT_CATEGORY_KEYS, habitPicks: [], workStyle: "Mix of both", educationCategory: DEFAULT_CATEGORY_KEYS[0] });
 
+  const glassBtn = { padding: "10px 16px", borderRadius: 14, border: "none", fontSize: 13, fontWeight: 600, color: INK, whiteSpace: "nowrap", minHeight: 40, ...glassSurface };
+
   return (
-    <div style={{ fontFamily: "'DM Sans', -apple-system, sans-serif", background: PAPER_BG, minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+    <div style={{ fontFamily: "'DM Sans', -apple-system, sans-serif", background: PAPER_BG, minHeight: "100dvh", position: "relative", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap');
         * { box-sizing: border-box; }
         button { font-family: inherit; cursor: pointer; transition: transform .12s ease, box-shadow .15s ease, background-color .15s ease; }
         button:active:not(:disabled) { transform: scale(0.97); }
         input { font-family: inherit; }
-        input:focus { outline: none; border-color: ${SKY} !important; box-shadow: 0 0 0 3px rgba(130,144,216,0.14); }
+        input:focus { outline: none; box-shadow: 0 0 0 3px rgba(130,144,216,0.18); }
 
         @keyframes onboardIn { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
         .onboard-card { animation: onboardIn 0.5s cubic-bezier(.16,1,.3,1) both; }
@@ -73,59 +83,72 @@ export default function OnboardingQuiz({ onComplete }) {
           .onboard-card { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
         }
       `}</style>
-      <div className="onboard-card" style={{ ...cardStyle, width: 460, maxWidth: "100%", padding: 28 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 20 }}>
+      <GradientBlobs accent={SKY} />
+      <div className="onboard-card" style={{ position: "relative", width: 460, maxWidth: "100%", padding: 28 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 24 }}>
           <Monogram size={26} />
           <div style={{ fontFamily: serifFont, fontSize: 22, color: INK, letterSpacing: -0.3 }}>Scaffold</div>
         </div>
-        <div style={{ display: "flex", gap: 5, marginBottom: 22 }}>
+        <div style={{ display: "flex", gap: 5, marginBottom: 26 }}>
           {steps.map((s, i) => (
-            <div key={s} style={{ flex: 1, height: 4, borderRadius: 2, background: i <= step ? SKY : BORDER, transition: "background-color .2s ease" }} />
+            <div key={s} style={{ flex: 1, height: 4, borderRadius: 2, background: i <= step ? SKY : "rgba(26,26,46,0.12)", transition: "background-color .2s ease" }} />
           ))}
         </div>
 
         {step === 0 && (
           <div>
-            <div style={{ fontFamily: serifFont, fontSize: 24, color: INK, letterSpacing: -0.25, marginBottom: 6 }}>What should we call you?</div>
-            <div style={{ fontSize: 13, color: MUTED, marginBottom: 14 }}>Just for a personal touch, totally optional.</div>
-            <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" style={{ ...inputStyle, width: "100%" }} onKeyDown={(e) => e.key === "Enter" && setStep(1)} />
+            <div style={{ fontFamily: serifFont, fontStyle: "italic", fontWeight: 500, fontSize: 28, color: INK, letterSpacing: -0.3, marginBottom: 8, lineHeight: 1.15 }}>What should we call you?</div>
+            <div style={{ fontSize: 13, color: MUTED, marginBottom: 20 }}>Just for a personal touch, totally optional.</div>
+            <input
+              autoFocus
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Your name"
+              style={{ ...glassSurface, width: "100%", padding: "12px 18px", borderRadius: 999, border: "none", color: INK, fontSize: 14 }}
+              onKeyDown={(e) => e.key === "Enter" && setStep(1)}
+            />
           </div>
         )}
 
         {step === 1 && (
           <div>
-            <div style={{ fontFamily: serifFont, fontSize: 24, color: INK, letterSpacing: -0.25, marginBottom: 6 }}>Your categories</div>
-            <div style={{ fontSize: 13, color: MUTED, marginBottom: 14 }}>Rename, add, or remove: these are yours. School can be renamed, just not removed.</div>
-            <CategoryEditor categoryKeys={categoryKeys} categoryColors={categoryColorMap} onRename={renameCategory} onAdd={addCategory} onRemove={removeCategory} protectedKey={eduKey} />
+            <div style={{ fontFamily: serifFont, fontStyle: "italic", fontWeight: 500, fontSize: 28, color: INK, letterSpacing: -0.3, marginBottom: 8, lineHeight: 1.15 }}>Your categories</div>
+            <div style={{ fontSize: 13, color: MUTED, marginBottom: 16 }}>Rename, add, or remove: these are yours. School can be renamed, just not removed.</div>
+            <div style={{ ...glassSurface, borderRadius: 18, padding: 16 }}>
+              <CategoryEditor categoryKeys={categoryKeys} categoryColors={categoryColorMap} onRename={renameCategory} onAdd={addCategory} onRemove={removeCategory} protectedKey={eduKey} />
+            </div>
           </div>
         )}
 
         {step === 2 && (
           <div>
-            <div style={{ fontFamily: serifFont, fontSize: 24, color: INK, letterSpacing: -0.25, marginBottom: 6 }}>Any habits you want to start with?</div>
-            <div style={{ fontSize: 13, color: MUTED, marginBottom: 14 }}>These'll already be in your Habits list. You can always add more later.</div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-              {ONBOARDING_HABIT_SUGGESTIONS.map((h) => (
-                <button
-                  key={h}
-                  onClick={() => toggleHabit(h)}
-                  style={{
-                    padding: "8px 14px", borderRadius: 10, fontSize: 13, fontWeight: 600,
-                    border: `1.5px solid ${habitPicks.includes(h) ? HABIT_COLOR.bg : BORDER}`,
-                    background: habitPicks.includes(h) ? HABIT_COLOR.bg : "#fff",
-                    color: habitPicks.includes(h) ? HABIT_COLOR.text : MUTED,
-                  }}
-                >
-                  {h}
-                </button>
-              ))}
+            <div style={{ fontFamily: serifFont, fontStyle: "italic", fontWeight: 500, fontSize: 28, color: INK, letterSpacing: -0.3, marginBottom: 8, lineHeight: 1.15 }}>Any habits you want to start with?</div>
+            <div style={{ fontSize: 13, color: MUTED, marginBottom: 16 }}>These'll already be in your Habits list. You can always add more later.</div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {ONBOARDING_HABIT_SUGGESTIONS.map((h) => {
+                const picked = habitPicks.includes(h);
+                return (
+                  <button
+                    key={h}
+                    onClick={() => toggleHabit(h)}
+                    style={{
+                      textAlign: "left", padding: "14px 18px", borderRadius: 16, fontSize: 14.5, fontWeight: 600, border: "none",
+                      background: picked ? HABIT_COLOR.bg : "rgba(255,255,255,0.55)",
+                      backdropFilter: picked ? "none" : "blur(8px)", WebkitBackdropFilter: picked ? "none" : "blur(8px)",
+                      color: picked ? HABIT_COLOR.text : INK,
+                    }}
+                  >
+                    {h}
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
 
         {step === 3 && (
           <div>
-            <div style={{ fontFamily: serifFont, fontSize: 24, color: INK, letterSpacing: -0.25, marginBottom: 6 }}>{name ? `You're all set, ${name}.` : "You're all set."}</div>
+            <div style={{ fontFamily: serifFont, fontStyle: "italic", fontWeight: 500, fontSize: 28, color: INK, letterSpacing: -0.3, marginBottom: 8, lineHeight: 1.15 }}>{name ? `You're all set, ${name}.` : "You're all set."}</div>
             {habitPicks.length > 0 && (
               <div style={{ fontSize: 13.5, color: MUTED, lineHeight: 1.6 }}>
                 Starting with {habitPicks.length} habit{habitPicks.length === 1 ? "" : "s"}.
@@ -134,8 +157,8 @@ export default function OnboardingQuiz({ onComplete }) {
           </div>
         )}
 
-        <div style={{ display: "flex", gap: 8, marginTop: 24 }}>
-          {step > 0 && <button onClick={() => setStep((s) => s - 1)} style={ghostBtn}>Back</button>}
+        <div style={{ display: "flex", gap: 8, marginTop: 26 }}>
+          {step > 0 && <button onClick={() => setStep((s) => s - 1)} style={glassBtn}>Back</button>}
           <div style={{ flex: 1 }} />
           {step < lastStep ? (
             <button onClick={() => setStep((s) => s + 1)} className="btn-primary" style={primaryBtn}>Next</button>
@@ -144,7 +167,7 @@ export default function OnboardingQuiz({ onComplete }) {
           )}
         </div>
         {step < lastStep && (
-          <button onClick={skip} style={{ ...ghostBtn, border: "none", background: "none", marginTop: 10, fontSize: 12, color: MUTED, padding: 0 }}>Skip for now</button>
+          <button onClick={skip} style={{ border: "none", background: "none", marginTop: 10, fontSize: 12, color: MUTED, padding: 0 }}>Skip for now</button>
         )}
       </div>
     </div>
