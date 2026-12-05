@@ -643,6 +643,14 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                 )}
               </div>
             </div>
+            {/* The "done around X" line above answers "when will my list be finished" -
+                a different question from "how much slack do I actually have today,"
+                which this answers instead. Brought back after being swapped out for the
+                line above during an earlier redesign pass - losing it lost the one real
+                fix for not sensing how much of the day is actually still free. */}
+            <div style={{ fontSize: 11.5, color: MUTED, marginTop: -8, marginBottom: 14 }}>
+              {freeHoursLeft > 0 ? `≈${freeHoursLeft % 1 === 0 ? freeHoursLeft : freeHoursLeft.toFixed(1)}h free left today` : "No free time left today"}
+            </div>
             {todaysTimedTasks.length === 0 && todaysUntimed.length === 0 && todaysEvents.length === 0 ? (
               isFirstUse ? (
                 <div style={{ padding: "6px 0 4px" }}>
