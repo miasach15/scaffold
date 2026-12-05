@@ -122,7 +122,7 @@ export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalCa
                 <button
                   onClick={() => setEditingCategory((x) => !x)}
                   title="Change this goal's category"
-                  style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 10, fontWeight: 700, color: col.text, textTransform: "uppercase" }}
+                  style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 10, fontWeight: 700, color: INK, textTransform: "uppercase" }}
                 >
                   {goal.category}
                 </button>
@@ -145,7 +145,7 @@ export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalCa
                 )}
               </div>
             ) : (
-              <div style={{ fontSize: 10, fontWeight: 700, color: col.text, textTransform: "uppercase", marginBottom: 8 }}>{goal.category}</div>
+              <div style={{ fontSize: 10, fontWeight: 700, color: INK, textTransform: "uppercase", marginBottom: 8 }}>{goal.category}</div>
             )}
             {editingTitle ? (
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>

@@ -5,7 +5,7 @@ import { formatShortDate } from "../../lib/dateHelpers";
 import { deleteBtn, ghostBtn, inputStyle, primaryBtn } from "../../lib/styles";
 import { EmptyState } from "../shared/Misc";
 import GradeRow from "./GradeRow";
-import { SURFACE } from "../../lib/constants";
+import { INK, SURFACE } from "../../lib/constants";
 
 const round1 = (n) => Math.round(n * 10) / 10;
 
@@ -395,16 +395,16 @@ export default function ClassCard({
               {scenarioOpen && (
                 <div style={{ marginTop: 10 }}>
                   {overallPct != null && (
-                    <div style={{ background: col.bg, border: `1px solid ${col.border}`, borderRadius: 12, padding: "12px 14px", marginBottom: 14, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                      <div style={{ fontSize: 12.5, fontWeight: 700, color: col.text, textTransform: "uppercase", letterSpacing: 0.3, flexShrink: 0 }}>To hit</div>
+                    <div style={{ background: "#F1F2F6", borderRadius: 12, padding: "12px 14px", marginBottom: 14, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                      <div style={{ fontSize: 12.5, fontWeight: 700, color: INK, textTransform: "uppercase", letterSpacing: 0.3, flexShrink: 0 }}>To hit</div>
                       <input
                         type="number" min={0} max={100} value={targetPct} placeholder={`${overallPct}`}
                         onChange={(e) => setTargetPct(e.target.value)}
                         aria-label="Target grade percent"
                         style={{ ...inputStyle, width: 62, fontSize: 14.5, padding: "7px 9px", textAlign: "center" }}
                       />
-                      <div style={{ fontSize: 12.5, fontWeight: 700, color: col.text, textTransform: "uppercase", letterSpacing: 0.3, flexShrink: 0 }}>% overall —</div>
-                      <div style={{ fontSize: 14, color: col.text, flex: 1, minWidth: 140 }}>
+                      <div style={{ fontSize: 12.5, fontWeight: 700, color: INK, textTransform: "uppercase", letterSpacing: 0.3, flexShrink: 0 }}>% overall —</div>
+                      <div style={{ fontSize: 14, color: INK, flex: 1, minWidth: 140 }}>
                         {requiredAvgPct == null
                           ? "type a target"
                           : targetUnreachable
