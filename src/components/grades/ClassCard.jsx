@@ -180,9 +180,9 @@ export default function ClassCard({
         <button onClick={() => setExpanded((x) => !x)} title={expanded ? "Collapse" : "Expand"} style={{ background: "none", border: "none", cursor: "pointer", color: INK, padding: 4, display: "flex" }}>
           {expanded ? <ChevronDown size={16} strokeWidth={2.3} /> : <ChevronRight size={16} strokeWidth={2.3} />}
         </button>
-        <div style={{ flex: 1, minWidth: 80, fontWeight: 700, fontSize: 15, color: INK }}>{label}</div>
+        <div style={{ flex: 1, minWidth: 80, fontWeight: 600, fontSize: 15, color: INK }}>{label}</div>
 
-        <div style={{ fontSize: 15, fontWeight: 700, color: INK, minWidth: 52, textAlign: "right" }}>
+        <div style={{ fontSize: 15, fontWeight: 600, color: INK, minWidth: 52, textAlign: "right" }}>
           {overallPct != null ? `${overallPct}%` : "–"}
         </div>
 
