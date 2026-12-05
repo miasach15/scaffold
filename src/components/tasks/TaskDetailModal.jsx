@@ -95,7 +95,7 @@ export default function TaskDetailModal({ task, onClose, onRename, onToggleDone,
         )}
 
         <div style={{ display: "flex", gap: 8, marginTop: 18, flexWrap: "wrap" }}>
-          <button onClick={() => { onRemove(task.id); onClose(); }} className="btn-ghost" style={{ ...ghostBtn, color: TONE.danger.text, borderColor: TONE.danger.border }}>Delete</button>
+          <button onClick={() => { onRemove(task.id); onClose(); }} className="btn-ghost" style={{ ...ghostBtn, color: TONE.danger.text }}>Delete</button>
           <button onClick={() => { onToggleDone(task.id, !task.done); onClose(); }} className="btn-ghost" style={ghostBtn}>{task.done ? "Mark not done" : "Mark done"}</button>
           {onOpenFocus && <button onClick={() => { onOpenFocus(task.id, task.title); onClose(); }} className="btn-ghost" style={ghostBtn}>Start focus</button>}
         </div>

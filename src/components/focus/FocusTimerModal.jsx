@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, Minimize2, Pause, PictureInPicture2, Pencil, Play, RotateCcw, X } from "lucide-react";
-import { BORDER, CATEGORY_COLOR_SWATCHES, INK, MUTED, PRIMARY, PRIMARY_DARK, SURFACE, THEME_PRESETS, TONE, serifFont } from "../../lib/constants";
+import { BORDER, CATEGORY_COLOR_SWATCHES, INK, MUTED, PRIMARY_DARK, SURFACE, THEME_PRESETS, TONE, serifFont } from "../../lib/constants";
 import { addDays, pad, toISO } from "../../lib/dateHelpers";
 import { compareTaskPriority } from "../../lib/taskPriority";
 import { ghostBtn, modalStyle, overlayStyle, primaryBtn } from "../../lib/styles";
@@ -690,8 +690,8 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
     const card = (
       <div style={{ background: SURFACE, borderRadius: 20, boxShadow: portalTarget ? "none" : "0 20px 50px rgba(26,26,46,0.18)", padding: compact ? "14px 16px" : "18px 20px", height: portalTarget ? undefined : "100%", overflowY: portalTarget ? undefined : "auto", boxSizing: "border-box" }}>
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
-            <div style={{ fontSize: 12.5, color: phase === "work" ? catColor.text : PRIMARY, fontWeight: 700 }}>
-              {phase === "work" ? (maxBlocks > 1 ? `Focus Session · Round ${blocksCompleted + 1} of ${maxBlocks}` : "Focus Session") : "Break"}
+            <div style={{ fontSize: 12.5, color: MUTED, fontWeight: 600 }}>
+              {phase === "work" ? (maxBlocks > 1 ? `Focus session · round ${blocksCompleted + 1} of ${maxBlocks}` : "Focus session") : "Break"}
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
               {task.id && onOpenDetail && !pipWindow && (
@@ -723,7 +723,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
           </div>
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10, marginTop: 4 }}>
             <div style={{ fontFamily: serifFont, fontSize: compact ? 17 : 19, color: INK, lineHeight: 1.2, minWidth: 0 }}>{task.title}</div>
-            <div style={{ fontSize: 10.5, fontWeight: 700, color: catColor.text, textTransform: "uppercase", whiteSpace: "nowrap", flexShrink: 0 }}>
+            <div style={{ fontSize: 11.5, fontWeight: 600, color: MUTED, whiteSpace: "nowrap", flexShrink: 0 }}>
               {task.category}
             </div>
           </div>
@@ -783,18 +783,18 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                 onClick={backToWork}
                 style={{
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%",
-                  padding: compact ? "10px" : "13px", borderRadius: 14, border: "1.5px solid #1A1A2E", background: "transparent", color: "#1A1A2E",
+                  padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: "#F1F2F6", color: MUTED,
                   fontSize: 14.5, fontWeight: 600, cursor: "pointer", marginBottom: compact ? 8 : 12,
                 }}
               >
-                <Play size={16} color="#1A1A2E" /> Back to it
+                <Play size={16} color={MUTED} /> Back to it
               </button>
               {otherTask && (
                 <button
                   onClick={() => onSwitchTask?.(otherTask.id, otherTask.title)}
                   style={{
                     display: "block", width: "100%", textAlign: "center", marginBottom: compact ? 8 : 12,
-                    padding: compact ? "8px" : "10px", borderRadius: 14, background: "#F1F2F6", color: PRIMARY_DARK,
+                    padding: compact ? "8px" : "10px", borderRadius: 14, background: "#F1F2F6", color: MUTED,
                     fontSize: 12.5, fontWeight: 600, cursor: "pointer",
                   }}
                 >
@@ -814,18 +814,18 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                 onClick={keepGoing}
                 style={{
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%",
-                  padding: compact ? "10px" : "13px", borderRadius: 14, border: "1.5px solid #1A1A2E", background: "transparent", color: "#1A1A2E",
+                  padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: "#F1F2F6", color: MUTED,
                   fontSize: 14.5, fontWeight: 600, cursor: "pointer", marginBottom: compact ? 8 : 12,
                 }}
               >
-                <Play size={16} color="#1A1A2E" /> Keep going — {roundMinutes}m more
+                <Play size={16} color={MUTED} /> Keep going — {roundMinutes}m more
               </button>
               {otherTask && (
                 <button
                   onClick={() => onSwitchTask?.(otherTask.id, otherTask.title)}
                   style={{
                     display: "block", width: "100%", textAlign: "center", marginBottom: compact ? 8 : 10,
-                    padding: compact ? "8px" : "10px", borderRadius: 14, background: "#F1F2F6", color: PRIMARY_DARK,
+                    padding: compact ? "8px" : "10px", borderRadius: 14, background: "#F1F2F6", color: MUTED,
                     fontSize: 12.5, fontWeight: 600, cursor: "pointer",
                   }}
                 >
@@ -854,7 +854,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                   onClick={() => onSwitchTask?.(otherTask.id, otherTask.title)}
                   style={{
                     display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%",
-                    padding: compact ? "10px" : "13px", borderRadius: 14, border: "1.5px solid #1A1A2E", background: "transparent", color: "#1A1A2E",
+                    padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: "#F1F2F6", color: MUTED,
                     fontSize: 14.5, fontWeight: 600, cursor: "pointer", marginBottom: 8,
                   }}
                 >
@@ -865,7 +865,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                   onClick={startBreak}
                   style={{
                     display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%",
-                    padding: compact ? "10px" : "13px", borderRadius: 14, border: "1.5px solid #1A1A2E", background: "transparent", color: "#1A1A2E",
+                    padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: "#F1F2F6", color: MUTED,
                     fontSize: 14.5, fontWeight: 600, cursor: "pointer", marginBottom: 8,
                   }}
                 >
@@ -938,7 +938,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
 
           <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: compact ? 8 : 12, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div style={{ fontSize: 12, color: MUTED }}>Completed today: {completedTodayCount}</div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: PRIMARY_DARK }}>{investedMin}m this session</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: INK }}>{investedMin}m this session</div>
           </div>
 
           {!compact && steps.length > 0 && (
@@ -994,7 +994,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
           <div style={{ width: 64, height: 64, borderRadius: "50%", background: PRIMARY_DARK, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 12px" }}>
               <Check size={28} color="#fff" strokeWidth={2.5} />
             </div>
-            <div style={{ color: PRIMARY_DARK, fontSize: 13, fontWeight: 700, marginBottom: 16 }}>
+            <div style={{ color: MUTED, fontSize: 13, fontWeight: 600, marginBottom: 16 }}>
               Task completed
             </div>
             <div style={{ fontFamily: serifFont, fontSize: 28, color: INK, letterSpacing: -0.3, marginBottom: 6, lineHeight: 1.15 }}>
@@ -1006,7 +1006,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
 
             <div style={{ textAlign: "left", background: SURFACE, borderRadius: 14, padding: 16, marginBottom: 12 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 8, fontSize: 11 }}>
-                <div style={{ fontWeight: 700, color: PRIMARY_DARK, textTransform: "uppercase" }}>{task.category}</div>
+                <div style={{ fontWeight: 600, color: MUTED }}>{task.category}</div>
                 <div style={{ color: MUTED, whiteSpace: "nowrap" }}>Completed today at {completedAt}</div>
               </div>
               <div style={{ fontSize: 15, fontWeight: 600, color: INK, marginBottom: 12 }}>{task.title}</div>
@@ -1035,7 +1035,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                 </div>
                 <button
                   onClick={() => { onUpdateEstimate(task.id, totalSessionMin); setEstimatePromptClosed(true); }}
-                  style={{ flexShrink: 0, padding: "6px 12px", borderRadius: 14, border: "1.5px solid #1A1A2E", background: "transparent", color: "#1A1A2E", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+                  style={{ flexShrink: 0, padding: "6px 12px", borderRadius: 14, border: "none", background: "#F1F2F6", color: MUTED, fontSize: 12, fontWeight: 700, cursor: "pointer" }}
                 >
                   Update
                 </button>
@@ -1065,7 +1065,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
 
             {nextTask && (
               <div style={{ textAlign: "left", background: SURFACE, borderRadius: 12, padding: 14, marginBottom: 16 }}>
-                <div style={{ fontSize: 12, fontWeight: 700, color: PRIMARY_DARK, marginBottom: 3 }}>Up next</div>
+                <div style={{ fontSize: 12, fontWeight: 600, color: MUTED, marginBottom: 3 }}>Up next</div>
                 <div style={{ fontSize: 13.5, fontWeight: 600, color: INK, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{nextTask.title}</div>
               </div>
             )}

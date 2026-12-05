@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Flame, GripVertical, NotebookPen, Play, SkipForward } from "lucide-react";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
-import { BORDER, CARD, CARD_SHADOW, INK, MUTED, PRIMARY, PRIMARY_DARK, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
+import { BORDER, CARD, CARD_SHADOW, INK, MUTED, PAPER_BG, PRIMARY, PRIMARY_DARK, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
 import { ghostBtn, primaryBtn } from "../../lib/styles";
 
 // The page's own header (greeting/date) stays flat — no card, just sitting on the
@@ -785,8 +785,8 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                                   onClick={() => onStartFocus(t.id, t.title)}
                                   className="hoverable"
                                   style={{
-                                    flexShrink: 0, padding: "6px 14px", borderRadius: 10, border: "none", cursor: "pointer",
-                                    background: PRIMARY_DARK, color: "#fff", fontSize: 12, fontWeight: 700,
+                                    flexShrink: 0, padding: "6px 14px", borderRadius: 14, border: "none", cursor: "pointer",
+                                    background: PRIMARY_DARK, color: PAPER_BG, fontSize: 12, fontWeight: 600,
                                   }}
                                 >
                                   Start
@@ -925,7 +925,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                 {heroTask ? (
                   <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
                     <div style={{ fontSize: 14.5, fontWeight: 600, color: INK, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{heroTask.title}</div>
-                    <div style={{ fontSize: 10, fontWeight: 700, color: col.text, textTransform: "uppercase", whiteSpace: "nowrap", flexShrink: 0 }}>
+                    <div style={{ fontSize: 11, fontWeight: 600, color: MUTED, whiteSpace: "nowrap", flexShrink: 0 }}>
                       {heroTask.category}
                     </div>
                   </div>
@@ -948,11 +948,11 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                     className="hoverable"
                     style={{
                       display: "flex", alignItems: "center", justifyContent: "center", gap: 5, width: "100%",
-                      padding: "7px", borderRadius: 12, border: `1px solid ${accent}`, background: SURFACE, color: accent,
-                      fontSize: 11.5, fontWeight: 700, cursor: "pointer",
+                      padding: "7px", borderRadius: 14, border: "none", background: "#F1F2F6", color: MUTED,
+                      fontSize: 12.5, fontWeight: 600, cursor: "pointer",
                     }}
                   >
-                    <Play size={11} color={accent} /> Start to Focus
+                    <Play size={11} color={MUTED} /> Start to focus
                   </button>
                 )}
               </div>
@@ -1097,9 +1097,9 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                   )}
                   <button
                     onClick={() => { onSelectDay?.(selectedUpcomingDay); setView("calendar"); }}
-                    style={{ display: "block", background: "none", border: "none", padding: "8px 0 0", fontSize: 11.5, color: PRIMARY_DARK, fontWeight: 600, cursor: "pointer" }}
+                    style={{ display: "block", background: "none", border: "none", padding: "8px 0 0", fontSize: 11.5, color: MUTED, fontWeight: 600, cursor: "pointer" }}
                   >
-                    Open in Calendar
+                    Open in calendar
                   </button>
                 </div>
               );

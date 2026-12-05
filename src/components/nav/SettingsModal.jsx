@@ -439,7 +439,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
             {!showDeleteConfirm ? (
               <button
                 onClick={() => setShowDeleteConfirm(true)}
-                style={{ ...ghostBtn, width: "100%", color: TONE.danger.text, borderColor: TONE.danger.border }}
+                style={{ ...ghostBtn, width: "100%", color: TONE.danger.text }}
               >
                 Delete account
               </button>

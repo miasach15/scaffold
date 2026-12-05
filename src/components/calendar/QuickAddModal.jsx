@@ -138,8 +138,8 @@ export default function QuickAddModal({ initial, event, hasFollowing, onClose, o
         )}
         {isEdit && confirmDelete ? (
           <div style={{ display: "flex", gap: 8, marginTop: 18, alignItems: "center" }}>
-            <button onClick={() => onDelete(event.id, "one")} className="btn-ghost" style={{ ...ghostBtn, color: TONE.danger.text, borderColor: TONE.danger.border }}>This one</button>
-            <button onClick={() => onDelete(event.id, "following")} className="btn-ghost" style={{ ...ghostBtn, color: TONE.danger.text, borderColor: TONE.danger.border }}>This + following</button>
+            <button onClick={() => onDelete(event.id, "one")} className="btn-ghost" style={{ ...ghostBtn, color: TONE.danger.text }}>This one</button>
+            <button onClick={() => onDelete(event.id, "following")} className="btn-ghost" style={{ ...ghostBtn, color: TONE.danger.text }}>This + following</button>
             <button onClick={() => setConfirmDelete(false)} className="btn-ghost" style={ghostBtn}>Cancel</button>
           </div>
         ) : (
@@ -148,7 +148,7 @@ export default function QuickAddModal({ initial, event, hasFollowing, onClose, o
               <button
                 onClick={() => (hasFollowing ? setConfirmDelete(true) : onDelete(event.id, "one"))}
                 className="btn-ghost"
-                style={{ ...ghostBtn, color: TONE.danger.text, borderColor: TONE.danger.border }}
+                style={{ ...ghostBtn, color: TONE.danger.text }}
               >
                 Delete
               </button>
