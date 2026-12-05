@@ -638,7 +638,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                     // reads as a schedule entry, not as a sentence fragment ("then school").
                     : (() => {
                         const upcomingEvent = todaysEvents.find((e) => e.start + (e.duration || 60) / 60 > nowDecimal);
-                        return upcomingEvent ? `Next: ${upcomingEvent.title} at ${decimalToTimeLabel(upcomingEvent.start)}` : "All done for today";
+                        return upcomingEvent ? `Next: ${upcomingEvent.title}` : "All done for today";
                       })()
                 )}
               </div>
@@ -1066,18 +1066,14 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                   >
                     <span style={{ fontSize: 11, fontWeight: 700, color: selected ? "#fff" : INK }}>{label}</span>
                     <span style={{ fontSize: 9.5, color: selected ? "rgba(255,255,255,0.8)" : MUTED }}>{date.getDate()}</span>
-                    {/* Size now actually tracks workload (1/2/3+ things that day) instead
-                        of every non-empty day getting the exact same dot regardless of
-                        how much is on it. Fixed-height wrapper keeps every chip the same
-                        height whether or not that day has anything on it. */}
-                    <span style={{ height: 8, display: "flex", alignItems: "center", marginTop: 1 }}>
-                      {itemCount > 0 && (
-                        <span style={{
-                          width: itemCount === 1 ? 4 : itemCount === 2 ? 6 : 8,
-                          height: itemCount === 1 ? 4 : itemCount === 2 ? 6 : 8,
-                          borderRadius: "50%", background: selected ? "#fff" : PRIMARY_DARK,
-                        }} />
-                      )}
+                    {/* One dot per thing scheduled that day (capped at 4, since a chip
+                        this narrow can't fit more) instead of a single dot whose size
+                        only hinted at how much is on it. Fixed-height wrapper keeps every
+                        chip the same height whether or not that day has anything on it. */}
+                    <span style={{ height: 4, display: "flex", alignItems: "center", gap: 2, marginTop: 1 }}>
+                      {Array.from({ length: Math.min(itemCount, 4) }).map((_, dotIndex) => (
+                        <span key={dotIndex} style={{ width: 4, height: 4, borderRadius: "50%", background: selected ? "#fff" : PRIMARY_DARK }} />
+                      ))}
                     </span>
                   </button>
                 );
