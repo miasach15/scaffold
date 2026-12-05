@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Flame, GripVertical, NotebookPen, Play, SkipForward } from "lucide-react";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
-import { BORDER, CARD, INK, MUTED, PRIMARY, PRIMARY_DARK, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
+import { BORDER, CARD, CARD_SHADOW, INK, MUTED, PRIMARY, PRIMARY_DARK, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
 import { ghostBtn, primaryBtn } from "../../lib/styles";
 
 // The page's own header (greeting/date) stays flat — no card, just sitting on the
@@ -509,7 +509,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 28, flex: 1, minHeight: 0 }} className="dashboard-grid">
           <div className="dv-col" style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0 }}>
-            <div className="dv-hero" style={{ background: CARD, borderRadius: 18, border: `1px solid ${BORDER}`, padding: "26px 26px 24px" }}>
+            <div className="dv-hero" style={{ background: CARD, borderRadius: 18, boxShadow: CARD_SHADOW, padding: "26px 26px 24px" }}>
               <Skeleton width={150} height={24} style={{ marginBottom: 22 }} />
               {[78, 60, 45].map((pct, i) => (
                 <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: i === 2 ? 0 : 18 }}>
@@ -600,7 +600,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
         `}</style>
 
         <div className="dv-col" style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0, flex: 1, minHeight: 0, overflowY: "auto" }}>
-          <div className="dv-hero" style={{ background: CARD, borderRadius: 18, border: `1px solid ${BORDER}`, padding: "26px 26px 24px", flexShrink: 0 }}>
+          <div className="dv-hero" style={{ background: CARD, borderRadius: 18, boxShadow: CARD_SHADOW, padding: "26px 26px 24px", flexShrink: 0 }}>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 16, gap: 10, flexWrap: "wrap" }}>
               <div className="dv-hero-title" style={{ fontFamily: serifFont, fontSize: 29, color: INK, letterSpacing: -0.4 }}>Today's steps</div>
               <div style={{ fontSize: 11.5, color: MUTED, flexShrink: 0 }}>

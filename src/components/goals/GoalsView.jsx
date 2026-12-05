@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronUp, Plus } from "lucide-react";
-import { BORDER, CARD, MUTED, PRIMARY_DARK, SURFACE, serifFont } from "../../lib/constants";
+import { BORDER, CARD, CARD_SHADOW, MUTED, PRIMARY_DARK, SURFACE, serifFont } from "../../lib/constants";
 import { useCategoryKeys } from "../../hooks/CategoryColorsContext";
 import { supabase } from "../../lib/supabase";
 import { inputStyle, primaryBtn } from "../../lib/styles";
@@ -260,7 +260,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
       </div>
 
       {!atGoalLimit && (
-        <div data-tour="goals-add" style={{ background: CARD, borderRadius: 14, border: `1px solid ${BORDER}`, padding: "24px 26px", marginBottom: 20 }}>
+        <div data-tour="goals-add" style={{ background: CARD, borderRadius: 14, boxShadow: CARD_SHADOW, padding: "24px 26px", marginBottom: 20 }}>
           {pendingPlan ? (
             // Used to create everything the instant "Break it down for me" came back —
             // this stages it for review first (edit or drop any step), same ProposalCard

@@ -253,6 +253,12 @@ export const CATEGORY_COLORS = {
 export const PAPER_BG = "var(--paper-bg, #FDFCFB)";
 export const SURFACE = "var(--surface, #FAFAF9)";
 export const CARD = "var(--card, #fff)";
+// A soft, close, neutral lift for the handful of CARD surfaces that need to visibly
+// float above the page (Today's steps, a goal card, the add-goal form) — replaces a
+// hard 1px border, which read as a hairline outline rather than an actually-lifted
+// surface. Kept subtle and colorless (no tinted/blurred glow) so it reads as one
+// calm elevation across every card that uses it, not a separate effect per screen.
+export const CARD_SHADOW = "0 1px 2px rgba(26,26,46,0.04), 0 6px 20px rgba(26,26,46,0.06)";
 export const INK = "var(--ink, #1A1A2E)";
 export const MUTED = "var(--muted, #6B7280)";
 export const BORDER = "var(--border, #D9D3E6)";
