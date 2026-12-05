@@ -1,18 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Flame, GripVertical, NotebookPen, Play, SkipForward } from "lucide-react";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
-import { BORDER, INK, MUTED, PRIMARY, PRIMARY_DARK, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
+import { BORDER, CARD, INK, MUTED, PRIMARY, PRIMARY_DARK, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
 import { ghostBtn, primaryBtn } from "../../lib/styles";
 
 // The page's own header (greeting/date) stays flat — no card, just sitting on the
 // page's background. "Today's steps" below it is the one real card on the page (see
 // dv-hero) — the hierarchy reads as "this section is the point," everything else flat.
 const flatSection = { background: "transparent", border: "none", borderRadius: 0, boxShadow: "none" };
-// Plain white, not SURFACE — SURFACE (#FAFAF9) sits a shade darker than the page's own
-// PAPER_BG (#FDFCFB), which is right for an inline chip/popover but reads as muddy, not
-// lifted, for the one real card on the page. Resolves through --card (index.css) so
-// dark mode gets a dark card instead of a white slab on a dark page.
-const HERO_BG = "var(--card, #fff)";
 import { addDays, currentStreak as habitStreak, decimalToTimeLabel, defaultLeadDays, formatShortDate, pad, toISO } from "../../lib/dateHelpers";
 import { compareTaskPriority, isStalePlainTask, staleSessionCount, STALE_SESSION_THRESHOLD } from "../../lib/taskPriority";
 import UrgencyBadge from "../shared/UrgencyBadge";
@@ -514,7 +509,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 28, flex: 1, minHeight: 0 }} className="dashboard-grid">
           <div className="dv-col" style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0 }}>
-            <div className="dv-hero" style={{ background: HERO_BG, borderRadius: 18, border: `1px solid ${BORDER}`, padding: "26px 26px 24px" }}>
+            <div className="dv-hero" style={{ background: CARD, borderRadius: 18, border: `1px solid ${BORDER}`, padding: "26px 26px 24px" }}>
               <Skeleton width={150} height={24} style={{ marginBottom: 22 }} />
               {[78, 60, 45].map((pct, i) => (
                 <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: i === 2 ? 0 : 18 }}>
@@ -605,7 +600,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
         `}</style>
 
         <div className="dv-col" style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0, flex: 1, minHeight: 0, overflowY: "auto" }}>
-          <div className="dv-hero" style={{ background: HERO_BG, borderRadius: 18, border: `1px solid ${BORDER}`, padding: "26px 26px 24px", flexShrink: 0 }}>
+          <div className="dv-hero" style={{ background: CARD, borderRadius: 18, border: `1px solid ${BORDER}`, padding: "26px 26px 24px", flexShrink: 0 }}>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 16, gap: 10, flexWrap: "wrap" }}>
               <div className="dv-hero-title" style={{ fontFamily: serifFont, fontSize: 29, color: INK, letterSpacing: -0.4 }}>Today's steps</div>
               <div style={{ fontSize: 11.5, color: MUTED, flexShrink: 0 }}>
@@ -687,7 +682,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                             style={{
                               display: "flex", alignItems: "center", flexWrap: "wrap", columnGap: isTop ? 10 : 8, rowGap: 8, padding: "10px 12px", borderRadius: 14,
                               background: "transparent",
-                              border: isTop ? `1.5px solid ${PRIMARY}` : "none",
+                              border: "none",
                               // Lifted, not faded — it's being carried, not discarded. zIndex
                               // keeps it drawn over whatever row it's currently passing over
                               // while following the pointer (see startDrag/handleMove above).

@@ -241,14 +241,18 @@ export const CATEGORY_COLORS = {
 // Surface + ink/muted/border tones. INK replaces pure black for headline/body text,
 // MUTED is secondary text, BORDER is the standard hairline. PAPER_BG is the one
 // background color for the whole app — every page, the sidebar, auth/onboarding, all of
-// it. SURFACE is the layer that sits just above it — cards, modals, chips — a hair
-// warmer/grayer than pure white so it reads as a distinct plane, not a cutout. Light-mode
-// values below are the Figma kit's real neutrals (Background/Surface/Ink Black/Muted
-// Gray/Border Light); each resolves through a CSS var (see index.css) so dark mode can
-// swap in real dark values instead of running a CSS invert filter over the whole page —
-// same pattern PRIMARY/PRIMARY_DARK/PRIMARY_TINT already use for the accent color.
+// it. SURFACE sits a shade DARKER than PAPER_BG (#FAFAF9 vs #FDFCFB) — right for an
+// inline chip/field/popover that should read as recessed into the page, wrong for a card
+// that's meant to stand out as its own lifted surface (it reads as muddy, barely
+// distinguishable from the page, not lifted). For that, use CARD — real white, resolves
+// through --card (index.css) so dark mode gets a real dark card instead of a white slab.
+// Light-mode values below are the Figma kit's real neutrals (Background/Surface/Ink
+// Black/Muted Gray/Border Light); each resolves through a CSS var (see index.css) so dark
+// mode can swap in real dark values instead of running a CSS invert filter over the whole
+// page — same pattern PRIMARY/PRIMARY_DARK/PRIMARY_TINT already use for the accent color.
 export const PAPER_BG = "var(--paper-bg, #FDFCFB)";
 export const SURFACE = "var(--surface, #FAFAF9)";
+export const CARD = "var(--card, #fff)";
 export const INK = "var(--ink, #1A1A2E)";
 export const MUTED = "var(--muted, #6B7280)";
 export const BORDER = "var(--border, #D9D3E6)";
