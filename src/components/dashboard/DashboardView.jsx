@@ -372,23 +372,16 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   // becomes the hero even if it happens to sort first.
   const heroTask = displayUntimed.find((t) => !t.isGoalItem) || null;
   const UNTIMED_VISIBLE_CAP = 5;
-  // Goals get their own 5-slot budget, separate from tasks' — a goal action's own date is
-  // auto-scheduled and can move (see useGoals' redistributeActionDates), unlike a real
-  // school/task deadline, so it never gets the due-soon exemption below. But that's a
-  // ceiling on goal items specifically, not a cut into the shared counter: a handful of
-  // mustShow tasks shouldn't be able to crowd goals out down to 0 before they even get
-  // their own 5 slots.
+  // One shared cap of 5 for the whole "Anytime today" list, tasks and goals together — a
+  // goal action's own date is auto-scheduled and can move (see useGoals'
+  // redistributeActionDates), unlike a real school/task deadline, so it never gets the
+  // due-soon exemption below and always draws from this same shared counter.
   const untimedMustShowCutoff = toISO(addDays(new Date(todayISO + "T00:00:00"), 2));
   let untimedShownCount = 0;
-  let goalShownCount = 0;
   const visibleUntimed = untimedExpanded
     ? displayUntimed
     : displayUntimed.filter((t) => {
-        if (t.isGoalItem) {
-          if (goalShownCount < UNTIMED_VISIBLE_CAP) { goalShownCount++; return true; }
-          return false;
-        }
-        const mustShow = !!t.groupId || !!t.carriedOver || (t.date && t.date <= untimedMustShowCutoff);
+        const mustShow = !t.isGoalItem && (!!t.groupId || !!t.carriedOver || (t.date && t.date <= untimedMustShowCutoff));
         if (mustShow) { untimedShownCount++; return true; }
         if (untimedShownCount < UNTIMED_VISIBLE_CAP) { untimedShownCount++; return true; }
         return false;
