@@ -665,7 +665,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                 )}
                 {displayUntimed.length > 0 && (
                   <div style={{ marginTop: todaysTimedTasks.length > 0 ? 10 : 0 }}>
-                    <div style={{ fontSize: 12.5, fontWeight: 700, color: MUTED, marginBottom: 8 }}>Anytime today</div>
+                    <div style={{ fontSize: 12.5, fontWeight: 600, color: MUTED, marginBottom: 8 }}>Anytime today</div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                       {visibleUntimed.map((t) => {
                         const isTop = !!heroTask && t.id === heroTask.id;
@@ -845,7 +845,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                 )}
                 {todaysEvents.length > 0 && (
                   <div style={{ marginTop: todaysTimedTasks.length > 0 || todaysUntimed.length > 0 ? 4 : 0 }}>
-                    <div style={{ fontSize: 12.5, fontWeight: 700, color: MUTED, marginBottom: 6 }}>Today's events</div>
+                    <div style={{ fontSize: 12.5, fontWeight: 600, color: MUTED, marginBottom: 6 }}>Today's events</div>
                     <div style={{ display: "flex", flexDirection: "column" }}>
                       {todaysEvents.map((item, i) => (
                         <TimelineRow key={item.id} item={item} col={CATEGORY_COLORS[item.category] || CATEGORY_COLORS.Personal} isFirst={i === 0} isLast={i === todaysEvents.length - 1} isPast={item.start + (item.duration || 60) / 60 <= nowDecimal} onCheckOffNoteStep={onCheckOffNoteStep} />
@@ -966,7 +966,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
 
           <div style={{ borderTop: hasActiveFocusSession ? "none" : `1px solid ${BORDER}`, paddingTop: hasActiveFocusSession ? 0 : 16, flexShrink: 0 }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 8 }}>
-              <div style={{ fontSize: 12.5, fontWeight: 700, color: MUTED }}>Habits</div>
+              <div style={{ fontSize: 12.5, fontWeight: 600, color: MUTED }}>Habits</div>
               {habits.length > 0 && (
                 <div style={{ fontSize: 11, color: MUTED, flexShrink: 0 }}>
                   {habits.filter((h) => h.doneDates.includes(todayISO)).length} of {habits.length}
@@ -1001,7 +1001,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
           {(doneTodayTasks.length > 0 || doneTodayGoalActions.length > 0) && (
             <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 16, flexShrink: 0 }}>
               <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
-                <div style={{ fontSize: 12.5, fontWeight: 700, color: MUTED }}>Done today</div>
+                <div style={{ fontSize: 12.5, fontWeight: 600, color: MUTED }}>Done today</div>
                 {thisWeekWinCount > 0 && (
                   <div style={{ fontSize: 11, color: MUTED }}>{thisWeekWinCount} win{thisWeekWinCount === 1 ? "" : "s"} this week</div>
                 )}
@@ -1024,7 +1024,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
           )}
 
           <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 16, flexShrink: 0 }}>
-            <div style={{ fontSize: 12.5, fontWeight: 700, color: MUTED, marginBottom: 8 }}>Looking ahead</div>
+            <div style={{ fontSize: 12.5, fontWeight: 600, color: MUTED, marginBottom: 8 }}>Looking ahead</div>
             {/* Just the dates, nothing else, until you actually tap one — this used to
                 dump every day's full list on the page unasked, which is exactly the
                 "don't show me unless I click" complaint this re-does. Picking a date
