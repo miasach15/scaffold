@@ -26,12 +26,12 @@ export default function EduDeadlineRow({ item, col, sessions, doneCount, total, 
 
   return (
     <div>
-      <div className="hoverable" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 14, background: col.bg }}>
+      <div className="hoverable" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 14, background: "#F1F2F6" }}>
         <Checkbox checked={item.done} onClick={() => onToggleItemDone(item.id, !item.done)} color={col} />
         {/* The subject ("Chemistry", "Calc") is more useful at a glance than the
             Homework/Assignment/Assessment type — falls back to type only for the rare
             item with no subject set. */}
-        <div style={{ fontSize: 10, color: col.text, fontWeight: 700, flexShrink: 0 }}>{item.subject || item.type}</div>
+        <div style={{ fontSize: 10, color: INK, fontWeight: 700, flexShrink: 0 }}>{item.subject || item.type}</div>
         <button
           onClick={() => expandable && setExpanded((x) => !x)}
           className="expand-toggle"
