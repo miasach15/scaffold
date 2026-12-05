@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ghostBtn, inputStyle, primaryBtn } from "../../lib/styles";
 import { AddRow, EmptyState, SectionHeader } from "../shared/Misc";
 import ClassCard, { classPercent } from "./ClassCard";
+import { INK, SURFACE } from "../../lib/constants";
 
 const NO_SUBJECT_KEY = "";
 const NO_SUBJECT_LABEL = "No subject";
@@ -82,7 +83,7 @@ export default function GradesView({
             <button
               onClick={() => setEndingTerm(true)}
               title="Lock in every class's current grade and start a new term, for all of them at once"
-              style={{ background: "none", border: "1px solid #D9D3E6", borderRadius: 10, cursor: "pointer", color: "#4A5568", padding: "6px 12px", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" }}
+              style={{ ...ghostBtn, fontSize: 12, padding: "7px 12px" }}
             >
               End term
             </button>
@@ -91,8 +92,8 @@ export default function GradesView({
       />
 
       {endingTerm && (
-        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", background: "#F7F5FB", border: "1px solid #E4DFF0", borderRadius: 12, padding: "10px 12px", marginBottom: 16 }}>
-          <span style={{ fontSize: 12.5, color: "#4A5568" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", background: SURFACE, borderRadius: 12, padding: "10px 12px", marginBottom: 16 }}>
+          <span style={{ fontSize: 12.5, color: INK }}>
             End the term for every class at its current grade and start fresh —
           </span>
           <input

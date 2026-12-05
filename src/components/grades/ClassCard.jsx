@@ -5,7 +5,7 @@ import { formatShortDate } from "../../lib/dateHelpers";
 import { deleteBtn, ghostBtn, inputStyle, primaryBtn } from "../../lib/styles";
 import { EmptyState } from "../shared/Misc";
 import GradeRow from "./GradeRow";
-import { INK, SURFACE } from "../../lib/constants";
+import { BORDER, CARD, CARD_SHADOW, INK } from "../../lib/constants";
 
 const round1 = (n) => Math.round(n * 10) / 10;
 
@@ -175,14 +175,14 @@ export default function ClassCard({
   const targetUnreachable = requiredAvgPct != null && requiredAvgPct >= 99.95;
 
   return (
-    <div className="hoverable" style={{ border: `1px solid ${col.border}`, borderRadius: 16, overflow: "hidden", marginBottom: 12, transition: "box-shadow .15s ease, transform .15s ease" }}>
-      <div style={{ background: SURFACE, borderBottom: `1px solid ${col.border}`, padding: "10px 14px", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", rowGap: 8 }}>
-        <button onClick={() => setExpanded((x) => !x)} title={expanded ? "Collapse" : "Expand"} style={{ background: "none", border: "none", cursor: "pointer", color: col.text, padding: 4, display: "flex" }}>
+    <div className="hoverable" style={{ background: CARD, borderRadius: 16, overflow: "hidden", marginBottom: 12, boxShadow: CARD_SHADOW, transition: "box-shadow .15s ease, transform .15s ease" }}>
+      <div style={{ borderBottom: `1px solid ${BORDER}`, padding: "10px 14px", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", rowGap: 8 }}>
+        <button onClick={() => setExpanded((x) => !x)} title={expanded ? "Collapse" : "Expand"} style={{ background: "none", border: "none", cursor: "pointer", color: INK, padding: 4, display: "flex" }}>
           {expanded ? <ChevronDown size={16} strokeWidth={2.3} /> : <ChevronRight size={16} strokeWidth={2.3} />}
         </button>
-        <div style={{ flex: 1, minWidth: 80, fontWeight: 700, fontSize: 15, color: col.text }}>{label}</div>
+        <div style={{ flex: 1, minWidth: 80, fontWeight: 700, fontSize: 15, color: INK }}>{label}</div>
 
-        <div style={{ fontSize: 15, fontWeight: 700, color: col.text, minWidth: 52, textAlign: "right" }}>
+        <div style={{ fontSize: 15, fontWeight: 700, color: INK, minWidth: 52, textAlign: "right" }}>
           {overallPct != null ? `${overallPct}%` : "–"}
         </div>
 
@@ -190,7 +190,7 @@ export default function ClassCard({
           <button
             onClick={() => onRemoveClass(cls.id)}
             title={items.length > 0 ? "Remove this class's categories and weights (it'll come back, with everything just counting by points, if you still have items in it)" : "Remove this class"}
-            style={{ ...deleteBtn, color: col.text, opacity: 0.6 }}
+            style={deleteBtn}
           >
             ×
           </button>
@@ -292,7 +292,6 @@ export default function ClassCard({
                 <GradeRow
                   key={item.id}
                   item={item}
-                  col={col}
                   categories={categories}
                   onSetScore={onSetScore}
                   onSetCategory={onSetItemCategory}
@@ -343,7 +342,7 @@ export default function ClassCard({
           {/* Categorizing upcoming work is real and saved, same as it is for completed items
               above — kept separate from What-if below, which is scratch-only. */}
           {pendingItems.length > 0 && (
-            <div style={{ marginTop: 18, borderTop: "1px solid #F0F0F0", paddingTop: 16 }}>
+            <div style={{ marginTop: 18, borderTop: `1px solid ${BORDER}`, paddingTop: 16 }}>
               <div style={{ fontSize: 12.5, fontWeight: 700, color: "#93A0AD", marginBottom: 10 }}>Upcoming — optionally pick a category, or give it its own weight</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {pendingItems.map((it) => {
@@ -384,10 +383,10 @@ export default function ClassCard({
               and the other needing its own separate click. Nothing in here is saved;
               it only exists to answer "what would it take". */}
           {pendingItems.length > 0 && (
-            <div style={{ marginTop: 18, borderTop: "1px solid #F0F0F0", paddingTop: 16 }}>
+            <div style={{ marginTop: 18, borderTop: `1px solid ${BORDER}`, paddingTop: 16 }}>
               <button
                 onClick={() => setScenarioOpen((x) => !x)}
-                style={{ background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 14, fontWeight: 700, color: col.text, display: "flex", alignItems: "center", gap: 5 }}
+                style={{ background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 14, fontWeight: 700, color: INK, display: "flex", alignItems: "center", gap: 5 }}
               >
                 {scenarioOpen ? <ChevronDown size={14} strokeWidth={2.3} /> : <ChevronRight size={14} strokeWidth={2.3} />}
                 Try a scenario
@@ -396,14 +395,14 @@ export default function ClassCard({
                 <div style={{ marginTop: 10 }}>
                   {overallPct != null && (
                     <div style={{ background: "#F1F2F6", borderRadius: 12, padding: "12px 14px", marginBottom: 14, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                      <div style={{ fontSize: 12.5, fontWeight: 700, color: INK, textTransform: "uppercase", letterSpacing: 0.3, flexShrink: 0 }}>To hit</div>
+                      <div style={{ fontSize: 12.5, fontWeight: 700, color: INK, flexShrink: 0 }}>To hit</div>
                       <input
                         type="number" min={0} max={100} value={targetPct} placeholder={`${overallPct}`}
                         onChange={(e) => setTargetPct(e.target.value)}
                         aria-label="Target grade percent"
                         style={{ ...inputStyle, width: 62, fontSize: 14.5, padding: "7px 9px", textAlign: "center" }}
                       />
-                      <div style={{ fontSize: 12.5, fontWeight: 700, color: INK, textTransform: "uppercase", letterSpacing: 0.3, flexShrink: 0 }}>% overall —</div>
+                      <div style={{ fontSize: 12.5, fontWeight: 700, color: INK, flexShrink: 0 }}>% overall —</div>
                       <div style={{ fontSize: 14, color: INK, flex: 1, minWidth: 140 }}>
                         {requiredAvgPct == null
                           ? "type a target"
@@ -443,7 +442,7 @@ export default function ClassCard({
                   <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                     <div style={{ fontSize: 14.5 }}>
                       <span style={{ color: "#93A0AD" }}>Would become </span>
-                      <span style={{ fontWeight: 700, color: col.text }}>{whatIfPct != null ? `${whatIfPct}%` : "–"}</span>
+                      <span style={{ fontWeight: 700, color: INK }}>{whatIfPct != null ? `${whatIfPct}%` : "–"}</span>
                     </div>
                     {hasWhatIfInput && (
                       <button onClick={clearWhatIf} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 12.5, color: "#93A0AD", textDecoration: "underline" }}>Clear</button>
@@ -458,13 +457,13 @@ export default function ClassCard({
               from the page-level "End term" button in GradesView, not per class here.
               What's left is just the archive of past terms. */}
           {cls && cls.pastTerms?.length > 0 && (
-            <div style={{ marginTop: 18, borderTop: "1px solid #F0F0F0", paddingTop: 16 }}>
+            <div style={{ marginTop: 18, borderTop: `1px solid ${BORDER}`, paddingTop: 16 }}>
               <div style={{ fontSize: 12.5, fontWeight: 700, color: "#93A0AD", marginBottom: 8 }}>Past terms</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {cls.pastTerms.map((t) => (
                   <div key={t.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 13.5, color: "#4A5568" }}>
                     <span>{t.label || `Ended ${formatShortDate(t.endedAt)}`}</span>
-                    <span style={{ fontWeight: 700, color: col.text }}>{t.finalPercent}%</span>
+                    <span style={{ fontWeight: 700, color: INK }}>{t.finalPercent}%</span>
                   </div>
                 ))}
               </div>

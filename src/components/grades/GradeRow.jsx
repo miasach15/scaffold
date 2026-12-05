@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { SURFACE } from "../../lib/constants";
+import { INK, SURFACE } from "../../lib/constants";
 import { formatShortDate } from "../../lib/dateHelpers";
 import { deleteBtn, ghostBtn, inputStyle } from "../../lib/styles";
 
@@ -9,9 +9,7 @@ import { deleteBtn, ghostBtn, inputStyle } from "../../lib/styles";
 // a separate field lets it skip categories entirely and carry its own weight instead —
 // picking one clears the other, enforced in useEduItems. Neither is required — with
 // nothing picked, the item just counts by its own points (see ClassCard's classPercent).
-// `col` comes from the class card above (the user's actual School category color), same
-// live color Education's own rows already use — not a fixed color that ignores it.
-export default function GradeRow({ item, col, categories, onSetScore, onSetCategory, onSetItemWeight, onRemove }) {
+export default function GradeRow({ item, categories, onSetScore, onSetCategory, onSetItemWeight, onRemove }) {
   const [editing, setEditing] = useState(false);
   const [earned, setEarned] = useState(item.scoreEarned ?? "");
   const [possible, setPossible] = useState(item.scorePossible ?? "");
@@ -45,7 +43,7 @@ export default function GradeRow({ item, col, categories, onSetScore, onSetCateg
         <div style={{ flex: 1, minWidth: 140 }}>
           <div style={{ fontSize: 15, fontWeight: 600 }}>{item.title}</div>
           <div style={{ display: "flex", gap: 7, marginTop: 3, alignItems: "center" }}>
-            <div style={{ fontSize: 11.5, color: col.text, fontWeight: 600 }}>{item.type}</div>
+            <div style={{ fontSize: 11.5, color: "#93A0AD", fontWeight: 600 }}>{item.type}</div>
             <div style={{ fontSize: 11.5, color: "#B4BCC5" }}>{formatShortDate(item.dueDate)}</div>
           </div>
         </div>
@@ -103,9 +101,9 @@ export default function GradeRow({ item, col, categories, onSetScore, onSetCateg
             <button
               onClick={() => setEditing(true)}
               title="Click to edit score"
-              style={{ background: col.bg, border: "none", borderRadius: 8, padding: "7px 12px", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 1 }}
+              style={{ background: "#F1F2F6", border: "none", borderRadius: 8, padding: "7px 12px", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 1 }}
             >
-              <span style={{ fontSize: 15, fontWeight: 700, color: col.text }}>{pct}%</span>
+              <span style={{ fontSize: 15, fontWeight: 700, color: INK }}>{pct}%</span>
               <span style={{ fontSize: 11, color: "#93A0AD" }}>{item.scoreEarned}/{item.scorePossible}</span>
             </button>
           ) : (
