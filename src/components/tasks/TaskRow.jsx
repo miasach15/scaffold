@@ -6,7 +6,7 @@ import { deleteBtn, inputStyle, noTypeDateProps } from "../../lib/styles";
 import Checkbox from "../shared/Checkbox";
 import StepNotes from "../shared/StepNotes";
 import UrgencyBadge from "../shared/UrgencyBadge";
-import { INK, SURFACE } from "../../lib/constants";
+import { INK } from "../../lib/constants";
 
 // Notion-plain by design: a checkbox and the title, nothing decorative competing for
 // attention. Category is still there (border tint, and still assignable from Task
@@ -35,7 +35,7 @@ export default function TaskRow({ t, onToggleDone, onRemove, showDate, onOpenDet
   const overdue = showDate && isOverdueTask(t);
 
   return (
-    <div className="hoverable" style={{ display: "flex", alignItems: "center", gap: 10, padding: "13px 16px", borderRadius: 14, background: SURFACE, border: `1px solid ${tinted ? col.border : "#EDEDED"}`, flexWrap: "wrap", rowGap: 8 }}>
+    <div className="hoverable" style={{ display: "flex", alignItems: "center", gap: 10, padding: "13px 16px", borderRadius: 14, background: tinted ? col.bg : "#F1F2F6", border: "none", flexWrap: "wrap", rowGap: 8 }}>
       <div style={{ width: 44, height: 44, margin: "-13px 0", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
         <Checkbox checked={t.done} onClick={() => onToggleDone(t.id, !t.done)} color={col} />
       </div>

@@ -5,7 +5,7 @@ import { decimalToTimeInput, decimalToTimeLabel, formatShortDate, timeToDecimal 
 import { deleteBtn, inputStyle, noTypeDateProps } from "../../lib/styles";
 import UrgencyBadge from "../shared/UrgencyBadge";
 import TaskRow from "./TaskRow";
-import { INK, SURFACE } from "../../lib/constants";
+import { INK } from "../../lib/constants";
 
 // A "break it down" task collapses to one row here — the Tasks list should show one
 // task, not one row per day you're working on it. Click to expand and see (and check
@@ -31,7 +31,7 @@ export default function GroupedTaskRow({ groupTitle, groupDueDate, groupDueStart
         className="hoverable"
         style={{
           display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 14, width: "100%",
-          background: SURFACE, border: `1px solid ${col.border}`,
+          background: allDone ? "#F1F2F6" : col.bg, border: "none",
         }}
       >
         <button

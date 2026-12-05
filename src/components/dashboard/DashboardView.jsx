@@ -39,7 +39,7 @@ function TimelineRow({ item, col, isFirst, isLast, isPast, onCheckOffNoteStep })
         <div style={{ width: 10, height: 10, borderRadius: "50%", flexShrink: 0, marginTop: 8, background: isPast ? "transparent" : isFirst ? col.accent : "#fff", border: isPast ? `1.5px solid ${BORDER}` : isFirst ? "none" : `1.5px solid ${col.border}` }} />
         {!isLast && <div style={{ flex: 1, width: 1.5, background: col.border, marginTop: 2 }} />}
       </div>
-      <div style={{ flex: 1, background: "#F1F2F6", borderRadius: 10, padding: "8px 12px", minWidth: 0 }}>
+      <div style={{ flex: 1, background: col.bg, borderRadius: 10, padding: "8px 12px", minWidth: 0 }}>
         <div style={{ fontSize: 10, fontWeight: 600, color: col.text, textTransform: "uppercase" }}>{item.category}</div>
         <div style={{ fontSize: 13.5, fontWeight: 600, color: INK, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           <WorkTitle title={item.title} mutedColor={MUTED} />
