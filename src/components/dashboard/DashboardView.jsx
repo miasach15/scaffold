@@ -441,41 +441,6 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
     }
     wasAllDoneTodayRef.current = allDoneToday;
   }, [allDoneToday]);
-  // "No free time left today" reads like the app assigning you a full evening of work —
-  // same numbers, but framed as when you'll be DONE reads as Scaffold helping you get
-  // through today rather than filling it up. Just summing durations (flexible work +
-  // fixed commitments) silently assumes they compress together with no gaps — a fixed
-  // commitment starts at its own clock time regardless of whether flexible work is done
-  // by then, so a gap before it (e.g. free until 7:30, tutoring not until 8) still passes
-  // for real and has to be counted. This walks the clock forward instead: flexible work
-  // fills the gap before each upcoming fixed slot, and a slot always starts on time even
-  // if there's dead air first.
-  // Same transitionBufferMinutes as the free-time check above, but applied precisely
-  // here instead of as a flat per-item tax: pad the slot itself — start earlier (prep
-  // time flexible work can't eat into) and end later (decompression before the next
-  // gap starts counting) — so the walk-forward naturally leaves room on both sides of
-  // every commitment instead of assuming you can work right up to the door and start
-  // the next thing the instant one ends.
-  const transitionBufferHours = transitionBufferMin / 60;
-  const fixedSlotsToday = [...todaysTimedTasks, ...todaysEvents]
-    .filter((item) => item.start + (item.duration || 60) / 60 > nowDecimal)
-    .map((item) => ({ start: item.start - transitionBufferHours, end: item.start + (item.duration || 60) / 60 + transitionBufferHours }))
-    .sort((a, b) => a.start - b.start);
-  const estimatedFinishDecimal = (() => {
-    let cursor = nowDecimal;
-    let remaining = untimedNeededMin / 60; // hours of flexible work still to place
-    // Every fixed slot has to be walked past, whether or not flexible work is still
-    // left to place — a slot fully absorbing the remaining work doesn't mean the day's
-    // done, it just means the NEXT obligation (the fixed slot itself) hasn't happened yet.
-    for (const slot of fixedSlotsToday) {
-      const gap = Math.max(0, slot.start - cursor);
-      const used = Math.min(remaining, gap);
-      cursor += used;
-      remaining -= used;
-      cursor = Math.max(cursor, slot.end); // the commitment happens regardless of what's left
-    }
-    return cursor + remaining;
-  })();
   // A brand-new account, not just a light day — nothing in Tasks, Education, Habits, or
   // Calendar yet at all. The empty "Today's steps" card otherwise just reads as
   // unfinished; a guided first action gives it somewhere to go instead.
@@ -632,7 +597,10 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
               <div style={{ fontSize: 11.5, color: MUTED, flexShrink: 0 }}>
                 {scaffoldedTotalCount > 0 && (
                   remainingStepCount > 0
-                    ? `${remainingStepCount} step${remainingStepCount === 1 ? "" : "s"} left · done around ${decimalToTimeLabel(estimatedFinishDecimal)}`
+                    // "How much slack do I actually have today" matters more than "when
+                    // will my list be finished" — the free-hours figure answers that
+                    // directly, so it stands in for the old estimated-finish-time clause.
+                    ? `${remainingStepCount} step${remainingStepCount === 1 ? "" : "s"} left · ${freeHoursLeft > 0 ? `≈${freeHoursLeft % 1 === 0 ? freeHoursLeft : freeHoursLeft.toFixed(1)}h free left today` : "no free time left today"}`
                     // An event (tutoring, practice) still ahead isn't "all done" just because the tasks
                     // are — "Next:" (not "Then {title}") so a plain one-word event title like "school"
                     // reads as a schedule entry, not as a sentence fragment ("then school").
@@ -642,14 +610,6 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                       })()
                 )}
               </div>
-            </div>
-            {/* The "done around X" line above answers "when will my list be finished" -
-                a different question from "how much slack do I actually have today,"
-                which this answers instead. Brought back after being swapped out for the
-                line above during an earlier redesign pass - losing it lost the one real
-                fix for not sensing how much of the day is actually still free. */}
-            <div style={{ fontSize: 11.5, color: MUTED, marginTop: -8, marginBottom: 14 }}>
-              {freeHoursLeft > 0 ? `≈${freeHoursLeft % 1 === 0 ? freeHoursLeft : freeHoursLeft.toFixed(1)}h free left today` : "No free time left today"}
             </div>
             {todaysTimedTasks.length === 0 && todaysUntimed.length === 0 && todaysEvents.length === 0 ? (
               isFirstUse ? (
