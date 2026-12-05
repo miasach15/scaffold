@@ -142,16 +142,20 @@ export function ProgressBar({ done, total, color, track }) {
 // unused now (kept so existing call sites don't need to drop the prop) — filtering by
 // category doesn't need the category's own color repeated here; the label already says
 // which one it is.
-// `color` (optional) is a resolved category/swatch color ({bg, text}) — passed when the
-// filter is actually filtering by a real category (a goal's category, a subject that
-// lives entirely under School) so the active state reads as that category's own color
-// instead of a generic accent tint. Never the category's `text` hue for the label
-// itself, though — same "color is a mark, not text" rule as everywhere else; the label
-// stays a neutral, always-readable ink.
+// `color` (optional) is a resolved category/swatch color ({bg, border, text}) — passed
+// when the filter is actually filtering by a real category (a goal's category, a
+// subject that lives entirely under School), so every chip stays visibly that
+// category's own color even at rest, instead of every category flattening to the same
+// generic gray until clicked (a plain gray rest state was also too close to the white
+// card it sat in to read as a chip at all). Active = the stronger `border` tone;
+// resting = the pale `bg` tint — same color family, just less of it. Never the
+// category's `text` hue for the label itself, though — same "color is a mark, not
+// text" rule as everywhere else; the label stays a neutral, always-readable ink.
 export function FilterPill({ label, active, color, onClick }) {
-  const bg = color ? color.bg : PRIMARY_TINT;
+  const activeBg = color ? color.border : PRIMARY_TINT;
+  const restBg = color ? color.bg : "#F1F2F6";
   return (
-    <button onClick={onClick} style={{ padding: "7px 13px", borderRadius: 10, fontSize: 12.5, fontWeight: 600, border: "none", background: active ? bg : "#F1F2F6", color: active ? "#1A1A2E" : "#6B7280" }}>
+    <button onClick={onClick} style={{ padding: "7px 13px", borderRadius: 10, fontSize: 12.5, fontWeight: 600, border: "none", background: active ? activeBg : restBg, color: active ? "#1A1A2E" : "#6B7280" }}>
       {label}
     </button>
   );

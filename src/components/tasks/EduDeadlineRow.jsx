@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
-import { INK, SURFACE } from "../../lib/constants";
+import { INK } from "../../lib/constants";
 import { decimalToTimeLabel, formatShortDate } from "../../lib/dateHelpers";
 import { inputStyle, noTypeDateProps } from "../../lib/styles";
 import UrgencyBadge from "../shared/UrgencyBadge";
@@ -26,7 +26,7 @@ export default function EduDeadlineRow({ item, col, sessions, doneCount, total, 
 
   return (
     <div>
-      <div className="hoverable" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 14, background: SURFACE }}>
+      <div className="hoverable" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 14, background: col.bg }}>
         <Checkbox checked={item.done} onClick={() => onToggleItemDone(item.id, !item.done)} color={col} />
         {/* The subject ("Chemistry", "Calc") is more useful at a glance than the
             Homework/Assignment/Assessment type — falls back to type only for the rare

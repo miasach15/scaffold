@@ -710,7 +710,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                             ref={(el) => { if (el) rowElsRef.current[t.id] = el; else delete rowElsRef.current[t.id]; }}
                             style={{
                               display: "flex", alignItems: "center", flexWrap: "wrap", columnGap: isTop ? 10 : 8, rowGap: 8, padding: "10px 12px", borderRadius: 14,
-                              background: SURFACE,
+                              background: col.bg,
                               border: isTop ? `1.5px solid ${PRIMARY}` : "none",
                               // Lifted, not faded — it's being carried, not discarded. zIndex
                               // keeps it drawn over whatever row it's currently passing over
