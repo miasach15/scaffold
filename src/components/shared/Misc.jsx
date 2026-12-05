@@ -152,10 +152,9 @@ export function ProgressBar({ done, total, color, track }) {
 // category's `text` hue for the label itself, though — same "color is a mark, not
 // text" rule as everywhere else; the label stays a neutral, always-readable ink.
 export function FilterPill({ label, active, color, onClick }) {
-  const activeBg = color ? color.border : PRIMARY_TINT;
-  const restBg = color ? color.bg : "#F1F2F6";
+  const bg = color ? color.bg : PRIMARY_TINT;
   return (
-    <button onClick={onClick} style={{ padding: "7px 13px", borderRadius: 10, fontSize: 12.5, fontWeight: 600, border: "none", background: active ? activeBg : restBg, color: active ? "#1A1A2E" : "#6B7280" }}>
+    <button onClick={onClick} style={{ padding: "7px 13px", borderRadius: 10, fontSize: 12.5, fontWeight: 600, border: "none", background: active ? bg : "#F1F2F6", color: active ? "#1A1A2E" : "#6B7280" }}>
       {label}
     </button>
   );

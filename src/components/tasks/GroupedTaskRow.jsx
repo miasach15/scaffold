@@ -31,7 +31,7 @@ export default function GroupedTaskRow({ groupTitle, groupDueDate, groupDueStart
         className="hoverable"
         style={{
           display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 14, width: "100%",
-          background: allDone ? "#F1F2F6" : col.bg, border: "none",
+          background: "#F1F2F6", border: "none",
         }}
       >
         <button

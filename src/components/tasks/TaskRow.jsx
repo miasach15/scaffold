@@ -25,7 +25,6 @@ export default function TaskRow({ t, onToggleDone, onRemove, showDate, onOpenDet
   const CATEGORY_COLORS = useCategoryColors();
   const category = t.category || "Personal";
   const col = CATEGORY_COLORS[category] || CATEGORY_COLORS.Personal;
-  const tinted = !t.done;
   const [editingDate, setEditingDate] = useState(false);
   // Overdue gets zero extra signal here — no badge, no "carried over" wording, not even
   // the app's own muted version of it — same plain date text a done task already gets.
@@ -35,7 +34,7 @@ export default function TaskRow({ t, onToggleDone, onRemove, showDate, onOpenDet
   const overdue = showDate && isOverdueTask(t);
 
   return (
-    <div className="hoverable" style={{ display: "flex", alignItems: "center", gap: 10, padding: "13px 16px", borderRadius: 14, background: tinted ? col.bg : "#F1F2F6", border: "none", flexWrap: "wrap", rowGap: 8 }}>
+    <div className="hoverable" style={{ display: "flex", alignItems: "center", gap: 10, padding: "13px 16px", borderRadius: 14, background: "#F1F2F6", border: "none", flexWrap: "wrap", rowGap: 8 }}>
       <div style={{ width: 44, height: 44, margin: "-13px 0", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
         <Checkbox checked={t.done} onClick={() => onToggleDone(t.id, !t.done)} color={col} />
       </div>
