@@ -418,12 +418,16 @@ export function useGoals(userId, tasks, events) {
   // Runs the cleanup above by itself, once, instead of waiting for her to find and press
   // a button for it. Gated on a per-user localStorage flag so it fires exactly once per
   // device (not on every load) and a ref so a goals/tasks/events change mid-run can't
-  // trigger it a second time before that flag is set.
+  // trigger it a second time before that flag is set. The key is versioned (v2) because
+  // redistributeActionDates itself picked up a real fix (milestone-order sequencing)
+  // after v1 had already run for some users — bumping it lets everyone's existing goals
+  // get redistributed once more under the corrected logic, instead of staying stuck with
+  // dates the old version already got wrong.
   const autoRedistributedRef = useRef(false);
   useEffect(() => {
     if (loading || !userId || autoRedistributedRef.current) return;
     if (goals.length === 0) return;
-    const key = `scaffold_goals_redistributed_${userId}`;
+    const key = `scaffold_goals_redistributed_v2_${userId}`;
     if (localStorage.getItem(key)) return;
     autoRedistributedRef.current = true;
     redistributeActionDates().finally(() => localStorage.setItem(key, "1"));
