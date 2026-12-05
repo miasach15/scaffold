@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { uid } from "../lib/id";
 import { dayBefore, distributeDatesByLoad, toISO } from "../lib/dateHelpers";
@@ -385,6 +385,20 @@ export function useGoals(userId, tasks, events) {
     const firstError = results.find((r) => r.error)?.error;
     if (firstError) fail("redistributeActionDates", firstError);
   }, [goals, tasks, events]);
+
+  // Runs the cleanup above by itself, once, instead of waiting for her to find and press
+  // a button for it. Gated on a per-user localStorage flag so it fires exactly once per
+  // device (not on every load) and a ref so a goals/tasks/events change mid-run can't
+  // trigger it a second time before that flag is set.
+  const autoRedistributedRef = useRef(false);
+  useEffect(() => {
+    if (loading || !userId || autoRedistributedRef.current) return;
+    if (goals.length === 0) return;
+    const key = `scaffold_goals_redistributed_${userId}`;
+    if (localStorage.getItem(key)) return;
+    autoRedistributedRef.current = true;
+    redistributeActionDates().finally(() => localStorage.setItem(key, "1"));
+  }, [loading, userId, goals, redistributeActionDates]);
 
   // See useTasks' renameCategoryEverywhere — carries every goal already tagged with the
   // old category name over to the new one.

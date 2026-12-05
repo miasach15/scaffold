@@ -33,7 +33,7 @@ const GOAL_EXAMPLES = [
   "Save up for a car",
 ];
 
-export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveGoal, onRenameGoal, onSetGoalCategory, onSetGoalDeadline, onAddMilestone, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRenameAction, onSetActionDueDate, onOpenFocus, onRedistributeActionDates }) {
+export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveGoal, onRenameGoal, onSetGoalCategory, onSetGoalDeadline, onAddMilestone, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRenameAction, onSetActionDueDate, onOpenFocus }) {
   // Goals used to hardcode Personal/Health/Social (deliberately leaving out Education,
   // since Education had its own separate system) — now that categories are user-defined,
   // that exclusion doesn't make sense anymore; a goal can be any category the user has.
@@ -55,15 +55,6 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
   // prompt asking for the whole picture at once. Only feeds the AI breakdown (there's
   // nowhere for it to live on a plain manually-added goal); never required either way.
   const [why, setWhy] = useState("");
-  const [redistributing, setRedistributing] = useState(false);
-  const [redistributed, setRedistributed] = useState(false);
-  const runRedistribute = async () => {
-    if (!onRedistributeActionDates || redistributing) return;
-    setRedistributing(true);
-    await onRedistributeActionDates();
-    setRedistributing(false);
-    setRedistributed(true);
-  };
 
   const resetForm = () => {
     setOutcome("");
@@ -248,15 +239,6 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
             "small steps, but the kind that add up"
           </div>
         </div>
-        {onRedistributeActionDates && goals.length > 0 && (
-          <button
-            onClick={runRedistribute}
-            disabled={redistributing}
-            style={{ background: "none", border: "none", padding: 0, marginTop: 6, fontSize: 11.5, color: MUTED, textDecoration: "underline", cursor: redistributing ? "default" : "pointer" }}
-          >
-            {redistributing ? "Spreading out due dates..." : redistributed ? "Done — dates spread out" : "Spread out overlapping action due dates"}
-          </button>
-        )}
       </div>
 
       {!atGoalLimit && (
