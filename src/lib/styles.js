@@ -23,7 +23,7 @@ export const ghostBtn = { padding: "10px 16px", borderRadius: 14, border: "none"
 // picked read as too corporate. Always a cream label, confirmed directly against the
 // app's real colors (a side-by-side of Sky/Coral with Ink vs. cream text) rather than
 // picking whichever the contrast math preferred.
-export const primaryBtn = { padding: "11px 20px", borderRadius: 14, border: "none", background: PRIMARY_DARK, color: PAPER_BG, fontSize: 13.5, fontWeight: 700, whiteSpace: "nowrap", minHeight: 40 };
+export const primaryBtn = { padding: "11px 20px", borderRadius: 14, border: "none", background: PRIMARY_DARK, color: PAPER_BG, fontSize: 13.5, fontWeight: 600, whiteSpace: "nowrap", minHeight: 40 };
 export const suggestionChip = { padding: "7px 13px", borderRadius: 10, border: "none", background: FIELD_TINT, fontSize: 12, fontWeight: 600, color: MUTED };
 export const deleteBtn = { border: "none", background: "none", fontSize: 16, color: "#9CA3AF", padding: "6px 8px", borderRadius: 8, cursor: "pointer" };
 export const rowStyle = { display: "flex", alignItems: "center", gap: 10, padding: "9px 4px", borderBottom: `1px solid ${BORDER}` };

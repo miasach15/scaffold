@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
-import { BORDER, INK, TONE, serifFont } from "../../lib/constants";
+import { BORDER, INK, PRIMARY_TINT, TONE, serifFont } from "../../lib/constants";
 import { addDays, defaultLeadDays, formatShortDate, urgencyInfo, getLocalToday, isOverdueTask, sortOverdueOldestFirst, toISO } from "../../lib/dateHelpers";
 import { compareTaskPriority, isStalePlainTask, staleSessionCount, STALE_SESSION_THRESHOLD } from "../../lib/taskPriority";
 import { deleteBtn, inputStyle, noTypeDateProps } from "../../lib/styles";
@@ -278,8 +278,8 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
               onClick={() => setWhatNowOpen(true)}
               className="hoverable"
               style={{
-                display: "inline-flex", alignItems: "center", gap: 6, background: "transparent", border: "1.5px solid #D9D3E6",
-                borderRadius: 14, padding: "7px 13px 7px 10px", fontSize: 12.5, fontWeight: 700, color: "#1A1A2E", cursor: "pointer",
+                display: "inline-flex", alignItems: "center", gap: 6, background: PRIMARY_TINT, border: "none",
+                borderRadius: 14, padding: "7px 13px 7px 10px", fontSize: 12.5, fontWeight: 600, color: "#1A1A2E", cursor: "pointer",
               }}
               title="Picks the one most pressing thing and hides everything else"
             >
@@ -418,7 +418,11 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
                   )}
                 </div>
                 {!it.done && tagLabel && (
-                  <div style={{ fontSize: 11, color: overdue ? TONE.carried.text : TONE.warn.text, whiteSpace: "nowrap", fontWeight: 700, flexShrink: 0 }}>{tagLabel}</div>
+                  // "Due today" isn't a warning — it's just today — so it gets the same
+                  // calm, plain ink every other non-urgent label in this row already
+                  // uses, not the brown "urgent" tone that's actually meant for a real
+                  // days-away countdown.
+                  <div style={{ fontSize: 11, color: overdue ? TONE.carried.text : dueToday ? INK : TONE.warn.text, whiteSpace: "nowrap", fontWeight: 600, flexShrink: 0 }}>{tagLabel}</div>
                 )}
                 {!it.done && waitingOnWindow && (
                   <div style={{ fontSize: 11, color: "#B4BCC5", whiteSpace: "nowrap", flexShrink: 0 }}>due {formatShortDate(it.date)}</div>
