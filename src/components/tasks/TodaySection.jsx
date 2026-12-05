@@ -226,7 +226,7 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
       // `c.date` is the work-window-open day (can be earlier than the real due date
       // for a multi-day action); `dueDate` keeps the real deadline so the badge below
       // never says "Carried over"/"Due X" against a day that isn't actually due.
-      id: `goal-${c.id}`, title: c.title, date: c.date, dueDate: c.dueDate, leadDays: null, isGroup: false, focusId: null, done: c.done,
+      id: `goal-${c.id}`, title: c.title, date: c.date, dueDate: c.dueDate, leadDays: null, isGroup: false, focusId: null, done: c.done, isGoalItem: true,
       category: c.category || "Personal", col: CATEGORY_COLORS[c.category] || CATEGORY_COLORS.Personal,
       onToggle: () => { if (!c.done) markJustDone(`goal-${c.id}`); onToggleGoalChip(c); }, onOpen: onGoToGoals,
     }));
@@ -402,6 +402,7 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
                       whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
                     }}
                   >
+                    {it.isGoalItem && <span style={{ fontWeight: 400, color: "#B4BCC5" }}>Goal: </span>}
                     <WorkTitle title={it.title} mutedColor="#B4BCC5" />
                   </button>
                   {it.subLabel && <div style={{ fontSize: 11, color: "#B4BCC5", marginTop: 1 }}>{it.subLabel}</div>}
