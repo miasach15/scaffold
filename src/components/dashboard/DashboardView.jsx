@@ -332,10 +332,12 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   const windowHoursLeft = Math.max(0, dayEnd - Math.max(nowDecimal, dayStart) - bufferHours);
   // A different buffer from the one above — not once at the start of the day, but
   // around EVERY fixed commitment still ahead: walking out of one thing and into the
-  // next isn't instant, so each remaining task/event "costs" its own length plus this
-  // padding before and after, not just its bare duration.
+  // next isn't instant, so each remaining event "costs" its own length plus this
+  // padding before and after, not just its bare duration. Only real fixed-time events
+  // count against free time here — a timed task is still flexible work (it can move),
+  // so it shouldn't eat into "free time" the way an actual commitment does.
   const transitionBufferMin = profile?.transitionBufferMinutes ?? 0;
-  const committedMin = [...todaysTimedTasks, ...todaysEvents]
+  const committedMin = todaysEvents
     .filter((item) => item.start + (item.duration || 60) / 60 > nowDecimal)
     .reduce((sum, item) => sum + (item.duration || 60) + transitionBufferMin * 2, 0);
   const freeHoursLeft = Math.max(0, windowHoursLeft - committedMin / 60);
@@ -399,6 +401,10 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   // Finished today, across whatever kind of item it was — its own quiet "wins" list
   // below Habits, and the count "Today's steps" shows next to the finish-time estimate.
   const doneTodayTasks = tasks.filter((t) => t.date === todayISO && t.done);
+  // Same win, same list — a goal action is just as real a step as a task, so finishing
+  // one belongs right alongside everything else done today instead of only living on
+  // the Goals page. Same date-as-proxy assumption as doneTodayTasks above.
+  const doneTodayGoalActions = (goalActionChips || []).filter((c) => c.date === todayISO && c.done);
   // A single streak number is the only multi-day progress signal anywhere in the app —
   // this is a plain win count across the last 7 days (today included), same "done" data
   // doneTodayTasks above already reads, just widened from one day to a week. Tasks only
@@ -428,7 +434,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
     return { iso, date, dayTasks, dueWithoutSession, dayEvents };
   });
   const remainingStepCount = todaysTimedTasks.length + todaysUntimed.length;
-  const scaffoldedTotalCount = remainingStepCount + doneTodayTasks.length;
+  const scaffoldedTotalCount = remainingStepCount + doneTodayTasks.length + doneTodayGoalActions.length;
   // The end-of-day moment — "Today's steps" actually hitting zero, not just never having
   // had anything on it — gets the app's biggest celebration (see showDayConfetti below),
   // once, right when it happens, not replayed on every re-render while the day stays
@@ -703,8 +709,8 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                               )}
                               {t.isGoalItem ? (
                                 <Checkbox
-                                  checked={false}
-                                  onClick={() => (t.goalKind === "milestone" ? setView("goals") : onToggleGoalChip?.(t.goalChip))}
+                                  checked={t.goalKind === "milestone" ? false : pendingDoneIds.has(t.id)}
+                                  onClick={() => (t.goalKind === "milestone" ? setView("goals") : completeWithWinAnimation(t.id, () => onToggleGoalChip?.(t.goalChip)))}
                                   color={isTop ? { border: PRIMARY_DARK } : col}
                                   size={isTop ? undefined : 16}
                                 />
@@ -988,7 +994,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
 
           {/* Wins stack up here as they happen — empty (and hidden) first thing in the
               morning, so there's nothing to scroll past before you've done anything yet. */}
-          {doneTodayTasks.length > 0 && (
+          {(doneTodayTasks.length > 0 || doneTodayGoalActions.length > 0) && (
             <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 16, flexShrink: 0 }}>
               <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
                 <div style={{ fontSize: 12.5, fontWeight: 700, color: MUTED }}>Done today</div>
@@ -1001,6 +1007,12 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                   <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <Checkbox checked onClick={() => onToggleDone(t.id, false)} color={CATEGORY_COLORS[t.category] || CATEGORY_COLORS.Personal} size={15} />
                     <div style={{ flex: 1, fontSize: 12.5, color: MUTED, textDecoration: "line-through", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.title}</div>
+                  </div>
+                ))}
+                {doneTodayGoalActions.map((c) => (
+                  <div key={`goal-${c.id}`} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <Checkbox checked onClick={() => onToggleGoalChip?.(c)} color={CATEGORY_COLORS[c.category] || CATEGORY_COLORS.Personal} size={15} />
+                    <div style={{ flex: 1, fontSize: 12.5, color: MUTED, textDecoration: "line-through", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Goal: {c.title}</div>
                   </div>
                 ))}
               </div>

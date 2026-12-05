@@ -743,7 +743,19 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   const goalMilestoneChips = useMemo(() => dueChips.filter((c) => c.kind === "goal-milestone"), [dueChips]);
 
   const onChipClick = (chip) => {
-    if (chip.kind === "goal") setActionDone(chip.goalId, chip.milestoneId, chip.id, !chip.done);
+    if (chip.kind === "goal") {
+      const goingDone = !chip.done;
+      // Same "whole thing just finished" celebration an assignment gets (see setEduDone
+      // above) — a milestone is a goal's version of that: fires once every other action
+      // in it is already done, so finishing the LAST step of a milestone gets confetti,
+      // not every single step along the way.
+      if (goingDone) {
+        const milestone = goals.find((g) => g.id === chip.goalId)?.milestones.find((m) => m.id === chip.milestoneId);
+        const otherActions = milestone?.actions.filter((a) => a.id !== chip.id) || [];
+        if (milestone && otherActions.every((a) => a.done)) reportCompletion(milestone.title);
+      }
+      setActionDone(chip.goalId, chip.milestoneId, chip.id, goingDone);
+    }
     // Used to toggle done the instant you tapped it, with no undo and no look at what's
     // actually left — this opens the same step-editor popup Education's own rows use
     // instead: see every sub-task/session still open, edit the due date, or mark the
