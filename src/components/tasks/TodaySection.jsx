@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
-import { BORDER, INK, PRIMARY_TINT, TONE, serifFont } from "../../lib/constants";
+import { BORDER, INK, TONE, serifFont } from "../../lib/constants";
 import { addDays, defaultLeadDays, formatShortDate, urgencyInfo, getLocalToday, isOverdueTask, sortOverdueOldestFirst, toISO } from "../../lib/dateHelpers";
 import { compareTaskPriority, isStalePlainTask, staleSessionCount, STALE_SESSION_THRESHOLD } from "../../lib/taskPriority";
 import { deleteBtn, inputStyle, noTypeDateProps } from "../../lib/styles";
@@ -281,7 +281,7 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
               onClick={() => setWhatNowOpen(true)}
               className="hoverable"
               style={{
-                display: "inline-flex", alignItems: "center", gap: 6, background: PRIMARY_TINT, border: "none",
+                display: "inline-flex", alignItems: "center", gap: 6, background: "#F1F2F6", border: "none",
                 borderRadius: 14, padding: "7px 13px 7px 10px", fontSize: 12.5, fontWeight: 600, color: "#1A1A2E", cursor: "pointer",
               }}
               title="Picks the one most pressing thing and hides everything else"
@@ -357,15 +357,21 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           {relevant.map((it) => {
-            const overdue = it.date && it.date < todayISO;
-            const dueToday = it.date === todayISO;
+            // A goal action's `date` is the work-window-open day (can be earlier than
+            // its real due date for a multi-day action) — `dueDate` is the actual
+            // deadline, so every urgency/badge check below reads against that instead,
+            // the same fix Dashboard's own goal rows already got. Every other item kind
+            // has no separate dueDate, so this is just `it.date` for them, unchanged.
+            const badgeDate = it.dueDate ?? it.date;
+            const overdue = badgeDate && badgeDate < todayISO;
+            const dueToday = badgeDate === todayISO;
             // Same urgencyInfo everything else in the app uses — so the label here reads
             // exactly like every other "N days overdue"/"Urgent — N days left" badge,
             // instead of a hand-rolled duplicate that drifted from it ("Overdue" with no
             // count, "Urgent — Nd left" abbreviated differently).
-            const info = it.date ? urgencyInfo(it.date, false, it.leadDays) : null;
+            const info = badgeDate ? urgencyInfo(badgeDate, false, it.leadDays) : null;
             const urgent = !overdue && !dueToday && info?.tone === "danger";
-            const waitingOnWindow = !it.isGroup && it.date && it.leadDays && !overdue && !dueToday && !urgent; // has a date+leadDays but the window hasn't opened yet
+            const waitingOnWindow = !it.isGroup && badgeDate && it.leadDays && !overdue && !dueToday && !urgent; // has a date+leadDays but the window hasn't opened yet
             const active = it.isGroup || overdue || dueToday || urgent; // full-priority state
             // A due-today row used to show nothing here at all, while every other date
             // showed something — inconsistent enough to look broken. Now it always says so.
@@ -374,7 +380,7 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
             // (see above), so tagLabel/waitingOnWindow stay silent for them outside the
             // overdue case — this fills that gap with a plain "due tomorrow"/"in N days"
             // read on the real date, whenever nothing else already said something about it.
-            const showPlainDue = !it.done && !tagLabel && !waitingOnWindow && it.date && it.date !== todayISO;
+            const showPlainDue = !it.done && !tagLabel && !waitingOnWindow && badgeDate && badgeDate !== todayISO;
             // Several of this same assignment's own sessions already came and went undone
             // — worth a nudge to switch to something else for a while, same as Dashboard's
             // own "Anytime today" row gives it.
@@ -428,10 +434,10 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
                   <div style={{ fontSize: 11, color: TONE.neutral.text, whiteSpace: "nowrap", fontWeight: 600, flexShrink: 0 }}>{tagLabel}</div>
                 )}
                 {!it.done && waitingOnWindow && (
-                  <div style={{ fontSize: 11, color: "#B4BCC5", whiteSpace: "nowrap", flexShrink: 0 }}>due {formatShortDate(it.date)}</div>
+                  <div style={{ fontSize: 11, color: "#B4BCC5", whiteSpace: "nowrap", flexShrink: 0 }}>due {formatShortDate(badgeDate)}</div>
                 )}
                 {showPlainDue && (
-                  <div style={{ flexShrink: 0 }}><UrgencyBadge iso={it.date} done={false} leadDays={null} /></div>
+                  <div style={{ flexShrink: 0 }}><UrgencyBadge iso={badgeDate} done={false} leadDays={null} /></div>
                 )}
                 {it.onRemove && (
                   <button onClick={it.onRemove} className="btn-delete" style={deleteBtn}>×</button>
