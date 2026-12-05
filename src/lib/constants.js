@@ -112,17 +112,16 @@ export const BUNDLED_THEMES = {
     label: "Ocean", accent: "custom:#1C7293",
     categories: ["custom:#1C7293", "sky", "emerald", "slate", "midnight"], dark: false,
   },
-  pastel: { label: "Pastel", accent: "lilac", categories: ["lilac", "pink", "peach", "amber", "emerald"], dark: false },
   monochrome: {
     label: "Monochrome", accent: "custom:#2B2B2E",
     categories: ["custom:#1E1E21", "custom:#3A3A3E", "custom:#55555A", "custom:#707075", "custom:#8B8B90"], dark: false,
   },
   // Pine green + a true Christmas red, a deep Hanukkah blue alongside them rather
-  // than one or the other, gold for shared dreidel/ornament gold, charcoal reading as
-  // silver/menorah metal — not just one holiday's palette.
+  // than one or the other, gold for shared dreidel/ornament gold, and a frosty light
+  // blue for a fifth festive color instead of a flat gray.
   holiday: {
     label: "Holiday", accent: "custom:#1F5C3D",
-    categories: ["custom:#1F5C3D", "custom:#C41E3A", "custom:#1C3F94", "custom:#A8730E", "charcoal"], dark: false,
+    categories: ["custom:#1F5C3D", "custom:#C41E3A", "custom:#1C3F94", "custom:#A8730E", "custom:#8ECAE6"], dark: false,
   },
   // Soft, muted, nothing saturated enough to read as a corporate brand color — a dusty
   // blue accent (like a ribbon or ticking stripe), a worn blush, an antique mauve, a

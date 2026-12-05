@@ -1,17 +1,18 @@
 import { useState } from "react";
-import { CATEGORY_COLOR_SWATCHES, DEFAULT_CATEGORY_KEYS, FALLBACK_CATEGORY_COLOR_ROTATION, HABIT_COLOR, INK, MUTED, PAPER_BG, THEME_PRESETS, serifFont } from "../../lib/constants";
+import { CATEGORY_COLOR_SWATCHES, DEFAULT_CATEGORY_KEYS, FALLBACK_CATEGORY_COLOR_ROTATION, HABIT_COLOR, INK, MUTED, PRIMARY_TINT, THEME_PRESETS, serifFont } from "../../lib/constants";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { Monogram } from "../shared/Misc";
 import { primaryBtn } from "../../lib/styles";
 import CategoryEditor from "../shared/CategoryEditor";
-import GradientBlobs from "../shared/GradientBlobs";
 
-// A translucent "glass" surface for anything that needs to sit readably on top of the
-// blurred backdrop below — the capsule input, the habit-pick tiles, the category editor's
-// own panel, the Back button. Deliberately the one place in the app that uses a pill/glass
-// look instead of the usual flat opaque surface — this screen borrows a different, more
-// expressive reference on purpose (see the user's request), everywhere else stays flat.
-const glassSurface = { background: "rgba(255,255,255,0.55)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" };
+// A translucent "glass" surface for anything that needs to sit readably on top of this
+// screen's flat brand-tint backdrop — the capsule input, the habit-pick cards, the
+// category editor's own panel, the Back button. Deliberately the one place in the app
+// that uses a pill/glass look instead of the usual flat opaque surface — this screen
+// borrows a different, more expressive reference on purpose (see the user's request),
+// everywhere else stays flat. A flat tint, not a blurred gradient — kept to the brand's
+// own colors, no ombre.
+const glassSurface = { background: "rgba(255,255,255,0.6)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" };
 
 // Same opening-flow accent as AuthScreen — Sky, matching the dedicated "scaffold-opening"
 // launch screen in Figma — not the user's own app theme (which doesn't exist yet at this
@@ -65,10 +66,10 @@ export default function OnboardingQuiz({ onComplete }) {
   const finish = () => onComplete({ name: name.trim(), categoryKeys, habitPicks, workStyle: "Mix of both", educationCategory: eduKey });
   const skip = () => onComplete({ name: "", categoryKeys: DEFAULT_CATEGORY_KEYS, habitPicks: [], workStyle: "Mix of both", educationCategory: DEFAULT_CATEGORY_KEYS[0] });
 
-  const glassBtn = { padding: "10px 16px", borderRadius: 14, border: "none", fontSize: 13, fontWeight: 600, color: INK, whiteSpace: "nowrap", minHeight: 40, ...glassSurface };
+  const glassBtn = { padding: "10px 16px", borderRadius: 14, border: "none", fontSize: 13, fontWeight: 500, color: INK, whiteSpace: "nowrap", minHeight: 40, ...glassSurface };
 
   return (
-    <div style={{ fontFamily: "'DM Sans', -apple-system, sans-serif", background: PAPER_BG, minHeight: "100dvh", position: "relative", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+    <div style={{ fontFamily: "'DM Sans', -apple-system, sans-serif", background: PRIMARY_TINT, minHeight: "100dvh", position: "relative", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap');
         * { box-sizing: border-box; }
@@ -76,6 +77,8 @@ export default function OnboardingQuiz({ onComplete }) {
         button:active:not(:disabled) { transform: scale(0.97); }
         input { font-family: inherit; }
         input:focus { outline: none; box-shadow: 0 0 0 3px rgba(130,144,216,0.18); }
+        .onboard-habit-scroll { scrollbar-width: none; }
+        .onboard-habit-scroll::-webkit-scrollbar { display: none; }
 
         @keyframes onboardIn { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
         .onboard-card { animation: onboardIn 0.5s cubic-bezier(.16,1,.3,1) both; }
@@ -83,7 +86,6 @@ export default function OnboardingQuiz({ onComplete }) {
           .onboard-card { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
         }
       `}</style>
-      <GradientBlobs accent={SKY} />
       <div className="onboard-card" style={{ position: "relative", width: 460, maxWidth: "100%", padding: 28 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 24 }}>
           <Monogram size={26} />
@@ -124,7 +126,7 @@ export default function OnboardingQuiz({ onComplete }) {
           <div>
             <div style={{ fontFamily: serifFont, fontStyle: "italic", fontWeight: 500, fontSize: 28, color: INK, letterSpacing: -0.3, marginBottom: 8, lineHeight: 1.15 }}>Any habits you want to start with?</div>
             <div style={{ fontSize: 13, color: MUTED, marginBottom: 16 }}>These'll already be in your Habits list. You can always add more later.</div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div className="onboard-habit-scroll" style={{ display: "flex", gap: 10, overflowX: "auto", scrollSnapType: "x mandatory", margin: "0 -28px", padding: "2px 28px 8px" }}>
               {ONBOARDING_HABIT_SUGGESTIONS.map((h) => {
                 const picked = habitPicks.includes(h);
                 return (
@@ -132,8 +134,9 @@ export default function OnboardingQuiz({ onComplete }) {
                     key={h}
                     onClick={() => toggleHabit(h)}
                     style={{
-                      textAlign: "left", padding: "14px 18px", borderRadius: 16, fontSize: 14.5, fontWeight: 600, border: "none",
-                      background: picked ? HABIT_COLOR.bg : "rgba(255,255,255,0.55)",
+                      textAlign: "left", display: "flex", alignItems: "flex-end", flexShrink: 0, scrollSnapAlign: "start",
+                      width: 128, height: 160, padding: 14, borderRadius: 18, fontSize: 14, fontWeight: 500, border: "none",
+                      background: picked ? HABIT_COLOR.bg : "rgba(255,255,255,0.6)",
                       backdropFilter: picked ? "none" : "blur(8px)", WebkitBackdropFilter: picked ? "none" : "blur(8px)",
                       color: picked ? HABIT_COLOR.text : INK,
                     }}

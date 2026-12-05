@@ -15,7 +15,7 @@ export const labelStyle = { fontSize: 11.5, fontWeight: 600, color: MUTED, displ
 // TodaySection's overdue-row controls), so every shared button reads as genuinely easy
 // to hit, not just visually soft. Tinted fill instead of a bordered white box, same
 // reasoning as inputStyle above.
-export const ghostBtn = { padding: "10px 16px", borderRadius: 14, border: "none", background: FIELD_TINT, fontSize: 13, fontWeight: 600, color: MUTED, whiteSpace: "nowrap", minHeight: 40 };
+export const ghostBtn = { padding: "10px 16px", borderRadius: 14, border: "none", background: FIELD_TINT, fontSize: 13, fontWeight: 500, color: MUTED, whiteSpace: "nowrap", minHeight: 40 };
 // Flat, not a gradient — a solid-color button reads as a real, considered product;
 // a diagonal gradient slapped on every button is the single most obvious "made by an
 // AI, in a hurry" tell there is. The user's own accent color, not a flat black Ink
@@ -23,8 +23,8 @@ export const ghostBtn = { padding: "10px 16px", borderRadius: 14, border: "none"
 // picked read as too corporate. Always a cream label, confirmed directly against the
 // app's real colors (a side-by-side of Sky/Coral with Ink vs. cream text) rather than
 // picking whichever the contrast math preferred.
-export const primaryBtn = { padding: "11px 20px", borderRadius: 14, border: "none", background: PRIMARY_DARK, color: PAPER_BG, fontSize: 13.5, fontWeight: 600, whiteSpace: "nowrap", minHeight: 40 };
-export const suggestionChip = { padding: "7px 13px", borderRadius: 10, border: "none", background: FIELD_TINT, fontSize: 12, fontWeight: 600, color: MUTED };
+export const primaryBtn = { padding: "11px 20px", borderRadius: 14, border: "none", background: PRIMARY_DARK, color: PAPER_BG, fontSize: 13.5, fontWeight: 500, whiteSpace: "nowrap", minHeight: 40 };
+export const suggestionChip = { padding: "7px 13px", borderRadius: 10, border: "none", background: FIELD_TINT, fontSize: 12, fontWeight: 500, color: MUTED };
 export const deleteBtn = { border: "none", background: "none", fontSize: 16, color: "#9CA3AF", padding: "6px 8px", borderRadius: 8, cursor: "pointer" };
 export const rowStyle = { display: "flex", alignItems: "center", gap: 10, padding: "9px 4px", borderBottom: `1px solid ${BORDER}` };
 // backdropFilter turns the scrim into a real translucent material (content blurring

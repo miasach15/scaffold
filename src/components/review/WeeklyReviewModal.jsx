@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { ListChecks } from "lucide-react";
-import { HABIT_COLOR, INK, MUTED, PAPER_BG, PRIMARY, PRIMARY_DARK, TASK_COLOR, serifFont } from "../../lib/constants";
+import { HABIT_COLOR, INK, MUTED, PRIMARY, PRIMARY_DARK, PRIMARY_TINT, TASK_COLOR, serifFont } from "../../lib/constants";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { addDays, formatDuration, startOfWeek, toISO } from "../../lib/dateHelpers";
 import { ghostBtn, modalStyle, overlayStyle } from "../../lib/styles";
 import { EmptyState } from "../shared/Misc";
 import ModalPortal from "../shared/ModalPortal";
 import Confetti from "../shared/Confetti";
-import GradientBlobs from "../shared/GradientBlobs";
 
-// Same reflective-moment treatment as onboarding's opener (see GradientBlobs) — asked
-// once, every time the review opens, before the stats. Not persisted anywhere: it's a
-// beat to land on before the numbers, not a tracked mood metric.
+// Same reflective-moment treatment as onboarding's opener — asked once, every time the
+// review opens, before the stats. Not persisted anywhere: it's a beat to land on before
+// the numbers, not a tracked mood metric. Flat brand tint, translucent glass cards —
+// no gradient blur, stays in the brand's own colors.
 const MOOD_OPTIONS = ["Pretty good", "Kind of a lot", "Rough one", "Not sure"];
 
 function StatTile({ value, label }) {
@@ -89,19 +89,19 @@ export default function WeeklyReviewModal({ tasks, goals, habits, onClose }) {
   return (
     <ModalPortal>
     <div className="sheet-overlay" style={overlayStyle} onClick={onClose}>
+      <style>{`.mood-card-scroll::-webkit-scrollbar { display: none; }`}</style>
       {isSunday && !moodStep && <Confetti />}
       {moodStep ? (
-        <div className="sheet-surface" style={{ ...modalStyle, background: PAPER_BG, width: 420, maxHeight: "80dvh", overflow: "hidden", position: "relative" }} onClick={(e) => e.stopPropagation()}>
-          <GradientBlobs />
-          <div style={{ position: "relative", padding: "20px 4px 4px" }}>
+        <div className="sheet-surface" style={{ ...modalStyle, background: PRIMARY_TINT, width: 420, maxHeight: "80dvh", overflow: "hidden", position: "relative" }} onClick={(e) => e.stopPropagation()}>
+          <div style={{ padding: "20px 4px 4px" }}>
             <div style={{ fontSize: 11, letterSpacing: "0.06em", color: MUTED, marginBottom: 10 }}>WEEKLY REVIEW</div>
             <div style={{ fontFamily: serifFont, fontStyle: "italic", fontWeight: 500, fontSize: 26, color: INK, letterSpacing: -0.3, lineHeight: 1.2, marginBottom: 22 }}>How was your week?</div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 6 }}>
+            <div className="mood-card-scroll" style={{ display: "flex", gap: 10, overflowX: "auto", scrollSnapType: "x mandatory", margin: "0 -4px", padding: "2px 4px 8px", scrollbarWidth: "none" }}>
               {MOOD_OPTIONS.map((m) => (
                 <button
                   key={m}
                   onClick={() => setMoodStep(false)}
-                  style={{ textAlign: "left", padding: "13px 16px", borderRadius: 16, fontSize: 14, fontWeight: 600, border: "none", background: "rgba(255,255,255,0.55)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", color: INK, cursor: "pointer" }}
+                  style={{ textAlign: "left", display: "flex", alignItems: "flex-end", flexShrink: 0, scrollSnapAlign: "start", width: 120, height: 150, padding: 14, borderRadius: 18, fontSize: 14, fontWeight: 500, border: "none", background: "rgba(255,255,255,0.6)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", color: INK, cursor: "pointer" }}
                 >
                   {m}
                 </button>
