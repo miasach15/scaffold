@@ -48,7 +48,6 @@ export default function EducationView({
   const [subject, setSubject] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [dueTime, setDueTime] = useState(""); // optional — a test or assignment due at a specific time shows timed on Calendar instead of in the all-day row
-  const [flexible, setFlexible] = useState(false); // "this deadline can move if it needs to" — softens its urgency instead of a fixed one's
   const [workMode, setWorkMode] = useState("days"); // "days" (pick a count) or "everyday"
   const [workDays, setWorkDays] = useState(3);
   const [startFrom, setStartFrom] = useState("today"); // "today" or "tomorrow" — only matters in "every day" mode
@@ -94,7 +93,7 @@ export default function EducationView({
   };
 
   const resetAddForm = () => {
-    setTitle(""); setDueDate(""); setDueTime(""); setAssignmentDetails(""); setAddError(null); setShowAddForm(false); setFlexible(false); setAddingNewSubject(false);
+    setTitle(""); setDueDate(""); setDueTime(""); setAssignmentDetails(""); setAddError(null); setShowAddForm(false); setAddingNewSubject(false);
   };
 
   const schedulable = type === "Assignment" || type === "Assessment";
@@ -216,7 +215,7 @@ export default function EducationView({
       setPendingPlan({ schedule, repeatValue: "None", items: previewSchedule(schedule) });
       return;
     }
-    onAddEduItem(title.trim(), type, subject, dueDate, dueTime ? timeToDecimal(dueTime) : null, "None", null, flexible);
+    onAddEduItem(title.trim(), type, subject, dueDate, dueTime ? timeToDecimal(dueTime) : null, "None", null, false);
     resetAddForm();
   };
 
@@ -225,7 +224,7 @@ export default function EducationView({
     // previewItems carries whatever the user edited/removed in the modal — used exactly
     // as-is for the first occurrence; if this assignment repeats, later occurrences fall
     // back to auto-computing their own schedule from `schedule` since we only preview one.
-    onAddEduItem(title.trim(), type, subject, dueDate, dueTime ? timeToDecimal(dueTime) : null, pendingPlan.repeatValue, { schedule: pendingPlan.schedule, previewItems: pendingPlan.items }, flexible);
+    onAddEduItem(title.trim(), type, subject, dueDate, dueTime ? timeToDecimal(dueTime) : null, pendingPlan.repeatValue, { schedule: pendingPlan.schedule, previewItems: pendingPlan.items }, false);
     setPendingPlan(null);
     resetAddForm();
   };
@@ -534,10 +533,6 @@ export default function EducationView({
             </div>
           )}
 
-          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: "#4A5568", cursor: "pointer" }}>
-            <input type="checkbox" checked={flexible} onChange={(e) => setFlexible(e.target.checked)} aria-label="This deadline can move if it needs to" />
-            This deadline can move if it needs to
-          </label>
       </div>
       </>
       )}

@@ -377,7 +377,11 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   const visibleUntimed = untimedExpanded
     ? displayUntimed
     : displayUntimed.filter((t) => {
-        const mustShow = !!t.groupId || !!t.carriedOver || (t.date && t.date <= untimedMustShowCutoff);
+        // A goal action's own date is auto-scheduled and can move (see useGoals'
+        // redistributeActionDates) — unlike a real school/task deadline, there's no harm
+        // in collapsing it behind "Show more" past the cap, so it never gets the
+        // due-soon exemption below.
+        const mustShow = !t.isGoalItem && (!!t.groupId || !!t.carriedOver || (t.date && t.date <= untimedMustShowCutoff));
         if (mustShow) { untimedShownCount++; return true; }
         if (untimedShownCount < UNTIMED_VISIBLE_CAP) { untimedShownCount++; return true; }
         return false;
