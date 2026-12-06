@@ -284,11 +284,16 @@ export const FIELD_TINT = "var(--field-tint, #F1F2F6)";
 // A soft, close, neutral lift for the handful of CARD surfaces that need to visibly
 // float above the page (Today's steps, a goal card, the add-goal form) — replaces a
 // hard 1px border, which read as a hairline outline rather than an actually-lifted
-// surface. Kept subtle and colorless (no tinted/blurred glow) so it reads as one
-// calm elevation across every card that uses it, not a separate effect per screen.
-// Zero Y-offset on both layers — an ambient glow all the way around the card, not a
-// drop shadow that only shows up underneath it.
-export const CARD_SHADOW = "0 0 2px rgba(26,26,46,0.05), 0 0 20px rgba(26,26,46,0.07)";
+// surface. Kept subtle and colorless (no tinted/blurred glow) so it reads as one calm
+// elevation across every card that uses it, not a separate effect per screen. A real
+// shadow isn't perfectly symmetric, though — zero offset on both layers (an earlier
+// version of this) reads as a flat halo pasted under the card rather than something
+// actually lifted off the page. A small downward offset, smaller than the blur radius,
+// still wraps the top/sides softly while reading as lit from above like a real shadow
+// would. Any container this renders inside needs real padding to spare — clipping the
+// blur partway through its falloff (not letting it fade all the way to nothing) is what
+// makes a soft shadow look like a hard-edged box instead.
+export const CARD_SHADOW = "0 1px 2px rgba(26,26,46,0.05), 0 4px 14px rgba(26,26,46,0.08)";
 export const INK = "var(--ink, #1A1A2E)";
 export const MUTED = "var(--muted, #6B7280)";
 export const BORDER = "var(--border, #D9D3E6)";

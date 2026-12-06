@@ -620,12 +620,14 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
             anything rendered outside this column's own padding-box edge. The clip boundary
             is the OUTER edge of the padding, not the content edge — so cancelling all of
             this padding with an equal negative margin on the card (as a first attempt did)
-            puts the card right back at that same clip line, and its shadow still gets cut
-            off everywhere except the diagonal corner blur that happens to fall inside the
-            rect. Only partly cancelling it leaves real padding behind as a buffer the
-            shadow can actually bleed into without being clipped. */}
-        <div className="dv-col" style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0, flex: 1, minHeight: 0, overflowY: "auto", padding: "0 18px" }}>
-          <div className="dv-hero" style={{ background: CARD, borderRadius: 18, boxShadow: CARD_SHADOW, padding: "26px 26px 24px", margin: "0 -8px", flexShrink: 0 }}>
+            puts the card right back at that same clip line, and cancelling only PART of it
+            (a second attempt) still isn't enough buffer for the shadow's full blur radius
+            to fade out before hitting the line — either way the blur gets cut off partway
+            through its falloff instead of reaching zero, which reads as a hard edge, not a
+            soft one. CARD_SHADOW's farthest reach is offset+blur (4+14=18px); this leaves
+            22px of real, uncancelled padding as buffer, comfortably past that. */}
+        <div className="dv-col" style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0, flex: 1, minHeight: 0, overflowY: "auto", padding: "0 26px" }}>
+          <div className="dv-hero" style={{ background: CARD, borderRadius: 18, boxShadow: CARD_SHADOW, padding: "26px 26px 24px", margin: "0 -4px", flexShrink: 0 }}>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 16, gap: 10, flexWrap: "wrap" }}>
               <div className="dv-hero-title" style={{ fontFamily: serifFont, fontSize: 29, color: INK, letterSpacing: -0.4 }}>Today's steps</div>
               <div style={{ fontSize: 11.5, color: MUTED, flexShrink: 0 }}>
