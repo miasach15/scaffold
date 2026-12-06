@@ -235,15 +235,12 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   // after. Events are fixed appointments, not something to act on, so they're kept as
   // their own list below the tasks rather than interleaved by time with them.
   const todaysTimedTasks = tasks.filter((t) => t.date === todayISO && t.start != null && !t.done && !t.groupId && !t.eduId).sort((a, b) => a.start - b.start);
-  // A "break it down" project always collapses to ONE row here — the earliest step
-  // that's still undone, whether that step's own work day is today or has already
-  // slipped by — never two rows for the same project because a later step also
-  // happens to be scheduled for today. Same collapsing Tasks' Today section gives it,
-  // including showing the row the whole time the project is active (not just once its
-  // next step's own work day arrives) — this used to only check due-today/overdue,
-  // which meant a breakdown you were actively working on could show on Tasks' Today
-  // glance but disappear entirely from here until its next step's day actually came
-  // around, the two pages disagreeing on both what's there and what order it's in.
+  // A "break it down" project collapses to ONE row here — same as an Education work
+  // session below (eduSessionItems) — and only once its earliest still-undone step is
+  // actually due today or already overdue, never days ahead of its own scheduled work
+  // day. Before, this showed the project's next step every single day it was active,
+  // regardless of that step's own date — which read as "why is this here, it's not due
+  // until Friday" the moment you checked the breakdown's own per-step dates on Tasks.
   const activeGroupSteps = {};
   tasks.forEach((t) => {
     if (!t.groupId || t.done) return;
@@ -254,7 +251,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
       const sorted = steps.slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
       return { next: sorted[0], otherSteps: sorted.slice(1) };
     })
-    .filter(({ next }) => !!next)
+    .filter(({ next }) => !!next && !!next.date && next.date <= todayISO)
     // Which STEP is next is picked by its own work day (just above) — but the row
     // itself normally sorts/shows a badge for the project's overall due date instead,
     // same as eduSessionItems below, so both land by how urgent the real deadline

@@ -97,16 +97,16 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
       // App.jsx's addEduItem uses for Education work sessions). Starts from each step's OWN
       // minutes estimate (see generate-task-plan) rather than one flat number for all of them.
       // When there isn't enough runway before it's due to give every step its own day,
-      // distributeDatesByLoad packs more than one onto the same date — that day's duration
-      // is the SUM of everything actually packed onto it (real work doesn't shrink just
-      // because it landed on a shared day), capped at the same 90-minute ceiling a single
-      // step gets. Nobody's sitting down for 2+ hours on one task in one evening just
-      // because the calendar was tight that week — past the cap it's "this day is
-      // genuinely packed," not "schedule a 3-hour block."
+      // distributeDatesByLoad packs more than one onto the same date instead — several
+      // small steps sharing a day (shown as one row with its little steps listed as
+      // notes, see groupItemsByDate below) reads as an approachable bundle, not an
+      // overflow to avoid. That day's duration is the SUM of everything actually packed
+      // onto it, capped at 90 minutes — about two steps' worth at most, never "this one
+      // day got a 3-hour block."
       const dateCounts = {};
       dates.forEach((d) => { dateCounts[d] = (dateCounts[d] || 0) + 1; });
       const singleIdxs = dates.map((_, i) => i).filter((i) => dateCounts[dates[i]] === 1);
-      const singleMinutes = sessionMinutesByLoad(singleIdxs.map((i) => dates[i]), tasks, events, singleIdxs.map((i) => stepMinutes[i]), { min: 45, max: 90 });
+      const singleMinutes = sessionMinutesByLoad(singleIdxs.map((i) => dates[i]), tasks, events, singleIdxs.map((i) => stepMinutes[i]), { min: 20, max: 45 });
       const minutesByDate = {};
       singleIdxs.forEach((i, j) => { minutesByDate[dates[i]] = singleMinutes[j]; });
       dates.forEach((d, i) => {

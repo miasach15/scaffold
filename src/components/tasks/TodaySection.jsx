@@ -160,13 +160,15 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
 
   // A "break it down" task always has 2+ steps (a single-step breakdown never gets
   // grouped in the first place — see confirmPlan), so every group here genuinely has
-  // "multiple subtasks" and stays bold the whole time it's active, not just near its due
-  // date. Shown as one row for the whole project; checking it off completes the earliest
-  // remaining step, and the sublabel names what that step is. Snoozing pushes just that
-  // next step's work day forward, not the project's own due date. Finishing the LAST
-  // step doesn't yank the whole project off the list either — same justDone carry-over
-  // every other row gets, so it lingers here, checked and struck through, for the rest
-  // of the session instead of vanishing the instant it's complete.
+  // "multiple subtasks." Shown as one row for the whole project, same as an Education
+  // work session above (eduSessionItems) — only once its earliest still-undone step is
+  // actually due today or already overdue, not days ahead of that step's own scheduled
+  // work day. Checking it off completes the earliest remaining step, and the sublabel
+  // names what that step is. Snoozing pushes just that next step's work day forward, not
+  // the project's own due date. Finishing the LAST step doesn't yank the whole project
+  // off the list either — same justDone carry-over every other row gets, so it lingers
+  // here, checked and struck through, for the rest of the session instead of vanishing
+  // the instant it's complete.
   const byGroup = {};
   tasks.forEach((t) => {
     if (!t.groupId) return;
@@ -179,6 +181,7 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
       if (allDone && !justDone.has(`group-${groupId}`)) return null; // finished in an earlier session — stays gone
       const sorted = allSteps.slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
       const next = remaining[0] || sorted[sorted.length - 1];
+      if (!allDone && (!next.date || next.date > todayISO)) return null; // next step isn't due or overdue yet
       const groupTitle = allSteps.find((s) => s.groupTitle)?.groupTitle || next.title;
       const groupDueDate = allSteps.find((s) => s.groupDueDate)?.groupDueDate || null;
       return {
