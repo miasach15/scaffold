@@ -1299,6 +1299,11 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
         }
         @media (max-width: 640px) {
           input, select, textarea { font-size: 16px !important; } /* prevents iOS auto-zoom-on-focus */
+          /* The 44px/32px side padding on .dashboard-wrap is there to clear the desktop
+             sidebar and line Today's steps up with the page title — on a phone the sidebar
+             is a bottom tab bar instead, so that much padding just eats into a screen
+             that's already narrow. Pulled back down to a normal, symmetric margin here. */
+          .dashboard-wrap { padding: 16px !important; }
         }
         @media (prefers-reduced-motion: reduce) {
           *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
