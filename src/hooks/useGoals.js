@@ -517,6 +517,76 @@ export function useGoals(userId, tasks, events) {
     redistributeActionDates().finally(() => localStorage.setItem(key, "1"));
   }, [loading, userId, goals, redistributeActionDates]);
 
+  // An action that slips past its own due date without being done shouldn't just sit
+  // "overdue" against a date that's already gone — the milestone it belongs to gets its
+  // own due date pushed out (same spaceMilestonesForActions cascade setMilestoneDueDate
+  // and the one-time redistribute above both already use) so the plan reflects reality
+  // instead of leaving the day stuck in the past. Scoped to only the goal(s) that actually
+  // have something overdue — not every load, and not every goal — so a goal that's on
+  // track never has its dates needlessly reshuffled just because a different goal slipped.
+  // spaceMilestonesForActions only ever pushes forward (there's no ceiling on the future),
+  // so it always finds room without creating a new collision — nothing extra needed here
+  // to guarantee that.
+  const catchUpInFlightRef = useRef(false);
+  useEffect(() => {
+    if (loading || !userId || catchUpInFlightRef.current) return;
+    const todayISO = toISO(new Date());
+    const overdueGoalIds = new Set(
+      goals
+        .filter((g) => g.milestones.some((m) => m.actions.some((a) => !a.done && a.dueDate && a.dueDate < todayISO)))
+        .map((g) => g.id)
+    );
+    if (overdueGoalIds.size === 0) return;
+    catchUpInFlightRef.current = true;
+    (async () => {
+      const dateForAction = new Map();
+      const milestoneDateFor = new Map();
+      const settled = [];
+      const otherGoalsLoad = goalActionLoad(goals.filter((g) => !overdueGoalIds.has(g.id)));
+      goals.filter((g) => overdueGoalIds.has(g.id)).forEach((g) => {
+        const orderedMilestones = g.milestones.filter((m) => m.dueDate).slice().sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+        const spacedDueDates = spaceMilestonesForActions(
+          todayISO,
+          orderedMilestones.map((m) => ({ dueDate: m.dueDate, activeCount: m.actions.filter((a) => !a.done).length }))
+        );
+        let previousDue = null;
+        orderedMilestones.forEach((m, i) => {
+          const dueDate = spacedDueDates[i];
+          if (dueDate !== m.dueDate) milestoneDateFor.set(m.id, dueDate);
+          const active = m.actions.filter((a) => !a.done);
+          if (active.length === 0) { previousDue = dueDate; return; }
+          const startISO = milestoneWindowStart(todayISO, dueDate, previousDue ? [previousDue] : []);
+          const lastWorkDay = dayBefore(dueDate);
+          const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
+          const weights = active.map((a) => a.daysNeeded || 1);
+          const autoDates = distributeDatesByLoad(startISO, endISO, active.length, [...tasks, ...otherGoalsLoad, ...settled], events, null, weights);
+          active.forEach((a, i2) => {
+            dateForAction.set(a.id, autoDates[i2]);
+            settled.push({ date: autoDates[i2], duration: 30 });
+          });
+          previousDue = dueDate;
+        });
+      });
+
+      if (dateForAction.size > 0 || milestoneDateFor.size > 0) {
+        setGoals((gs) => gs.map((g) => (!overdueGoalIds.has(g.id) ? g : {
+          ...g,
+          milestones: g.milestones.map((m) => ({
+            ...m,
+            dueDate: milestoneDateFor.get(m.id) ?? m.dueDate,
+            actions: m.actions.map((a) => (dateForAction.has(a.id) ? { ...a, dueDate: dateForAction.get(a.id) } : a)),
+          })),
+        })));
+        const results = await Promise.all([
+          ...Array.from(dateForAction, ([actionId, d]) => supabase.from("goal_actions").update({ due_date: d }).eq("id", actionId)),
+          ...Array.from(milestoneDateFor, ([milestoneId, d]) => supabase.from("milestones").update({ due_date: d }).eq("id", milestoneId)),
+        ]);
+        const firstError = results.find((r) => r.error)?.error;
+        if (firstError) fail("catch-up redistribute", firstError);
+      }
+    })().finally(() => { catchUpInFlightRef.current = false; });
+  }, [loading, userId, goals, tasks, events]);
+
   // See useTasks' renameCategoryEverywhere — carries every goal already tagged with the
   // old category name over to the new one.
   const renameCategoryEverywhere = useCallback(async (oldKey, newKey) => {
