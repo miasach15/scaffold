@@ -6,29 +6,41 @@ import FreehandIcon from "../shared/FreehandIcon";
 
 // Each step explains what Scaffold actually DOES for you rather than walking through
 // pages one by one (the old 11-step version was a page-by-page tour and read like a
-// feature list, not the reason the app exists). A step uses either `icon` (a FreehandIcon
-// name — the hand-drawn set) or `lucideIcon` (a plain lucide-react component), never both;
-// only the "install it" step below needs the latter, since no freehand phone/desktop
-// icon exists in that set.
+// feature list, not the reason the app exists). Written to be understood by someone
+// seeing the app for the very first time, with no assumed context: plain words, short
+// sentences, and the exact button/page name to look for, not a clever one-liner that
+// only makes sense once you already know what the feature does. A step uses either
+// `icon` (a FreehandIcon name — the hand-drawn set) or `lucideIcon` (a plain lucide-react
+// component), never both; only the "install it" step below needs the latter, since no
+// freehand phone/desktop icon exists in that set.
 const STEPS = [
   {
-    view: "dashboard", title: "Capture everything", icon: "notes-add",
-    bullets: ["Brain dump catches anything on your mind, right now. Sort it out later."],
+    view: "dashboard", title: "Write down anything on your mind", icon: "notes-add",
+    bullets: [
+      "See the \"Brain dump\" button on your Dashboard? Tap it any time you think of something — a task, an idea, anything.",
+      "You don't have to figure out where it goes right away. You can sort it out later.",
+    ],
   },
   {
-    view: "education", title: "Scaffold breaks it down", icon: "stairs-ascend",
-    bullets: ["Add a test or assignment here with its due date. We split it into smaller steps for you."],
+    view: "education", title: "We'll turn homework into small steps", icon: "stairs-ascend",
+    bullets: [
+      "Go to the School page and add a test or assignment, with its due date.",
+      "Scaffold automatically splits it into smaller steps and spreads them across your days, so you're never cramming everything at once.",
+    ],
   },
   {
-    view: "calendar", title: "Your workload, realistically placed", icon: "calendar-grid",
-    bullets: ["Work spreads across days based on how busy you already are. Never piled on top."],
+    view: "calendar", title: "Check the Calendar to see your days", icon: "calendar-grid",
+    bullets: [
+      "Everything you have to do gets placed on a specific day for you.",
+      "It looks at how busy each day already is, so new work never gets piled on top of what you're already doing.",
+    ],
   },
   {
-    view: "tasks", title: "Ask \"What should I do now?\"", icon: "creativity-idea-bulb",
-    bullets: ["Stuck? One tap picks your next task."],
+    view: "tasks", title: "Not sure what to do? Just ask", icon: "creativity-idea-bulb",
+    bullets: ["On the Tasks page, tap the button that says \"What should I do right now?\" and Scaffold picks one task for you to start."],
   },
   {
-    view: "dashboard", title: "Make it its own app", lucideIcon: MonitorSmartphone,
+    view: "dashboard", title: "Put Scaffold on your home screen", lucideIcon: MonitorSmartphone,
     bullets: [
       "iPhone: Safari → Share → \"Add to Home Screen.\"",
       "Android: Chrome → ⋮ menu → \"Add to Home screen.\"",
@@ -36,13 +48,13 @@ const STEPS = [
     ],
   },
   {
-    view: "dashboard", title: "One more thing worth doing now", icon: "alert-alarm-bell",
-    bullets: ["Turn on reminders in Settings (the glowing gear icon) — nudges even when the app's closed."],
+    view: "dashboard", title: "Turn on reminders", icon: "alert-alarm-bell",
+    bullets: ["Tap the gear icon (it's glowing right now) to open Settings, then turn on notifications. You'll get a reminder even when the app is closed."],
     spotlightTarget: "nav-settings",
   },
   {
-    view: "dashboard", title: "Something's off, or you've got an idea?", icon: "notes-book",
-    bullets: ["Send feedback anytime from that glowing speech-bubble icon. Fully anonymous."],
+    view: "dashboard", title: "Something wrong, or an idea for us?", icon: "notes-book",
+    bullets: ["Tap the speech-bubble icon (it's glowing right now) any time to tell us. It's completely anonymous, and we read every message."],
     spotlightTarget: "nav-feedback",
   },
 ];
