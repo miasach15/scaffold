@@ -169,9 +169,11 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   const [view, setView] = useState("dashboard");
   useUsageTracking(userId, view);
   const { addFeedback } = useFeedback();
-  // Set right after onboarding finishes (see completeOnboarding) — Dashboard reads this
-  // once to auto-open Brain Dump the first time it's reached, then clears it, so it
-  // never pops open again on later visits.
+  // Set once the whole first-time guided setup (tour → Settings → events → schoolwork,
+  // see postTourStep) actually lands on Dashboard — never during the tour itself, since
+  // the tour's own "dashboard" steps would otherwise pop Brain Dump open on top of it.
+  // Dashboard reads this once to auto-open Brain Dump, then clears it, so it never pops
+  // open again on later visits.
   const [autoOpenBrainDump, setAutoOpenBrainDump] = useState(false);
   // On a Sunday, the current Mon-Sun week is basically over — landing on it by default
   // shows six days already in the past and hides tomorrow's fresh Monday entirely. Jump
@@ -797,11 +799,9 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   const completeOnboarding = async (answers) => {
     await updateProfile({ name: answers.name, categoryKeys: answers.categoryKeys, workStyle: answers.workStyle, educationCategory: answers.educationCategory, onboarded: true });
     if (answers.habitPicks.length > 0) await addHabitsBulk(answers.habitPicks);
-    // Straight into the two things the "Up next" screen just showed: land on Calendar
-    // to add scheduled events first, then Brain Dump auto-opens the first time Dashboard
-    // is reached (see autoOpenBrainDump).
-    setView("calendar");
-    setAutoOpenBrainDump(true);
+    // The tour effect (watching profile.onboarded && !tourSeen) picks up from here on its
+    // own — it opens as soon as profile updates above, and drives view/Settings/events/
+    // schoolwork itself (see postTourStep). Nothing else to kick off here.
   };
 
   // "following" (repeating edu items with no stored series id) is already expanded into
@@ -1484,7 +1484,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
         {view === "education" && postTourStep === "schoolwork" && (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", background: SURFACE, borderRadius: 14, padding: "14px 18px", marginBottom: 16 }}>
             <div style={{ fontSize: 13.5, color: INK }}>Add any upcoming schoolwork — assignments, tests, anything due soon.</div>
-            <button onClick={() => { setPostTourStep(null); setView("dashboard"); }} style={primaryBtn}>Done</button>
+            <button onClick={() => { setPostTourStep(null); setView("dashboard"); setAutoOpenBrainDump(true); }} style={primaryBtn}>Done</button>
           </div>
         )}
         {view === "education" && (

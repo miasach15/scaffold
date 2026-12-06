@@ -485,8 +485,8 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
     ? tasks.filter((t) => !t.done && t.date && t.date > todayISO && (t.groupId || t.eduId)).sort((a, b) => a.date.localeCompare(b.date))[0] || null
     : null;
   const [showBrainDump, setShowBrainDump] = useState(false);
-  // Right after onboarding, the very first Dashboard visit opens Brain Dump on its own —
-  // the second of the two "Up next" steps the onboarding Done screen just promised.
+  // Once the whole first-time guided setup finishes (tour, then Settings, events,
+  // schoolwork — see App.jsx's postTourStep), landing here opens Brain Dump on its own.
   useEffect(() => {
     if (autoOpenBrainDump) {
       setShowBrainDump(true);
