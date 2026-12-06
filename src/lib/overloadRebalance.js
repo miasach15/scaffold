@@ -21,15 +21,22 @@ function loadByDate(tasks, events, todayISO) {
 
 // Pure planning pass, no side effects or Supabase calls — given everything currently
 // scheduled and a per-day capacity (minutes, from the student's own usable-window
-// setting), finds any day over capacity and, if a flexible breakdown session (part of a
-// "break it down" group or an Education work session — never a fixed-time task or a
-// one-off with its own real due date) sits on it, works out whether moving ONE such
-// session to a lighter day — still within its own allowed window, today through the day
-// before its real deadline — would actually help. Only plans the move if a genuinely
-// lighter day exists there; otherwise leaves it put rather than forcing a shuffle that
-// doesn't help anyone. Plans at most one move per overloaded day per call — call again
-// after applying (the reactive effect in App.jsx does, since it re-runs whenever tasks
-// change) to keep resolving a day that's still over after one move.
+// setting), finds any day over capacity and, if an Education work session (never a
+// fixed-time task, a one-off with its own real due date, or a "break it down" task's own
+// step — see below) sits on it, works out whether moving ONE such session to a lighter
+// day — still within its own allowed window, today through the day before its real
+// deadline — would actually help. Only plans the move if a genuinely lighter day exists
+// there; otherwise leaves it put rather than forcing a shuffle that doesn't help anyone.
+// Plans at most one move per overloaded day per call — call again after applying (the
+// reactive effect in App.jsx does, since it re-runs whenever tasks change) to keep
+// resolving a day that's still over after one move.
+//
+// A plain Task's own "break it down" steps (tasks.groupId) are NOT eligible here, even
+// though they used to be — once a step is scheduled on a specific day (by the breakdown
+// itself, or by hand), it stays there even if the day later gets busy. Silently bumping
+// it elsewhere read as the app losing track of its own plan, not as helpful
+// load-balancing; Education's own work sessions keep this behavior since that's a
+// separate, already-working system.
 export function planOverloadRebalance(tasks, events, eduItems, capacityMinutes, todayISO, manualPins) {
   if (!capacityMinutes || capacityMinutes <= 0) return [];
   const load = loadByDate(tasks, events, todayISO);
@@ -40,18 +47,18 @@ export function planOverloadRebalance(tasks, events, eduItems, capacityMinutes, 
     if (load[date] <= capacityMinutes) continue;
 
     // Never move a session off the one day it's guaranteed to be on — the day right
-    // before its own deadline (see assessmentStudyDates' and Homework's "always the
-    // night before, no matter what" rules elsewhere). Without this, a crowded calendar
-    // could silently bump that mandatory last session to some other day, breaking that
-    // guarantee the moment it actually mattered. Also never move one sitting exactly
-    // where someone just manually put it (see App.jsx's setTaskDateManual) — this pass
-    // reruns on every task change, including the change a manual edit itself just made,
-    // so without this a deliberately-chosen day it is picked immediately bumps it
-    // right back off, reading as the date silently correcting itself to something else.
+    // before its own deadline (see assessmentStudyDates' "always the night before, no
+    // matter what" rule elsewhere). Without this, a crowded calendar could silently bump
+    // that mandatory last session to some other day, breaking that guarantee the moment
+    // it actually mattered. Also never move one sitting exactly where someone just
+    // manually put it (see App.jsx's setTaskDateManual) — this pass reruns on every task
+    // change, including the change a manual edit itself just made, so without this a
+    // deliberately-chosen day it is picked immediately bumps it right back off, reading
+    // as the date silently correcting itself to something else.
     const movable = (tasks || []).filter((t) => {
-      if (!(t.date === date && !t.done && t.start == null && (t.groupId || t.eduId))) return false;
+      if (!(t.date === date && !t.done && t.start == null && t.eduId)) return false;
       if (manualPins && manualPins.get(t.id) === t.date) return false;
-      const deadline = t.groupDueDate || (t.eduId ? eduDueById.get(t.eduId) : null);
+      const deadline = eduDueById.get(t.eduId);
       return !deadline || t.date !== dayBefore(deadline);
     });
     if (movable.length === 0) continue;
@@ -60,15 +67,15 @@ export function planOverloadRebalance(tasks, events, eduItems, capacityMinutes, 
     // the day back under capacity than several small ones.
     movable.sort((a, b) => (b.duration ?? 30) - (a.duration ?? 30));
     const session = movable[0];
-    const deadline = session.groupDueDate || (session.eduId ? eduDueById.get(session.eduId) : null);
+    const deadline = eduDueById.get(session.eduId);
     const lastWorkDay = deadline ? dayBefore(deadline) : toISO(addDays(parseISO(todayISO), 14));
     if (lastWorkDay < todayISO) continue; // the deadline's basically now — nowhere left to move it to
 
-    // Other sessions for this same breakdown/assignment already occupy their own days —
-    // never land two sessions for the same thing on the same day.
+    // Other sessions for this same assignment already occupy their own days — never
+    // land two sessions for the same thing on the same day.
     const occupied = new Set(
       (tasks || [])
-        .filter((t) => t.id !== session.id && !t.done && ((session.groupId && t.groupId === session.groupId) || (session.eduId && t.eduId === session.eduId)))
+        .filter((t) => t.id !== session.id && !t.done && t.eduId === session.eduId)
         .map((t) => t.date)
     );
 

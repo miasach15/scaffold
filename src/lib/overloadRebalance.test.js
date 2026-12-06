@@ -34,12 +34,22 @@ describe("planOverloadRebalance — never moves the mandatory day-before-deadlin
     expect(ops).toEqual([]);
   });
 
-  it("still moves an ordinary group session that happens to be overloaded (unchanged pre-existing behavior)", () => {
+  it("never moves a plain task's own 'break it down' step, even when its day is overloaded", () => {
     const tasks = [
       { id: "a", date: "2026-09-15", duration: 90, done: false, start: null, groupId: "g1", groupDueDate: "2026-09-25" },
       { id: "busy", date: "2026-09-15", duration: 500, done: false, start: null }, // unrelated, just fills the day
     ];
     const ops = planOverloadRebalance(tasks, [], [], 400, "2026-09-10");
+    expect(ops).toEqual([]);
+  });
+
+  it("still moves an ordinary edu work session that happens to be overloaded (unchanged pre-existing behavior)", () => {
+    const tasks = [
+      { id: "a", date: "2026-09-15", duration: 90, done: false, start: null, eduId: "e1" },
+      { id: "busy", date: "2026-09-15", duration: 500, done: false, start: null }, // unrelated, just fills the day
+    ];
+    const eduItems = [{ id: "e1", dueDate: "2026-09-25" }];
+    const ops = planOverloadRebalance(tasks, [], eduItems, 400, "2026-09-10");
     expect(ops.length).toBe(1);
     expect(ops[0].taskId).toBe("a");
     expect(ops[0].toDate).not.toBe("2026-09-15");
@@ -47,22 +57,24 @@ describe("planOverloadRebalance — never moves the mandatory day-before-deadlin
 
   it("never moves a session sitting exactly where someone just manually dated it", () => {
     const tasks = [
-      { id: "a", date: "2026-09-15", duration: 90, done: false, start: null, groupId: "g1", groupDueDate: "2026-09-25" },
+      { id: "a", date: "2026-09-15", duration: 90, done: false, start: null, eduId: "e1" },
       { id: "busy", date: "2026-09-15", duration: 500, done: false, start: null },
     ];
+    const eduItems = [{ id: "e1", dueDate: "2026-09-25" }];
     const manualPins = new Map([["a", "2026-09-15"]]);
-    const ops = planOverloadRebalance(tasks, [], [], 400, "2026-09-10", manualPins);
+    const ops = planOverloadRebalance(tasks, [], eduItems, 400, "2026-09-10", manualPins);
     expect(ops).toEqual([]);
   });
 
   it("still moves it once it's no longer sitting on the pinned date (pin only protects that exact day)", () => {
     const tasks = [
-      { id: "a", date: "2026-09-16", duration: 90, done: false, start: null, groupId: "g1", groupDueDate: "2026-09-25" },
+      { id: "a", date: "2026-09-16", duration: 90, done: false, start: null, eduId: "e1" },
       { id: "busy", date: "2026-09-16", duration: 500, done: false, start: null },
     ];
+    const eduItems = [{ id: "e1", dueDate: "2026-09-25" }];
     // Pin remembers an older date that no longer matches where the task actually is.
     const manualPins = new Map([["a", "2026-09-15"]]);
-    const ops = planOverloadRebalance(tasks, [], [], 400, "2026-09-10", manualPins);
+    const ops = planOverloadRebalance(tasks, [], eduItems, 400, "2026-09-10", manualPins);
     expect(ops.some((op) => op.taskId === "a")).toBe(true);
   });
 
@@ -71,10 +83,11 @@ describe("planOverloadRebalance — never moves the mandatory day-before-deadlin
     // window — but the overloaded session is on 09-15. It should only ever move
     // FORWARD from 09-15, never back to the emptier day behind it.
     const tasks = [
-      { id: "a", date: "2026-09-15", duration: 90, done: false, start: null, groupId: "g1", groupDueDate: "2026-09-25" },
+      { id: "a", date: "2026-09-15", duration: 90, done: false, start: null, eduId: "e1" },
       { id: "busy", date: "2026-09-15", duration: 500, done: false, start: null },
     ];
-    const ops = planOverloadRebalance(tasks, [], [], 400, "2026-09-10");
+    const eduItems = [{ id: "e1", dueDate: "2026-09-25" }];
+    const ops = planOverloadRebalance(tasks, [], eduItems, 400, "2026-09-10");
     expect(ops.length).toBe(1);
     expect(ops[0].toDate >= "2026-09-15").toBe(true);
   });

@@ -271,9 +271,10 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   // actually change, not just at midnight. Capacity is the same usable-window math
   // "What now?"/Dashboard already use (profile's start/end hours minus the after-school
   // buffer), converted to minutes. Silent by design, same as the reflow — it only ever
-  // moves a FLEXIBLE work/study session (never a fixed-time task or a one-off with its
-  // own real due date), and only when a genuinely lighter day actually exists to move it
-  // to, so it never just shuffles the problem around.
+  // moves an Education work session (never a fixed-time task, a one-off with its own
+  // real due date, or a plain task's own "break it down" step — see overloadRebalance.js
+  // for why those stay put once scheduled), and only when a genuinely lighter day
+  // actually exists to move it to, so it never just shuffles the problem around.
   const eventsRef = useRef(events);
   useEffect(() => { eventsRef.current = events; }, [events]);
   // Which task was just put on which day by the person themselves (clicking a date
