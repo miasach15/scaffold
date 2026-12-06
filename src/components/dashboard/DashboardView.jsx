@@ -15,6 +15,7 @@ import Checkbox from "../shared/Checkbox";
 import { EmptyState } from "../shared/Misc";
 import FreehandIcon from "../shared/FreehandIcon";
 import BrainDumpModal from "./BrainDumpModal";
+import GettingStartedModal from "./GettingStartedModal";
 import WorkTitle from "../shared/WorkTitle";
 import StrikeThrough from "../shared/StrikeThrough";
 import StepNotes from "../shared/StepNotes";
@@ -50,7 +51,7 @@ function greeting() {
   return "Good evening";
 }
 
-export default function DashboardView({ profile, events, tasks, habits, eduItems, loading, onSetHabitDone, onToggleDone, setView, onSelectDay, onStartFocus, onAddTask, onPushTomorrow, onReorderTasks, autoOpenBrainDump, onAutoOpenBrainDumpHandled, hasActiveFocusSession, focusSlotRef, onCheckOffStep, onCheckOffNoteStep, onOpenWhatsInTheWay, goalActionChips, goalMilestoneChips, onToggleGoalChip }) {
+export default function DashboardView({ profile, events, tasks, habits, eduItems, goals, loading, onSetHabitDone, onToggleDone, setView, onSelectDay, onStartFocus, onAddTask, onPushTomorrow, onReorderTasks, autoOpenBrainDump, onAutoOpenBrainDumpHandled, hasActiveFocusSession, focusSlotRef, onCheckOffStep, onCheckOffNoteStep, onOpenWhatsInTheWay, goalActionChips, goalMilestoneChips, onToggleGoalChip }) {
   const CATEGORY_COLORS = useCategoryColors();
   // Reordering "Anytime today" uses pointer events, not native HTML5 drag-and-drop —
   // native drag doesn't work at all on touch in most mobile browsers, and gives no
@@ -498,6 +499,15 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
     }
   }, [autoOpenBrainDump, onAutoOpenBrainDumpHandled]);
 
+  // Nothing in Tasks or Goals yet (habits/events/schoolwork don't count — those have
+  // their own places to start) leaves no obvious first move, so this asks directly
+  // instead of leaving it to be discovered in the nav. "Maybe later" (or adding either
+  // one) dismisses it for the rest of the session — it isn't meant to nag on every
+  // visit, just the ones where there's truly nothing to work from yet.
+  const [dismissedGettingStarted, setDismissedGettingStarted] = useState(false);
+  const hasNoTasksOrGoals = tasks.length === 0 && (goals || []).length === 0;
+  const showGettingStarted = hasNoTasksOrGoals && !dismissedGettingStarted && !loading;
+
   const firstName = (profile?.name || "").trim().split(" ")[0];
 
   // Tasks/events/habits/eduItems each fetch independently of the profile that already
@@ -592,6 +602,14 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
           events={events}
           educationCategory={profile?.educationCategory}
           onGoToEducation={() => { setShowBrainDump(false); setView("education"); }}
+        />
+      )}
+
+      {showGettingStarted && (
+        <GettingStartedModal
+          onPickTask={() => { setDismissedGettingStarted(true); setView("tasks"); }}
+          onPickGoal={() => { setDismissedGettingStarted(true); setView("goals"); }}
+          onDismiss={() => setDismissedGettingStarted(true)}
         />
       )}
 
