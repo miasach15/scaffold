@@ -168,14 +168,19 @@ function contrastRatio(hexA, hexB) {
   const lighter = Math.max(a, b), darker = Math.min(a, b);
   return (lighter + 0.05) / (darker + 0.05);
 }
-// A filled block/button (background: PRIMARY_DARK, the user's own accent) used to always
-// get cream text ("always cream text, true color" — see git history) — fine for most
-// presets, but several (Beige #F4E3CB, Amber, Pink, Peach, Lilac...) are themselves nearly
-// as light as the cream text, so the label all but disappears. Picks whichever of
-// INK/PAPER_BG actually contrasts more against the given fill, instead of assuming cream
-// always wins — the preset's own hue is untouched either way, only the label adapts.
+// A filled block/button (background: PRIMARY_DARK, the user's own accent) always gets
+// cream text by deliberate past decision ("always cream text, true color," confirmed via
+// a direct side-by-side of Sky and Coral — see git history) and that stays the default
+// here: picking "whichever of ink/cream has strictly more contrast" was tried and wrong —
+// ink technically out-contrasts cream against Sky (#8C99DB) too, but cream is what was
+// actually chosen and looks right there. Only override to ink when cream is genuinely
+// unreadable (Beige #F4E3CB, Amber #FFD693 — both nearly as light as the cream text
+// itself), not merely "less than ideal" — the threshold sits between Amber's contrast
+// against cream (~1.35) and Coral's (~1.97, confirmed fine), so Coral/Sky/Pink/Peach/
+// Lilac/Slate/Teal/the rest keep their established cream label untouched.
+const MIN_CREAM_CONTRAST = 1.6;
 export function textColorForFill(hex) {
-  return contrastRatio(hex, "#1A1A2E") >= contrastRatio(hex, "#FDFCFB") ? "#1A1A2E" : "#FDFCFB";
+  return contrastRatio(hex, "#FDFCFB") < MIN_CREAM_CONTRAST ? "#1A1A2E" : "#FDFCFB";
 }
 // A preset swatch is hand-picked to already read clearly as text/an icon/a checkbox
 // fill, but a custom color (picked from a raw color wheel, see resolveTheme/
