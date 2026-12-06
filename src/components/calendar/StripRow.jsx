@@ -1,4 +1,4 @@
-import { TONE } from "../../lib/constants";
+import { BORDER, INK, MUTED, PRIMARY_TINT, SURFACE, TONE } from "../../lib/constants";
 import { chipBelongsOnDay, getLocalToday, toISO } from "../../lib/dateHelpers";
 
 // rollOverdueToToday: an overdue, still-not-done goal/Education item stops showing on
@@ -15,10 +15,10 @@ export default function StripRow({ label, days, chips, chipStyle, chipLabel, onC
   return (
     <div style={{
       display: "grid", gridTemplateColumns: `56px repeat(${days.length}, minmax(0, 1fr))`,
-      borderBottom: emphasis ? "1.5px solid #E5E9ED" : "1px solid #EDEDED", minHeight: emphasis ? 54 : 28,
-      background: emphasis ? "#FAFAFC" : "transparent",
+      borderBottom: `${emphasis ? 1.5 : 1}px solid ${BORDER}`, minHeight: emphasis ? 54 : 28,
+      background: emphasis ? SURFACE : "transparent",
     }}>
-      <div style={{ fontSize: emphasis ? 12 : 10, color: emphasis ? "#4A5568" : "#9CA3AF", padding: "8px 6px", textAlign: "right", fontWeight: 700 }}>{label}</div>
+      <div style={{ fontSize: emphasis ? 12 : 10, color: emphasis ? INK : MUTED, padding: "8px 6px", textAlign: "right", fontWeight: 700 }}>{label}</div>
       {days.map((d) => {
         const iso = toISO(d);
         const dayChips = chips.filter((c) => chipBelongsOnDay(c, iso, todayISO, rollOverdueToToday));
@@ -28,9 +28,9 @@ export default function StripRow({ label, days, chips, chipStyle, chipLabel, onC
             data-drop-iso={onDropItem ? iso : undefined}
             onClick={onAddClick ? () => onAddClick(iso) : undefined}
             style={{
-              borderLeft: "1px solid #F4F6F8", padding: emphasis ? "5px" : "3px", display: "flex", flexDirection: "column", gap: emphasis ? 4 : 3,
+              borderLeft: `1px solid ${BORDER}`, padding: emphasis ? "5px" : "3px", display: "flex", flexDirection: "column", gap: emphasis ? 4 : 3,
               cursor: onAddClick ? "pointer" : undefined, minWidth: 0,
-              background: drag && drag.overIso === iso && drag.overHour == null ? "#EEF1FB" : undefined,
+              background: drag && drag.overIso === iso && drag.overHour == null ? PRIMARY_TINT : undefined,
             }}
           >
             {dayChips.map((c) => {
@@ -44,9 +44,9 @@ export default function StripRow({ label, days, chips, chipStyle, chipLabel, onC
               // and done with" immediately.
               const style = {
                 fontSize: emphasis ? 11.5 : 10.5, textAlign: "left", padding: emphasis ? "4px 8px" : "2px 6px", borderRadius: 6,
-                background: c.done ? "#F1F2F4" : col.bg,
-                border: `${emphasis ? 1.5 : 1}px solid ${c.done ? "#E5E7EB" : overdue ? TONE.carried.border : col.border}`,
-                color: c.done ? "#9CA3AF" : col.text,
+                background: c.done ? SURFACE : col.bg,
+                border: `${emphasis ? 1.5 : 1}px solid ${c.done ? BORDER : overdue ? TONE.carried.border : col.border}`,
+                color: c.done ? MUTED : col.text,
                 textDecoration: c.done ? "line-through" : "none", opacity: c.done ? 0.8 : 1, fontWeight: c.done ? 500 : 700,
                 cursor: draggable ? "grab" : onChipClick ? "pointer" : "default",
                 whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", display: "block", width: "100%", maxWidth: "100%",

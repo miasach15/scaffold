@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { BORDER, MUTED, PRIMARY, PRIMARY_ON_FILL, ROW_H, serifFont } from "../../lib/constants";
+import { BORDER, CARD, MUTED, PRIMARY, PRIMARY_ON_FILL, ROW_H, serifFont } from "../../lib/constants";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { useDragReschedule } from "../../hooks/useDragReschedule";
 import { useDragResize } from "../../hooks/useDragResize";
@@ -55,7 +55,7 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
     }
     // Fallback for anything neither an event nor a deadline — colored outline only.
     const c = CATEGORY_COLORS[chip.category] || CATEGORY_COLORS.Personal;
-    return { ...c, bg: "#fff" };
+    return { ...c, bg: CARD };
   };
   // No "Due: " prefix — the strip's own row label ("Due"/"All day") already says that;
   // repeating it on every chip just eats into the space for the actual subject/title

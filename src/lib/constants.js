@@ -274,6 +274,13 @@ export const CATEGORY_COLORS = {
 export const PAPER_BG = "var(--paper-bg, #FDFCFB)";
 export const SURFACE = "var(--surface, #FAFAF9)";
 export const CARD = "var(--card, #fff)";
+// The flat neutral fill used on almost every chip/row/button app-wide (a flat tinted
+// fill instead of a white box with a hairline border — see styles.js's ghostBtn/
+// inputStyle/suggestionChip for why). Used to be a bare "#F1F2F6" literal duplicated
+// across dozens of files, which never adapted for dark mode — a bright light-gray chip
+// on every single flat surface in the app, regardless of theme. Now a real CSS var like
+// the other neutrals above, with its own dark-mode value in index.css.
+export const FIELD_TINT = "var(--field-tint, #F1F2F6)";
 // A soft, close, neutral lift for the handful of CARD surfaces that need to visibly
 // float above the page (Today's steps, a goal card, the add-goal form) — replaces a
 // hard 1px border, which read as a hairline outline rather than an actually-lifted

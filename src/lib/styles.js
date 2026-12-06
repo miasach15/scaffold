@@ -1,4 +1,4 @@
-import { BORDER, INK, MUTED, PRIMARY_DARK, PRIMARY_ON_FILL, SURFACE } from "./constants";
+import { BORDER, FIELD_TINT, INK, MUTED, PRIMARY_DARK, PRIMARY_ON_FILL, SURFACE } from "./constants";
 
 // Explicit background/color — without them a native <input>/<select> just falls back
 // to the browser's own white-box rendering, which stands out as a flat white hole once
@@ -7,7 +7,6 @@ import { BORDER, INK, MUTED, PRIMARY_DARK, PRIMARY_ON_FILL, SURFACE } from "./co
 // an otherwise-white shape is the single most obvious "generic AI-made UI" tell there
 // is (see cardStyle/ghostBtn/suggestionChip below, same fix). FIELD_TINT reads as a
 // real, filled form field without needing a visible line to say so.
-const FIELD_TINT = "#F1F2F6";
 export const inputStyle = { padding: "9px 11px", borderRadius: 12, border: "none", background: FIELD_TINT, color: INK, fontSize: 14, outline: "none" };
 export const labelStyle = { fontSize: 11.5, fontWeight: 600, color: MUTED, display: "block", marginBottom: 4 };
 // Bigger, rounder hit targets than a typical web button — minHeight matches the ~40-44px
