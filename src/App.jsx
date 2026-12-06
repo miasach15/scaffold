@@ -1320,8 +1320,8 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
       <div
         className={view === "dashboard" ? "dashboard-wrap" : undefined}
         style={{
-          maxWidth: view === "calendar" ? "none" : view === "dashboard" ? 1300 : 1100, margin: "0 auto", width: "100%",
-          padding: view === "calendar" ? "16px 24px 12px" : view === "dashboard" ? "16px 24px" : "20px 16px 60px",
+          maxWidth: view === "calendar" ? "none" : view === "dashboard" ? 1220 : 1100, margin: "0 auto", width: "100%",
+          padding: view === "calendar" ? "16px 24px 12px" : view === "dashboard" ? "16px 32px" : "20px 16px 60px",
           flex: 1, minHeight: 0, display: "flex", flexDirection: "column",
           overflowY: view === "calendar" ? "hidden" : "auto",
         }}
