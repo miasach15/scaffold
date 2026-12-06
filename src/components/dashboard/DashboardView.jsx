@@ -601,6 +601,13 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                back to natural content height here, leaving .dashboard-wrap as the one
                real scroll container. */
             .dv-root, .dv-col { flex: none !important; min-height: 0 !important; overflow: visible !important; }
+            /* The right-side padding/negative-margin pair on .dv-col/.dv-hero only exists
+               to buffer the card's shadow from desktop's overflow-x clipping (see the
+               comment further down) — moot now that .dv-col is overflow:visible above, and
+               left uncleared it just reads as the card sitting off-center, flush left with
+               a gap on the right. */
+            .dv-col { padding-right: 0 !important; }
+            .dv-hero { margin-right: 0 !important; }
           }
           /* The hero card's generous 26px padding reads fine with a wide desktop column
              next to it, but on a narrow phone it's real width taken away from every row
