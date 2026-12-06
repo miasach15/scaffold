@@ -199,18 +199,21 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   // step, so it keeps the old due-or-overdue-only rule (see dueGoalMilestones below). It
   // also has no independently-settable "done" (derived from its actions), so its row
   // just opens Goals rather than offering a checkbox that would silently no-op.
-  // Only the single earliest (most overdue, or soonest-due if none are overdue) undone
-  // action per goal shows at once — same "one row, work through it in order" idea as a
-  // task breakdown's own group row above. The next action for that goal only appears once
-  // this one is checked off, instead of every goal action for the same goal landing on
-  // the list at the same time.
+  // Only a single undone action per goal shows at once — same "one row, work through it
+  // in order" idea as a task breakdown's own group row above. The next action for that
+  // goal only appears once this one is checked off, instead of every goal action for the
+  // same goal landing on the list at the same time.
+  // Which one is "next" is picked by sequence — goalActionChips already comes through in
+  // milestone-then-action order (see App.jsx's dueChips) — never by whichever happens to
+  // have the earliest scheduled date. An action's own date can lag behind where it sits
+  // in the list (not yet auto-scheduled, or nudged out of order by a redistribute), and
+  // picking by date let a later step jump the queue ahead of an earlier, still-undone one.
   const dueGoalActionsRaw = (goalActionChips || []).filter((c) => !c.done && c.date);
-  const earliestGoalActionByGoal = new Map();
+  const nextGoalActionByGoal = new Map();
   dueGoalActionsRaw.forEach((c) => {
-    const current = earliestGoalActionByGoal.get(c.goalId);
-    if (!current || c.date < current.date) earliestGoalActionByGoal.set(c.goalId, c);
+    if (!nextGoalActionByGoal.has(c.goalId)) nextGoalActionByGoal.set(c.goalId, c);
   });
-  const dueGoalActions = Array.from(earliestGoalActionByGoal.values());
+  const dueGoalActions = Array.from(nextGoalActionByGoal.values());
   const dueGoalMilestones = (goalMilestoneChips || []).filter((c) => !c.done && c.date && c.date <= todayISO);
   // Folded into "Anytime today" as plain rows (not a separate labeled section) — same
   // synthetic-item trick TodaySection already uses to merge goal chips into its own
