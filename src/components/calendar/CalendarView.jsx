@@ -146,7 +146,7 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
                     key={iso}
                     onClick={isDay ? undefined : () => onSetDayView(iso)}
                     title={isDay ? undefined : "Click to zoom into this day"}
-                    style={{ padding: "12px 6px", textAlign: "center", borderLeft: "1px solid #F4F6F8", cursor: isDay ? "default" : "pointer" }}
+                    style={{ padding: "12px 6px", textAlign: "center", borderLeft: "1px solid #E8EBEF", cursor: isDay ? "default" : "pointer" }}
                   >
                     <div style={{ fontSize: 11, color: "#9CA3AF", fontWeight: 600, letterSpacing: 0.6 }}>{dayLabel(d).toUpperCase()}</div>
                     <div style={{
@@ -195,7 +195,7 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
                 {days.map((d) => {
                   const iso = toISO(d);
                   return (
-                    <div key={iso} style={{ position: "relative", borderLeft: "1px solid #F4F6F8", height: 24 * ROW_H }}>
+                    <div key={iso} style={{ position: "relative", borderLeft: "1px solid #E8EBEF", height: 24 * ROW_H }}>
                       {Array.from({ length: 24 }, (_, h) => (
                         <div
                           key={h}
@@ -203,7 +203,7 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
                           data-drop-hour={h}
                           onClick={() => onCellClick(iso, h)}
                           style={{
-                            position: "absolute", top: h * ROW_H, left: 0, right: 0, height: ROW_H, borderTop: "1px solid #F4F6F8", cursor: "pointer",
+                            position: "absolute", top: h * ROW_H, left: 0, right: 0, height: ROW_H, borderTop: "1px solid #E8EBEF", cursor: "pointer",
                             background: drag && drag.overIso === iso && drag.overHour === h ? "#EEF1FB" : undefined,
                           }}
                           onMouseEnter={(e) => (e.currentTarget.style.background = "#FAFBFC")}
