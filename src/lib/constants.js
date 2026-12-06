@@ -337,7 +337,10 @@ export const MUTED = "var(--muted, #6B7280)";
 export const BORDER = "var(--border, #D9D3E6)";
 export const TONE = {
   danger: { bg: "#FBEAEA", border: "#EFB4B4", text: "#B03A3A" },
-  warn: { bg: "#FBE6D9", border: "#F0B685", text: "#8A5424" },
+  // A soft, warm "pay attention" tone for something that isn't an error — never yellow/
+  // amber (reads as a caution-tape color no part of this app's palette otherwise uses),
+  // so it's a muted rust/terracotta instead, still clearly distinct from danger's red.
+  warn: { bg: "#F6E4DE", border: "#DDA08C", text: "#9C4F33" },
   soon: { bg: "#F1F3F5", border: "#DCE1E6", text: "#5A6472" },
   neutral: { bg: "transparent", border: "transparent", text: "#93A0AD" },
   // Overdue-but-not-forgotten — deliberately NOT a stoplight color. Something that
