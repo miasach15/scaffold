@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { uid } from "../lib/id";
-import { dayBefore, distributeDatesByLoad, toISO } from "../lib/dateHelpers";
+import { addDays, dayBefore, distributeDatesByLoad, toISO } from "../lib/dateHelpers";
 import { reportSaveError } from "../lib/saveErrors";
 import { useRealtimeSync } from "./useRealtimeSync";
 
@@ -39,10 +39,27 @@ function goalActionLoad(allGoals) {
 // window at the latest due date among this milestone's earlier-due siblings (never before
 // today, and never past this milestone's own due date), so one goal's action dates always
 // progress milestone by milestone.
-function milestoneWindowStart(todayISO, dueDate, siblingDueDates) {
+//
+// That floor is only a soft preference, though — when a milestone is due only a day or
+// two after the previous one, the floored window can shrink to fewer days than it has
+// actions, which used to just mean every action got crammed onto the one day available
+// (distributeDatesByLoad has no choice when count > its window). A handful of actions
+// literally sharing one date is a worse, more confusing outcome than this milestone's own
+// work starting a little before the previous milestone's due date — so endISO/count let
+// the floor give way, as far back as today (never further), whenever that's what it takes
+// for every action to land on its own day.
+function milestoneWindowStart(todayISO, dueDate, siblingDueDates, endISO, count) {
   let start = todayISO;
   siblingDueDates.forEach((d) => { if (d && d < dueDate && d > start) start = d; });
-  return dueDate > start ? start : dueDate;
+  if (dueDate <= start) return dueDate;
+  if (endISO && count > 0) {
+    const totalDays = Math.round((new Date(endISO + "T00:00:00") - new Date(start + "T00:00:00")) / 86400000) + 1;
+    if (totalDays < count) {
+      const needed = toISO(addDays(new Date(endISO + "T00:00:00"), -(count - 1)));
+      if (needed < start) start = needed < todayISO ? todayISO : needed;
+    }
+  }
+  return start;
 }
 
 const actionFromRow = (row) => ({ id: row.id, title: row.title, dueDate: row.due_date, done: row.done, orderIndex: row.order_index, daysNeeded: row.days_needed });
@@ -202,8 +219,8 @@ export function useGoals(userId, tasks, events) {
     orderedMilestones.forEach((m) => {
       const active = m.actions.filter((a) => !a.done);
       if (active.length === 0) { previousDue = m.dueDate; return; }
-      const startISO = milestoneWindowStart(todayISO, m.dueDate, previousDue ? [previousDue] : []);
       const lastWorkDay = dayBefore(m.dueDate);
+      const startISO = milestoneWindowStart(todayISO, m.dueDate, previousDue ? [previousDue] : [], lastWorkDay, active.length);
       const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
       const weights = active.map((a) => a.daysNeeded || 1);
       const autoDates = distributeDatesByLoad(startISO, endISO, active.length, [...tasks, ...otherGoalsLoad, ...settled], events, null, weights);
@@ -277,8 +294,8 @@ export function useGoals(userId, tasks, events) {
     orderedMilestones.forEach(({ m, mDueDate }) => {
       const undatedActions = m.actions.filter((a) => !a.dueDate);
       if (undatedActions.length === 0) { previousDue = mDueDate; return; }
-      const startISO = milestoneWindowStart(todayISO, mDueDate, previousDue ? [previousDue] : []);
       const lastWorkDay = dayBefore(mDueDate);
+      const startISO = milestoneWindowStart(todayISO, mDueDate, previousDue ? [previousDue] : [], lastWorkDay, undatedActions.length);
       const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
       const weights = undatedActions.map((a) => a.daysNeeded || 1);
       const autoDates = distributeDatesByLoad(startISO, endISO, undatedActions.length, [...tasks, ...goalActionLoad(goals), ...justAssigned], events, null, weights);
@@ -422,8 +439,8 @@ export function useGoals(userId, tasks, events) {
       orderedMilestones.forEach((m) => {
         const active = m.actions.filter((a) => !a.done);
         if (active.length === 0) { previousDue = m.dueDate; return; }
-        const startISO = milestoneWindowStart(todayISO, m.dueDate, previousDue ? [previousDue] : []);
         const lastWorkDay = dayBefore(m.dueDate);
+        const startISO = milestoneWindowStart(todayISO, m.dueDate, previousDue ? [previousDue] : [], lastWorkDay, active.length);
         const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
         const weights = active.map((a) => a.daysNeeded || 1);
         const autoDates = distributeDatesByLoad(startISO, endISO, active.length, [...tasks, ...settled], events, null, weights);
@@ -454,17 +471,18 @@ export function useGoals(userId, tasks, events) {
   // a button for it. Gated on a per-user localStorage flag so it fires exactly once per
   // device (not on every load) and a ref so a goals/tasks/events change mid-run can't
   // trigger it a second time before that flag is set. The key is versioned because
-  // redistributeActionDates (or, as of v3, distributeDatesByLoad itself — a real bug that
-  // could silently swap which item got which date during its own load-rebalancing pass)
-  // keeps picking up real fixes after an earlier version already ran for some users —
-  // bumping it lets everyone's existing goals get redistributed once more under the
-  // corrected logic, instead of staying stuck with dates an older version already got
-  // wrong.
+  // redistributeActionDates (or, as of v3, distributeDatesByLoad itself; or, as of v4,
+  // milestoneWindowStart's sibling floor — a real bug where a milestone due only a day or
+  // two after the previous one had nowhere near enough days for its own actions, so they
+  // all landed on the one day available) keeps picking up real fixes after an earlier
+  // version already ran for some users — bumping it lets everyone's existing goals get
+  // redistributed once more under the corrected logic, instead of staying stuck with dates
+  // an older version already got wrong.
   const autoRedistributedRef = useRef(false);
   useEffect(() => {
     if (loading || !userId || autoRedistributedRef.current) return;
     if (goals.length === 0) return;
-    const key = `scaffold_goals_redistributed_v3_${userId}`;
+    const key = `scaffold_goals_redistributed_v4_${userId}`;
     if (localStorage.getItem(key)) return;
     autoRedistributedRef.current = true;
     redistributeActionDates().finally(() => localStorage.setItem(key, "1"));
