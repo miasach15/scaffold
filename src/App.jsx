@@ -1484,7 +1484,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
         {view === "education" && postTourStep === "schoolwork" && (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", background: SURFACE, borderRadius: 14, padding: "14px 18px", marginBottom: 16 }}>
             <div style={{ fontSize: 13.5, color: INK }}>Add any upcoming schoolwork — assignments, tests, anything due soon.</div>
-            <button onClick={() => setPostTourStep(null)} style={primaryBtn}>Done</button>
+            <button onClick={() => { setPostTourStep(null); setView("dashboard"); }} style={primaryBtn}>Done</button>
           </div>
         )}
         {view === "education" && (

@@ -13,36 +13,36 @@ import FreehandIcon from "../shared/FreehandIcon";
 const STEPS = [
   {
     view: "dashboard", title: "Capture everything", icon: "notes-add",
-    bullets: ["Brain dump catches whatever's on your mind (a task, a test, an errand) the moment you think of it. Sort it out later, not right now."],
+    bullets: ["Brain dump catches anything on your mind, right now. Sort it out later."],
   },
   {
     view: "education", title: "Scaffold breaks it down", icon: "stairs-ascend",
-    bullets: ["A test, essay, or homework goes here, not in Tasks — add it with a due date and it splits into work sessions leading up to it, and tracks toward your grade. Tasks is for everything else."],
+    bullets: ["Add a test or assignment here with its due date. We split it into smaller steps for you."],
   },
   {
-    view: "calendar", title: "Your workload is placed realistically", icon: "calendar-grid",
-    bullets: ["Every session lands on a day based on how busy you already are. Nothing crammed on top of what's already there."],
+    view: "calendar", title: "Your workload, realistically placed", icon: "calendar-grid",
+    bullets: ["Work spreads across days based on how busy you already are. Never piled on top."],
   },
   {
     view: "tasks", title: "Ask \"What should I do now?\"", icon: "creativity-idea-bulb",
-    bullets: ["Don't know where to start? One button picks the next thing for you, every time."],
+    bullets: ["Stuck? One tap picks your next task."],
   },
   {
     view: "dashboard", title: "Make it its own app", lucideIcon: MonitorSmartphone,
     bullets: [
-      "iPhone: open this site in Safari, tap the Share icon in the toolbar, then tap \"Add to Home Screen.\" It opens full-screen from your home screen, no browser bar.",
-      "Android: open this site in Chrome, tap the ⋮ menu in the top right, then tap \"Add to Home screen\" (it may say \"Install app\" instead).",
-      "Computer: in Chrome or Edge, click the install icon at the right edge of the address bar, or open the browser's menu and choose \"Install Scaffold.\" It opens in its own window, like any other app.",
+      "iPhone: Safari → Share → \"Add to Home Screen.\"",
+      "Android: Chrome → ⋮ menu → \"Add to Home screen.\"",
+      "Computer: click the install icon in the address bar.",
     ],
   },
   {
     view: "dashboard", title: "One more thing worth doing now", icon: "alert-alarm-bell",
-    bullets: ["Turn on reminders in Settings so Scaffold can nudge you toward what's next, even when the app isn't open — that's the gear icon, highlighted in the sidebar right now."],
+    bullets: ["Turn on reminders in Settings (the glowing gear icon) — nudges even when the app's closed."],
     spotlightTarget: "nav-settings",
   },
   {
     view: "dashboard", title: "Something's off, or you've got an idea?", icon: "notes-book",
-    bullets: ["Send feedback any time from that speech-bubble icon, highlighted in the sidebar right now. It goes in anonymously — nothing ties it back to your account."],
+    bullets: ["Send feedback anytime from that glowing speech-bubble icon. Fully anonymous."],
     spotlightTarget: "nav-feedback",
   },
 ];
