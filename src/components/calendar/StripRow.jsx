@@ -10,13 +10,17 @@ import { chipBelongsOnDay, getLocalToday, toISO } from "../../lib/dateHelpers";
 // meant to do that day"), so it stays there and shows again in Tasks' "From earlier"
 // group instead of moving on the calendar — no special highlight either, same border a
 // normal task chip gets, on the day it actually belongs to.
-export default function StripRow({ label, days, chips, chipStyle, chipLabel, onChipClick, onDropItem, onAddClick, emphasis, rollOverdueToToday, beginPress, guardClick, drag }) {
+export default function StripRow({ label, days, chips, chipStyle, chipLabel, onChipClick, onDropItem, onAddClick, emphasis, rollOverdueToToday, beginPress, guardClick, drag, scrollbarWidth }) {
   const todayISO = getLocalToday();
   return (
     <div style={{
       display: "grid", gridTemplateColumns: `56px repeat(${days.length}, minmax(0, 1fr))`,
       borderBottom: `${emphasis ? 1.5 : 1}px solid ${BORDER}`, minHeight: emphasis ? 54 : 28,
       background: emphasis ? SURFACE : "transparent",
+      // Matches the scrollable hour grid's own scrollbar-shrunk width (see
+      // CalendarView's scrollbarWidth) so this row's day columns line up with the grid
+      // below instead of reading a few pixels wider.
+      paddingRight: scrollbarWidth || 0,
     }}>
       <div style={{ fontSize: emphasis ? 12 : 10, color: emphasis ? INK : MUTED, padding: "8px 6px", textAlign: "right", fontWeight: 600 }}>{label}</div>
       {days.map((d) => {

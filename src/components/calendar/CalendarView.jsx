@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BORDER, CARD, FIELD_TINT, MUTED, PRIMARY, PRIMARY_ON_FILL, ROW_H, serifFont } from "../../lib/constants";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
@@ -33,6 +33,24 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
     // something that should yank the view back to "now" every time the clock ticks.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // The hour grid below scrolls vertically (24 hours is always taller than the visible
+  // area), so its own scrollbar eats into its content width — shrinking its day columns
+  // by the scrollbar's own width. The day-name header and the "All day"/"Due" strips
+  // above it never scroll, so without this their day columns stay the original, slightly
+  // wider size, and every vertical line between them and the grid below reads as
+  // misaligned by a few pixels. Matching that same width back as right padding on the
+  // non-scrolling rows (see the header below and StripRow's own scrollbarWidth prop)
+  // keeps every row computing its day columns against the same effective width.
+  const [scrollbarWidth, setScrollbarWidth] = useState(0);
+  useLayoutEffect(() => {
+    const measure = () => {
+      if (scrollRef.current) setScrollbarWidth(scrollRef.current.offsetWidth - scrollRef.current.clientWidth);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [days]);
 
   // Calendar shows deadlines, not day-to-day to-dos: a plain task's own due date, a
   // "break it down" group's overall due date, Education due dates (homework,
@@ -136,7 +154,7 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
             forcing a scroll). */}
         <div style={{ overflowX: isDay ? "auto" : "hidden", overflowY: "hidden", WebkitOverflowScrolling: "touch", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
           <div style={{ minWidth: isDay ? 320 : 0, flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "grid", gridTemplateColumns: `56px repeat(${days.length}, minmax(0, 1fr))`, borderBottom: "1px solid #EDF0F3", flexShrink: 0 }}>
+            <div style={{ display: "grid", gridTemplateColumns: `56px repeat(${days.length}, minmax(0, 1fr))`, borderBottom: "1px solid #EDF0F3", flexShrink: 0, paddingRight: scrollbarWidth }}>
               <div />
               {days.map((d) => {
                 const iso = toISO(d);
@@ -173,6 +191,7 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
                 guardClick={guardClick}
                 drag={drag}
                 rollOverdueToToday
+                scrollbarWidth={scrollbarWidth}
               />
             </div>
             {/* One row instead of two separate "Due"/"Tasks" strips — fewer rows to scan.
@@ -180,7 +199,7 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
                 the deadline-vs-work distinction, so splitting them into separate rows was
                 mostly redundant with that. */}
             <div data-tour="calendar-tasksrow" style={{ flexShrink: 0 }}>
-              <StripRow label="Due" days={days} chips={dueChipsOnly} chipStyle={chipStyle} chipLabel={chipLabel} onChipClick={onChipClick} onDropItem={onDropItem} beginPress={beginPress} guardClick={guardClick} drag={drag} rollOverdueToToday emphasis />
+              <StripRow label="Due" days={days} chips={dueChipsOnly} chipStyle={chipStyle} chipLabel={chipLabel} onChipClick={onChipClick} onDropItem={onDropItem} beginPress={beginPress} guardClick={guardClick} drag={drag} rollOverdueToToday emphasis scrollbarWidth={scrollbarWidth} />
             </div>
 
             <div ref={scrollRef} data-tour="calendar-grid" style={{ display: "grid", gridTemplateColumns: `56px 1fr`, flex: 1, minHeight: 0, overflowY: "auto" }}>
