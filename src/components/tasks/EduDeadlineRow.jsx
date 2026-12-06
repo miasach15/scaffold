@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { FIELD_TINT, INK } from "../../lib/constants";
 import { decimalToTimeLabel, formatShortDate } from "../../lib/dateHelpers";
-import { inputStyle, noTypeDateProps } from "../../lib/styles";
+import { deleteBtn, ghostBtn, inputStyle, noTypeDateProps } from "../../lib/styles";
 import UrgencyBadge from "../shared/UrgencyBadge";
 import Checkbox from "../shared/Checkbox";
 import TaskRow from "./TaskRow";
@@ -13,12 +13,15 @@ import TaskRow from "./TaskRow";
 // remove) the individual work sessions right here, instead of having to leave for the
 // Education page just to see what's actually scheduled. The due date/time is its own
 // click target, same inline editor GroupedTaskRow uses — moving it reflows the not-done
-// sessions (see App.jsx's updateEduDeadline). "Open in Education" stays as a plain link
-// for the things that only make sense over there: renaming the deadline itself, AI
-// re-planning, deleting it.
-export default function EduDeadlineRow({ item, col, sessions, doneCount, total, onToggleItemDone, onToggleDone, onSetCategory, onRemove, onOpenDetail, onOpenFocus, onSetDate, onSetStart, onUpdateDeadline, onAddSession, onOpen }) {
+// sessions (see App.jsx's updateEduDeadline). The × here (onRemoveItem) deletes the
+// whole assignment, same "this one" vs. "+ following" confirm as Education's own
+// EduItemRow — before this, the only way to delete the assignment itself (not just a
+// session) was leaving for the Education page. "Open in Education" stays for renaming
+// the deadline or AI re-planning, which only make sense over there.
+export default function EduDeadlineRow({ item, col, sessions, doneCount, total, onToggleItemDone, onToggleDone, onSetCategory, onRemove, onOpenDetail, onOpenFocus, onSetDate, onSetStart, onUpdateDeadline, onAddSession, onRemoveItem, hasFollowing, onOpen }) {
   const [expanded, setExpanded] = useState(false);
   const [editingDue, setEditingDue] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   // More than one session actually means there's something to expand into — a plain
   // Homework item only ever gets the one, so a chevron there would just re-reveal the
   // same row the header already shows.
@@ -73,6 +76,19 @@ export default function EduDeadlineRow({ item, col, sessions, doneCount, total, 
           >
             <UrgencyBadge iso={item.dueDate} done={item.done} leadDays={2} />
           </button>
+        )}
+        {onRemoveItem && (
+          confirmDelete ? (
+            <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+              <button onClick={() => onRemoveItem(item.id, "one")} style={{ ...ghostBtn, fontSize: 10.5, padding: "4px 8px" }}>This one</button>
+              {hasFollowing && (
+                <button onClick={() => onRemoveItem(item.id, "following")} style={{ ...ghostBtn, fontSize: 10.5, padding: "4px 8px" }}>+ following</button>
+              )}
+              <button onClick={() => setConfirmDelete(false)} title="Cancel" style={{ background: "none", border: "none", cursor: "pointer", color: "#93A0AD", fontSize: 14, padding: "0 2px" }}>×</button>
+            </div>
+          ) : (
+            <button onClick={() => (hasFollowing ? setConfirmDelete(true) : onRemoveItem(item.id, "one"))} title="Delete this whole assignment, every session included" className="btn-delete" style={deleteBtn}>×</button>
+          )
         )}
       </div>
       {expanded && (

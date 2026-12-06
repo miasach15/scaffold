@@ -18,7 +18,7 @@ import { FIELD_TINT, INK, PRIMARY_TINT, SURFACE } from "../../lib/constants";
 
 const fieldLabelStyle = { fontSize: 11.5, color: "#93A0AD", fontWeight: 600, marginBottom: 6 };
 
-export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCheckOffStep, onCheckOffNoteStep, onSetCategory, onRemove, onRemoveGroup, onOpenTaskDetail, onSetDate, onRescheduleTask, onSetStart, onUpdateGroupDueDate, onOpenFocus, eduItems, onSetEduDone, onUpdateEduDeadline, onAddEduSession, onGoToEducation, goalActionChips, goalMilestoneChips, onToggleGoalChip, onGoToGoals, educationCategory, onOpenWhatsInTheWay }) {
+export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCheckOffStep, onCheckOffNoteStep, onSetCategory, onRemove, onRemoveGroup, onOpenTaskDetail, onSetDate, onRescheduleTask, onSetStart, onUpdateGroupDueDate, onOpenFocus, eduItems, onSetEduDone, onUpdateEduDeadline, onAddEduSession, onRemoveEduItem, onGoToEducation, goalActionChips, goalMilestoneChips, onToggleGoalChip, onGoToGoals, educationCategory, onOpenWhatsInTheWay }) {
   const CATEGORY_COLORS = useCategoryColors();
   const categoryKeys = useCategoryKeys();
   const [title, setTitle] = useState("");
@@ -243,6 +243,12 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
   const thisWeekItems = combined.filter((item) => item.date && item.date <= weekAheadISO);
   const laterItems = combined.filter((item) => !item.date || item.date > weekAheadISO);
 
+  // No stored series id for repeating edu items — same "rest of the series" logic as
+  // Education's own delete control (see EducationView's eduHasFollowing), so deleting an
+  // assignment from here offers the same "this one" vs. "+ following" choice.
+  const eduHasFollowing = (item) =>
+    eduItems.some((e) => e.id !== item.id && e.title === item.title && e.type === item.type && e.subject === item.subject && e.dueDate >= item.dueDate);
+
   const renderComboItem = (item) => {
     if (item.type === "single") {
       return <TaskRow key={item.task.id} t={item.task} onToggleDone={handleToggleDone} onSetCategory={onSetCategory} onRemove={onRemove} onOpenDetail={onOpenTaskDetail} onOpenFocus={onOpenFocus} onSetDate={onSetDate} onSetStart={onSetStart} onCheckOffNoteStep={onCheckOffNoteStep} showDate />;
@@ -268,6 +274,8 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
           onSetStart={onSetStart}
           onUpdateDeadline={onUpdateEduDeadline}
           onAddSession={onAddEduSession ? () => onAddEduSession(item.edu.id) : null}
+          onRemoveItem={onRemoveEduItem}
+          hasFollowing={eduHasFollowing(item.edu)}
           onOpen={onGoToEducation}
         />
       );

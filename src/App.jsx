@@ -1435,6 +1435,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             onSetEduDone={setEduDone}
             onUpdateEduDeadline={updateEduDeadline}
             onAddEduSession={quickAddEduSession}
+            onRemoveEduItem={requestRemoveEduItem}
             onGoToEducation={() => setView("education")}
             goalActionChips={goalActionChips}
             goalMilestoneChips={goalMilestoneChips}
