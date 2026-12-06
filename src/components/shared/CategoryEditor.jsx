@@ -141,7 +141,7 @@ function ColorSwatchGrid({ label, activeColorKey, onPick }) {
         padding: 10, display: "flex", flexDirection: "column", gap: 8, width: "fit-content",
       }}
     >
-      <div style={{ fontSize: 11, fontWeight: 700, color: INK }}>{label}'s color</div>
+      <div style={{ fontSize: 11, fontWeight: 600, color: INK }}>{label}'s color</div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 6, width: "fit-content" }}>
         {Object.entries(CATEGORY_COLOR_SWATCHES).map(([key, swatch]) => {
           const active = activeColorKey === key;

@@ -18,10 +18,10 @@ export default function GroupDetailModal({ groupTitle, groupDueDate, groupDueSta
     <ModalPortal>
     <div className="sheet-overlay" style={overlayStyle} onClick={onClose}>
       <div className="sheet-surface" style={{ ...modalStyle, maxHeight: "80dvh", overflowY: "auto" }} onClick={(e) => e.stopPropagation()}>
-        <div style={{ fontSize: 13, color: "#93A0AD", fontWeight: 700, marginBottom: 4 }}>
+        <div style={{ fontSize: 13, color: "#93A0AD", fontWeight: 600, marginBottom: 4 }}>
           Project · {doneCount}/{steps.length} step{steps.length === 1 ? "" : "s"} done
         </div>
-        <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 10 }}>{groupTitle}</div>
+        <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 10 }}>{groupTitle}</div>
 
         {onSetGroupDeadline && (
           <div style={{ marginBottom: 14 }}>

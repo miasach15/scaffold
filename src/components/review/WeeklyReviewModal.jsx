@@ -26,7 +26,7 @@ function StatTile({ value, label }) {
 function InsightCard({ title, body }) {
   return (
     <div style={{ borderRadius: 12, padding: "10px 12px", marginBottom: 8, background: FIELD_TINT }}>
-      <div style={{ fontSize: 11, fontWeight: 700, color: PRIMARY_TEXT_ON_TINT, marginBottom: 2 }}>{title}</div>
+      <div style={{ fontSize: 11, fontWeight: 600, color: PRIMARY_TEXT_ON_TINT, marginBottom: 2 }}>{title}</div>
       <div style={{ fontSize: 12, color: MUTED, lineHeight: 1.4 }}>{body}</div>
     </div>
   );
@@ -35,7 +35,7 @@ function InsightCard({ title, body }) {
 function ReviewSection({ title, items, color }) {
   return (
     <div style={{ marginBottom: 16 }}>
-      <div style={{ fontSize: 12, fontWeight: 700, color: "#5A6472", marginBottom: 6 }}>{title}</div>
+      <div style={{ fontSize: 12, fontWeight: 600, color: "#5A6472", marginBottom: 6 }}>{title}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
         {items.map((it, i) => (
           <div key={i} style={{ fontSize: 13, display: "flex", alignItems: "center", gap: 8 }}>

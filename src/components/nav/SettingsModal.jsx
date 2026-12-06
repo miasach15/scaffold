@@ -435,7 +435,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
 
         {onDeleteAccount && (
           <div style={{ marginTop: 22, paddingTop: 16, borderTop: `1px solid ${TONE.danger.border}` }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: TONE.danger.text, marginBottom: 8 }}>Danger zone</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: TONE.danger.text, marginBottom: 8 }}>Danger zone</div>
             {!showDeleteConfirm ? (
               <button
                 onClick={() => setShowDeleteConfirm(true)}

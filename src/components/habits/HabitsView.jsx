@@ -46,7 +46,7 @@ export default function HabitsView({ habits, onAddHabit, onRemoveHabit, onSetDon
         right={habits.length > 0 && (
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <span style={{ fontSize: 12, fontWeight: 500, color: PRIMARY_TEXT_ON_TINT }}>Weekly Completion:</span>
-            <span style={{ fontSize: 14, fontWeight: 800, color: INK }}>{weeklyPct}%</span>
+            <span style={{ fontSize: 14, fontWeight: 600, color: INK }}>{weeklyPct}%</span>
           </div>
         )}
       />
@@ -101,7 +101,7 @@ export default function HabitsView({ habits, onAddHabit, onRemoveHabit, onSetDon
                   const isToday = iso === todayISO;
                   return (
                     <div key={iso} className="habits-day-cell" style={{ textAlign: "center", padding: "10px 4px", borderLeft: `1px solid ${BORDER}` }}>
-                      <div style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: 0.4, color: isToday ? INK : MUTED, textTransform: "uppercase" }}>{dayLabel(d).slice(0, 2)}</div>
+                      <div style={{ fontSize: 9.5, fontWeight: 600, letterSpacing: 0.4, color: isToday ? INK : MUTED, textTransform: "uppercase" }}>{dayLabel(d).slice(0, 2)}</div>
                       <div style={{ fontFamily: serifFont, fontSize: 14, color: isToday ? INK : MUTED, marginTop: 1 }}>{d.getDate()}</div>
                     </div>
                   );

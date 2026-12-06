@@ -14,7 +14,7 @@ import { FIELD_TINT, SURFACE } from "../../lib/constants";
 const toggleBtn = {
   display: "inline-flex", alignItems: "center", gap: 5, background: FIELD_TINT,
   border: "none", borderRadius: 10, padding: "5px 11px 5px 8px",
-  fontSize: 11.5, fontWeight: 700, color: "#7B8794", cursor: "pointer",
+  fontSize: 11.5, fontWeight: 600, color: "#7B8794", cursor: "pointer",
 };
 
 export default function EducationView({
@@ -576,7 +576,7 @@ export default function EducationView({
                 ["Homework", upcomingHomework],
               ].map(([label, items]) => items.length > 0 && (
                 <div key={label} style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 12.5, fontWeight: 700, color: "#93A0AD", marginBottom: 8 }}>{label}</div>
+                  <div style={{ fontSize: 12.5, fontWeight: 600, color: "#93A0AD", marginBottom: 8 }}>{label}</div>
                   <div>
                     {items.map((e) => (
                       <EduItemRow key={e.id} item={e} col={eduCol} onToggleDone={handleUpcomingToggle} onRemove={onRemoveEduItem} onOpen={() => setEditingEduId(e.id)} hasFollowing={eduHasFollowing(e)} sessionsDone={sessionCounts(e.id).done} sessionsTotal={sessionCounts(e.id).total} />

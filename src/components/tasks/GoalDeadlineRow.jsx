@@ -14,7 +14,7 @@ export default function GoalDeadlineRow({ item, onToggle, onOpen }) {
   return (
     <div className="hoverable" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 14, background: FIELD_TINT }}>
       <Checkbox checked={item.done} onClick={onToggle} color={col} />
-      <div style={{ fontSize: 10, color: INK, fontWeight: 700, flexShrink: 0 }}>Milestone</div>
+      <div style={{ fontSize: 10, color: INK, fontWeight: 600, flexShrink: 0 }}>Milestone</div>
       <button
         onClick={onOpen}
         title="Go to Goals"

@@ -170,7 +170,7 @@ function DurationDial({ minutes, onChange, size, color }) {
       })}
       <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
         <div style={{ fontFamily: serifFont, fontSize: size * 0.24, color: INK, lineHeight: 1 }}>{minutes}</div>
-        <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: 1, color: MUTED, marginTop: 4 }}>MINS</div>
+        <div style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: 1, color: MUTED, marginTop: 4 }}>MINS</div>
       </div>
     </div>
   );
@@ -776,7 +776,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
             // The break ran out — come back to the same task, or use the break as the
             // natural jumping-off point to switch to something else instead.
             <>
-              <div style={{ textAlign: "center", fontSize: 13, color: TONE.soon.text, fontWeight: 700, marginTop: compact ? 8 : 0, marginBottom: compact ? 10 : 12 }}>
+              <div style={{ textAlign: "center", fontSize: 13, color: TONE.soon.text, fontWeight: 600, marginTop: compact ? 8 : 0, marginBottom: compact ? 10 : 12 }}>
                 Break's over.
               </div>
               <button
@@ -807,7 +807,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
             // chaining into the next one, since that used to just assume you were still
             // actually working the whole round (see resolveZero/keepGoing above).
             <>
-              <div style={{ textAlign: "center", fontSize: 13, color: TONE.soon.text, fontWeight: 700, marginTop: compact ? 8 : 0, marginBottom: compact ? 10 : 12 }}>
+              <div style={{ textAlign: "center", fontSize: 13, color: TONE.soon.text, fontWeight: 600, marginTop: compact ? 8 : 0, marginBottom: compact ? 10 : 12 }}>
                 Round {blocksCompleted + 1} done. Still on it?
               </div>
               <button
@@ -846,7 +846,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
             // one — to finish it, or just to rest first — is still right
             // there, just not what the app leads with.
             <>
-              <div style={{ textAlign: "center", fontSize: 13, color: TONE.warn.text, fontWeight: 700, marginTop: compact ? 8 : 0, marginBottom: compact ? 10 : 12 }}>
+              <div style={{ textAlign: "center", fontSize: 13, color: TONE.warn.text, fontWeight: 600, marginTop: compact ? 8 : 0, marginBottom: compact ? 10 : 12 }}>
                 {maxSessionMin} minutes on "{task.title}." Time to switch?
               </div>
               {otherTask ? (
@@ -899,7 +899,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
           ) : (
             <>
               {finished ? (
-                <div style={{ textAlign: "center", fontSize: 13.5, color: TONE.warn.text, fontWeight: 700, marginTop: compact ? 8 : 0, marginBottom: compact ? 10 : 14 }}>Time's up. Nice focus session.</div>
+                <div style={{ textAlign: "center", fontSize: 13.5, color: TONE.warn.text, fontWeight: 600, marginTop: compact ? 8 : 0, marginBottom: compact ? 10 : 14 }}>Time's up. Nice focus session.</div>
               ) : phase === "work" ? null : (
                 <div style={{ textAlign: "center", fontSize: 12.5, color: MUTED, marginTop: compact ? 8 : 0, marginBottom: compact ? 10 : 14 }}>
                   Break — back to it after.
@@ -938,12 +938,12 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
 
           <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: compact ? 8 : 12, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div style={{ fontSize: 12, color: MUTED }}>Completed today: {completedTodayCount}</div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: INK }}>{investedMin}m this session</div>
+            <div style={{ fontSize: 12, fontWeight: 600, color: INK }}>{investedMin}m this session</div>
           </div>
 
           {!compact && steps.length > 0 && (
             <div style={{ textAlign: "left", borderTop: "1px solid #F0F0F0", marginTop: 12, paddingTop: 12 }}>
-              <div style={{ fontSize: 12, color: MUTED, fontWeight: 700, marginBottom: 8 }}>
+              <div style={{ fontSize: 12, color: MUTED, fontWeight: 600, marginBottom: 8 }}>
                 Whole breakdown
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
@@ -1013,12 +1013,12 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
               <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 10, display: "flex", gap: 28 }}>
                 <div>
                   <div style={{ fontSize: 11.5, color: MUTED, marginBottom: 2 }}>Time invested</div>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: INK }}>{totalSessionMin > 0 ? `${totalSessionMin} minute${totalSessionMin === 1 ? "" : "s"}` : "Under a minute"}</div>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: INK }}>{totalSessionMin > 0 ? `${totalSessionMin} minute${totalSessionMin === 1 ? "" : "s"}` : "Under a minute"}</div>
                 </div>
                 {stepsDoneInfo && (
                   <div>
                     <div style={{ fontSize: 11.5, color: MUTED, marginBottom: 2 }}>Steps done</div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: INK }}>{stepsDoneInfo.done}/{stepsDoneInfo.total} steps done</div>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: INK }}>{stepsDoneInfo.done}/{stepsDoneInfo.total} steps done</div>
                   </div>
                 )}
               </div>

@@ -25,13 +25,13 @@ export default function HabitHistoryModal({ habit, onSetDone, onClose }) {
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
           <button onClick={() => setMonth((m) => addMonths(m, -1))} className="btn-ghost" style={{ ...ghostBtn, padding: "5px 10px" }}>‹</button>
-          <div style={{ fontSize: 13.5, fontWeight: 700 }}>{monthLabel(month)}</div>
+          <div style={{ fontSize: 13.5, fontWeight: 600 }}>{monthLabel(month)}</div>
           <button onClick={() => setMonth((m) => addMonths(m, 1))} className="btn-ghost" style={{ ...ghostBtn, padding: "5px 10px" }}>›</button>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4, marginBottom: 4 }}>
           {weekdayLabels.map((l) => (
-            <div key={l} style={{ textAlign: "center", fontSize: 10, fontWeight: 700, color: "#B4BCC5" }}>{l[0]}</div>
+            <div key={l} style={{ textAlign: "center", fontSize: 10, fontWeight: 600, color: "#B4BCC5" }}>{l[0]}</div>
           ))}
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}>

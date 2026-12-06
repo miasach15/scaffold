@@ -24,7 +24,7 @@ function MiniProgressBar({ pct }) {
       <div style={{ width: 56, height: 5, borderRadius: 3, background: "#DDE1EE", overflow: "hidden" }}>
         <div style={{ height: "100%", width: "100%", background: PRIMARY_DARK, borderRadius: 3, transform: `scaleX(${pct / 100})`, transformOrigin: "left", transition: "transform .2s" }} />
       </div>
-      <div style={{ fontSize: 10.5, fontWeight: 700, color: PRIMARY_TEXT_ON_TINT, width: 28, textAlign: "right" }}>{pct}%</div>
+      <div style={{ fontSize: 10.5, fontWeight: 600, color: PRIMARY_TEXT_ON_TINT, width: 28, textAlign: "right" }}>{pct}%</div>
     </div>
   );
 }

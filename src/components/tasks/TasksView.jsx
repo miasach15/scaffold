@@ -439,7 +439,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                     <div
                       style={{
-                        padding: "5px 10px", borderRadius: 10, fontSize: 11.5, fontWeight: 700,
+                        padding: "5px 10px", borderRadius: 10, fontSize: 11.5, fontWeight: 600,
                         border: "none", background: PRIMARY_TINT, color: "#1A1A2E",
                       }}
                       title="Splits it into named steps leading up to this date, collapsed into one row you can expand"

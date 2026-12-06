@@ -12,10 +12,10 @@ export default function GoalChipModal({ kind, title, dueDate, dueStart, onSetDat
     <ModalPortal>
     <div className="sheet-overlay" style={overlayStyle} onClick={onClose}>
       <div className="sheet-surface" style={modalStyle} onClick={(e) => e.stopPropagation()}>
-        <div style={{ fontSize: 13, color: "#93A0AD", fontWeight: 700, marginBottom: 10 }}>
+        <div style={{ fontSize: 13, color: "#93A0AD", fontWeight: 600, marginBottom: 10 }}>
           {kind === "goal-milestone" ? "Milestone" : "Goal deadline"}
         </div>
-        <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 14 }}>{title}</div>
+        <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 14 }}>{title}</div>
 
         <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
           <input

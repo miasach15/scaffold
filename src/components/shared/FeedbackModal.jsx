@@ -45,13 +45,13 @@ export default function FeedbackModal({ onSubmit, onClose }) {
         {sent ? (
           <div style={{ textAlign: "center", padding: "24px 0" }}>
             <FreehandIcon name="fireworks-2" size={44} color="#FF9286" style={{ marginBottom: 10 }} />
-            <div style={{ fontSize: 17, fontWeight: 700, color: "#1A1A2E", marginBottom: 4 }}>Thanks. Sent.</div>
+            <div style={{ fontSize: 17, fontWeight: 600, color: "#1A1A2E", marginBottom: 4 }}>Thanks. Sent.</div>
             <div style={{ fontSize: 13, color: "#6B7280" }}>No name attached. We'll take a look.</div>
           </div>
         ) : (
           <form onSubmit={submit}>
-            <div style={{ fontSize: 12.5, color: "#8290D8", fontWeight: 700, letterSpacing: 0.2, marginBottom: 6 }}>Feedback</div>
-            <div style={{ fontSize: 21, fontWeight: 700, color: "#1A1A2E", letterSpacing: -0.3, marginBottom: 6 }}>Found a bug, or have an idea?</div>
+            <div style={{ fontSize: 12.5, color: "#8290D8", fontWeight: 600, letterSpacing: 0.2, marginBottom: 6 }}>Feedback</div>
+            <div style={{ fontSize: 21, fontWeight: 600, color: "#1A1A2E", letterSpacing: -0.3, marginBottom: 6 }}>Found a bug, or have an idea?</div>
             <div style={{ fontSize: 13, color: "#6B7280", lineHeight: 1.45, marginBottom: 18 }}>This goes in anonymously. Nothing ties it back to your account.</div>
 
             <div style={{ display: "flex", gap: 8, marginBottom: 18, flexWrap: "wrap" }}>

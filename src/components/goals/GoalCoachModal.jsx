@@ -145,7 +145,7 @@ export default function GoalCoachModal({ categoryKeys, defaultCategory, existing
           onClick={(e) => e.stopPropagation()}
         >
           <div style={{ padding: "16px 20px", borderBottom: `1px solid ${BORDER}`, display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-            <div style={{ fontSize: 14.5, fontWeight: 700, color: INK }}>{existingGoal ? "What's next" : "Talk through a goal"}</div>
+            <div style={{ fontSize: 14.5, fontWeight: 600, color: INK }}>{existingGoal ? "What's next" : "Talk through a goal"}</div>
             <div style={{ flex: 1 }} />
             <button onClick={onClose} title="Close" style={{ background: "none", border: "none", cursor: "pointer", color: MUTED, fontSize: 18, padding: "0 2px" }}>×</button>
           </div>

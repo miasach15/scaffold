@@ -119,7 +119,7 @@ export default function TourOverlay({ setView, onCloseModals, onFinish, onSpotli
         title="Drag to move this out of the way"
         style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10, cursor: "grab" }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 700, color: PRIMARY_TEXT_ON_TINT }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 600, color: PRIMARY_TEXT_ON_TINT }}>
           <GripHorizontal size={13} strokeWidth={2.3} color="#B4BCC5" />
           {i + 1} of {steps.length}
         </div>
@@ -141,7 +141,7 @@ export default function TourOverlay({ setView, onCloseModals, onFinish, onSpotli
       ) : (
         <FreehandIcon name={step.icon} size={36} color={PRIMARY_TEXT_ON_TINT} style={{ marginBottom: 8 }} />
       )}
-      <div style={{ fontSize: 19, fontWeight: 700, marginBottom: 10 }}>{step.title}</div>
+      <div style={{ fontSize: 19, fontWeight: 600, marginBottom: 10 }}>{step.title}</div>
       <ul style={{ margin: 0, marginBottom: 18, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 7 }}>
         {step.bullets.map((b, idx) => (
           <li key={idx} style={{ display: "flex", alignItems: "flex-start", gap: 8, fontSize: 15, color: "#2A2A2A", lineHeight: 1.4 }}>

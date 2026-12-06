@@ -10,7 +10,7 @@ export default function MilestoneBuilderCard({ milestone, loading, error, accept
   const isLast = total != null && acceptedCount + 1 >= total;
   return (
     <div style={{ background: SURFACE, borderRadius: 14, padding: 14 }}>
-      <div style={{ fontSize: 11, fontWeight: 700, color: MUTED, marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.3 }}>
+      <div style={{ fontSize: 11, fontWeight: 600, color: MUTED, marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.3 }}>
         Milestone {acceptedCount + 1}{total ? ` of ${total}` : ""}
       </div>
       {!milestone ? (
@@ -21,7 +21,7 @@ export default function MilestoneBuilderCard({ milestone, loading, error, accept
             value={milestone.title}
             disabled={loading}
             onChange={(e) => onSetTitle(e.target.value)}
-            style={{ ...inputStyle, width: "100%", fontSize: 14, fontWeight: 700, padding: "6px 9px", marginBottom: 8 }}
+            style={{ ...inputStyle, width: "100%", fontSize: 14, fontWeight: 600, padding: "6px 9px", marginBottom: 8 }}
           />
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {(milestone.actions || []).map((a, ai) => (

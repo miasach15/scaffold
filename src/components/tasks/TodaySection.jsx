@@ -306,7 +306,7 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
         <div style={{ marginBottom: 20 }}>
           {/* The muted label is the only signal these are overdue — same row styling as
               anything else, no badge, no count, no "late"/"overdue" word on the row itself. */}
-          <div style={{ fontSize: 13, fontWeight: 700, color: "#93A0AD", marginBottom: 10 }}>From earlier</div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: "#93A0AD", marginBottom: 10 }}>From earlier</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {visibleOverdue.map((it) => (
               <div key={it.id} style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", rowGap: 8 }}>

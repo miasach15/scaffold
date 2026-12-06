@@ -48,7 +48,7 @@ export default function CalBlock({ item, color, done, isTask, onOpenDetail, onTo
             <Checkbox checked={done} onClick={(e) => { e.stopPropagation(); onToggleDone(); }} color={{ border: "#1A1A2E" }} size={12} />
           </div>
         )}
-        <div style={{ fontSize: 11.5, fontWeight: 700, color: "#FDFCFB", textDecoration: done ? "line-through" : "none", lineHeight: 1.25, paddingRight: isTask ? 14 : 0 }}>
+        <div style={{ fontSize: 11.5, fontWeight: 600, color: "#FDFCFB", textDecoration: done ? "line-through" : "none", lineHeight: 1.25, paddingRight: isTask ? 14 : 0 }}>
           {item.title}
         </div>
         {height > 30 && item.start != null && (

@@ -61,7 +61,7 @@ export default function MonthView({ monthDate, setMonthDate, events, dueChips, o
       <div style={{ overflow: "hidden", flex: 1, minHeight: 0, display: "flex", flexDirection: "column", borderTop: `1px solid ${BORDER}` }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", borderBottom: "1px solid #EDF0F3", flexShrink: 0 }}>
           {["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"].map((d) => (
-            <div key={d} style={{ padding: "8px 4px", textAlign: "center", fontSize: 10.5, color: "#9CA3AF", fontWeight: 700, letterSpacing: 0.6 }}>{d}</div>
+            <div key={d} style={{ padding: "8px 4px", textAlign: "center", fontSize: 10.5, color: "#9CA3AF", fontWeight: 600, letterSpacing: 0.6 }}>{d}</div>
           ))}
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gridTemplateRows: "repeat(6, minmax(0, 1fr))", flex: 1, minHeight: 0 }}>
@@ -85,7 +85,7 @@ export default function MonthView({ monthDate, setMonthDate, events, dueChips, o
                     opacity/color so they're never harder to read just for falling on one
                     of these days. */}
                 <div style={{
-                  fontSize: 12, fontWeight: 700, width: 22, height: 22, lineHeight: "22px", textAlign: "center", borderRadius: "50%",
+                  fontSize: 12, fontWeight: 600, width: 22, height: 22, lineHeight: "22px", textAlign: "center", borderRadius: "50%",
                   background: isToday ? "var(--primary, #7B6EF0)" : "transparent",
                   color: isToday ? "#fff" : inMonth ? "#000000" : "#C4CAD2", flexShrink: 0,
                 }}>{date.getDate()}</div>
@@ -109,7 +109,7 @@ export default function MonthView({ monthDate, setMonthDate, events, dueChips, o
                   {shown.map((it, i) => (
                     <div key={i} title={dotLabel(it)} style={{ width: 6, height: 6, borderRadius: "50%", background: dotColor(it).accent || dotColor(it).border, flexShrink: 0 }} />
                   ))}
-                  {extra > 0 && <div style={{ fontSize: 8.5, color: "#B4BCC5", fontWeight: 700, lineHeight: "6px" }}>+{extra}</div>}
+                  {extra > 0 && <div style={{ fontSize: 8.5, color: "#B4BCC5", fontWeight: 600, lineHeight: "6px" }}>+{extra}</div>}
                 </div>
               </button>
             );

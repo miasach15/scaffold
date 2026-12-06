@@ -48,7 +48,7 @@ export default function WhatNowModal({ items, onClose, onOpenFocus }) {
             <div style={{ display: "flex", justifyContent: "center", marginTop: -4, marginBottom: 4 }}>
               <FreehandIcon name="creativity-idea-bulb" size={40} />
             </div>
-            <div style={{ fontSize: 12.5, fontWeight: 700, color: "#93A0AD", textAlign: "center", marginBottom: 16 }}>
+            <div style={{ fontSize: 12.5, fontWeight: 600, color: "#93A0AD", textAlign: "center", marginBottom: 16 }}>
               Do this next
             </div>
             <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}>

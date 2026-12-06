@@ -108,7 +108,7 @@ export function SectionHeader({ title, subtitle, right }) {
 // repeated on every page; a rule under the text does the same "here's a new group" job
 // without looking manufactured.
 export function SubHeader({ children }) {
-  return <div style={{ fontSize: 13.5, fontWeight: 700, color: "#4A5568", margin: "20px 0 10px", paddingBottom: 6, borderBottom: "1px solid #EDEDED" }}>{children}</div>;
+  return <div style={{ fontSize: 13.5, fontWeight: 600, color: "#4A5568", margin: "20px 0 10px", paddingBottom: 6, borderBottom: "1px solid #EDEDED" }}>{children}</div>;
 }
 export function AddRow({ children }) {
   return <div style={{ display: "flex", gap: 8, marginBottom: 6, flexWrap: "wrap" }}>{children}</div>;

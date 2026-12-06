@@ -200,7 +200,7 @@ export default function ClassCard({
       {expanded && (
         <div style={{ padding: "16px 18px" }}>
           <div style={{ marginBottom: 20 }}>
-              <div style={{ fontSize: 12.5, fontWeight: 700, color: "#93A0AD", marginBottom: 10 }}>Categories</div>
+              <div style={{ fontSize: 12.5, fontWeight: 600, color: "#93A0AD", marginBottom: 10 }}>Categories</div>
               {categories.length === 0 ? (
                 <div style={{ fontSize: 13.5, lineHeight: 1.5, color: "#B4BCC5", marginBottom: 10 }}>Nothing set up — every assignment just counts by its own points for now. Add a category below (e.g. Assessments, Homework) to make a whole group count for more or less than its raw points, or give one assignment its own weight directly, further down.</div>
               ) : (
@@ -283,7 +283,7 @@ export default function ClassCard({
               </div>
           </div>
 
-          <div style={{ fontSize: 12.5, fontWeight: 700, color: "#93A0AD", marginBottom: 10 }}>Grades</div>
+          <div style={{ fontSize: 12.5, fontWeight: 600, color: "#93A0AD", marginBottom: 10 }}>Grades</div>
           {gradedItems.length === 0 ? (
             <EmptyState text="Nothing completed in this class yet. Finished assignments and tests will show up here to score, or add one below if it was never on the calendar to begin with." />
           ) : (
@@ -343,7 +343,7 @@ export default function ClassCard({
               above — kept separate from What-if below, which is scratch-only. */}
           {pendingItems.length > 0 && (
             <div style={{ marginTop: 18, borderTop: `1px solid ${BORDER}`, paddingTop: 16 }}>
-              <div style={{ fontSize: 12.5, fontWeight: 700, color: "#93A0AD", marginBottom: 10 }}>Upcoming — optionally pick a category, or give it its own weight</div>
+              <div style={{ fontSize: 12.5, fontWeight: 600, color: "#93A0AD", marginBottom: 10 }}>Upcoming — optionally pick a category, or give it its own weight</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {pendingItems.map((it) => {
                   return (
@@ -395,14 +395,14 @@ export default function ClassCard({
                 <div style={{ marginTop: 10 }}>
                   {overallPct != null && (
                     <div style={{ background: FIELD_TINT, borderRadius: 12, padding: "12px 14px", marginBottom: 14, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                      <div style={{ fontSize: 12.5, fontWeight: 700, color: INK, flexShrink: 0 }}>To hit</div>
+                      <div style={{ fontSize: 12.5, fontWeight: 600, color: INK, flexShrink: 0 }}>To hit</div>
                       <input
                         type="number" min={0} max={100} value={targetPct} placeholder={`${overallPct}`}
                         onChange={(e) => setTargetPct(e.target.value)}
                         aria-label="Target grade percent"
                         style={{ ...inputStyle, width: 62, fontSize: 14.5, padding: "7px 9px", textAlign: "center" }}
                       />
-                      <div style={{ fontSize: 12.5, fontWeight: 700, color: INK, flexShrink: 0 }}>% overall —</div>
+                      <div style={{ fontSize: 12.5, fontWeight: 600, color: INK, flexShrink: 0 }}>% overall —</div>
                       <div style={{ fontSize: 14, color: INK, flex: 1, minWidth: 140 }}>
                         {requiredAvgPct == null
                           ? "type a target"
@@ -442,7 +442,7 @@ export default function ClassCard({
                   <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                     <div style={{ fontSize: 14.5 }}>
                       <span style={{ color: "#93A0AD" }}>Would become </span>
-                      <span style={{ fontWeight: 700, color: INK }}>{whatIfPct != null ? `${whatIfPct}%` : "–"}</span>
+                      <span style={{ fontWeight: 600, color: INK }}>{whatIfPct != null ? `${whatIfPct}%` : "–"}</span>
                     </div>
                     {hasWhatIfInput && (
                       <button onClick={clearWhatIf} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 12.5, color: "#93A0AD", textDecoration: "underline" }}>Clear</button>
@@ -458,12 +458,12 @@ export default function ClassCard({
               What's left is just the archive of past terms. */}
           {cls && cls.pastTerms?.length > 0 && (
             <div style={{ marginTop: 18, borderTop: `1px solid ${BORDER}`, paddingTop: 16 }}>
-              <div style={{ fontSize: 12.5, fontWeight: 700, color: "#93A0AD", marginBottom: 8 }}>Past terms</div>
+              <div style={{ fontSize: 12.5, fontWeight: 600, color: "#93A0AD", marginBottom: 8 }}>Past terms</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {cls.pastTerms.map((t) => (
                   <div key={t.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 13.5, color: "#4A5568" }}>
                     <span>{t.label || `Ended ${formatShortDate(t.endedAt)}`}</span>
-                    <span style={{ fontWeight: 700, color: INK }}>{t.finalPercent}%</span>
+                    <span style={{ fontWeight: 600, color: INK }}>{t.finalPercent}%</span>
                   </div>
                 ))}
               </div>

@@ -27,7 +27,7 @@ function CompletionRing({ pct, size = 48 }) {
           strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} strokeLinecap="round"
         />
       </svg>
-      <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 700, color: INK }}>
+      <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 600, color: INK }}>
         {pct}%
       </div>
     </div>
@@ -145,7 +145,7 @@ export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalCa
                 )}
               </div>
             ) : (
-              <div style={{ fontSize: 10, fontWeight: 700, color: INK, textTransform: "uppercase", marginBottom: 8 }}>{goal.category}</div>
+              <div style={{ fontSize: 10, fontWeight: 600, color: INK, textTransform: "uppercase", marginBottom: 8 }}>{goal.category}</div>
             )}
             {editingTitle ? (
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -214,7 +214,7 @@ export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalCa
           <div className="goal-card-meta" style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
             {total > 0 && (
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: PRIMARY_TEXT_ON_TINT, textAlign: "right", whiteSpace: "nowrap" }}>{doneCount} of {total}<br />completed</div>
+                <div style={{ fontSize: 11, fontWeight: 600, color: PRIMARY_TEXT_ON_TINT, textAlign: "right", whiteSpace: "nowrap" }}>{doneCount} of {total}<br />completed</div>
                 <CompletionRing pct={pct} />
               </div>
             )}

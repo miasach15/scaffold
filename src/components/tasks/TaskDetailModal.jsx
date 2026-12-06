@@ -24,7 +24,7 @@ export default function TaskDetailModal({ task, onClose, onRename, onToggleDone,
     <ModalPortal>
     <div className="sheet-overlay" style={overlayStyle} onClick={onClose}>
       <div className="sheet-surface" style={modalStyle} onClick={(e) => e.stopPropagation()}>
-        <div style={{ fontSize: 13, color: "#93A0AD", fontWeight: 700, marginBottom: 10 }}>Task</div>
+        <div style={{ fontSize: 13, color: "#93A0AD", fontWeight: 600, marginBottom: 10 }}>Task</div>
         <textarea
           autoFocus
           value={titleDraft}
@@ -83,7 +83,7 @@ export default function TaskDetailModal({ task, onClose, onRename, onToggleDone,
 
         {onSetNotes && (
           <div style={{ marginTop: 14 }}>
-            <label style={{ fontSize: 9.5, color: "#93A0AD", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.3 }}>First step (optional)</label>
+            <label style={{ fontSize: 9.5, color: "#93A0AD", fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.3 }}>First step (optional)</label>
             <textarea
               value={notesDraft}
               onChange={(e) => setNotesDraft(e.target.value)}

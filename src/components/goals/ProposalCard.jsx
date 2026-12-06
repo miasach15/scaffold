@@ -13,7 +13,7 @@ export default function ProposalCard({ goals, categoryKeys, created, creating, o
   }
   return (
     <div style={{ marginTop: 8, background: SURFACE, borderRadius: 14, padding: 14 }}>
-      <div style={{ fontSize: 11, fontWeight: 700, color: MUTED, marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.3 }}>
+      <div style={{ fontSize: 11, fontWeight: 600, color: MUTED, marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.3 }}>
         {created ? "Created" : "Here's the plan"}
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -24,7 +24,7 @@ export default function ProposalCard({ goals, categoryKeys, created, creating, o
                 value={g.title}
                 disabled={created}
                 onChange={(e) => onSetGoalField(gi, "title", e.target.value)}
-                style={{ ...inputStyle, flex: 1, fontSize: 14, fontWeight: 700, padding: "6px 9px", background: created ? "transparent" : "#fff", border: created ? "none" : undefined }}
+                style={{ ...inputStyle, flex: 1, fontSize: 14, fontWeight: 600, padding: "6px 9px", background: created ? "transparent" : "#fff", border: created ? "none" : undefined }}
               />
               {!created && (
                 <select

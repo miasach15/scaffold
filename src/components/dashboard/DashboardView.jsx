@@ -945,7 +945,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
             const accent = col ? col.accent : MUTED;
             return (
               <div style={{ flexShrink: 0 }}>
-                <div style={{ fontSize: 10.5, fontWeight: 700, color: MUTED, textTransform: "uppercase", letterSpacing: 0.3, marginBottom: 4 }}>Focus session</div>
+                <div style={{ fontSize: 10.5, fontWeight: 600, color: MUTED, textTransform: "uppercase", letterSpacing: 0.3, marginBottom: 4 }}>Focus session</div>
                 {heroTask ? (
                   <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
                     <div style={{ fontSize: 14.5, fontWeight: 600, color: INK, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{heroTask.title}</div>

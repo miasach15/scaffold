@@ -115,13 +115,13 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
     <ModalPortal>
     <div className="sheet-overlay" style={overlayStyle} onClick={onClose}>
       <div className="sheet-surface" style={{ ...modalStyle, width: 460, maxHeight: "82dvh", display: "flex", flexDirection: "column" }} onClick={(e) => e.stopPropagation()}>
-        <div style={{ fontSize: 13, color: "#93A0AD", fontWeight: 700, marginBottom: 4, flexShrink: 0 }}>Brain dump</div>
+        <div style={{ fontSize: 13, color: "#93A0AD", fontWeight: 600, marginBottom: 4, flexShrink: 0 }}>Brain dump</div>
 
         {drafts === null ? (
           <>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 4 }}>
-              <div style={{ fontSize: 15, fontWeight: 700 }}>Get it all out</div>
-              {listening && <div style={{ fontSize: 11, fontWeight: 700, color: PRIMARY_TEXT_ON_TINT }}>Listening…</div>}
+              <div style={{ fontSize: 15, fontWeight: 600 }}>Get it all out</div>
+              {listening && <div style={{ fontSize: 11, fontWeight: 600, color: PRIMARY_TEXT_ON_TINT }}>Listening…</div>}
             </div>
             <div style={{ fontSize: 12, color: "#93A0AD", marginBottom: 12 }}>Type, paste, or talk it out. One thing per line (or pause between thoughts). Sort it into real tasks after.</div>
             <div style={{ position: "relative" }}>
@@ -163,7 +163,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
           </>
         ) : (
           <>
-            <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 4, flexShrink: 0 }}>Pick a category and due date</div>
+            <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 4, flexShrink: 0 }}>Pick a category and due date</div>
             <div style={{ fontSize: 12, color: "#93A0AD", marginBottom: 12, flexShrink: 0 }}>Leave a due date blank to let it sit in Today until you get to it. Set one to also break it into steps.</div>
 
             {drafts.length === 0 ? (

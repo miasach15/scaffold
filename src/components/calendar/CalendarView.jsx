@@ -100,7 +100,7 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
         <div
           style={{
             position: "fixed", left: drag.x, top: drag.y, transform: "translate(-50%, -130%)", zIndex: 300, pointerEvents: "none",
-            background: PRIMARY, color: PRIMARY_ON_FILL, fontSize: 12, fontWeight: 700, padding: "6px 11px", borderRadius: 8,
+            background: PRIMARY, color: PRIMARY_ON_FILL, fontSize: 12, fontWeight: 600, padding: "6px 11px", borderRadius: 8,
             boxShadow: "0 8px 20px rgba(0,0,0,0.25)", whiteSpace: "nowrap", maxWidth: 220, overflow: "hidden", textOverflow: "ellipsis",
           }}
         >
@@ -148,9 +148,9 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
                     title={isDay ? undefined : "Click to zoom into this day"}
                     style={{ padding: "12px 6px", textAlign: "center", borderLeft: "1px solid #F4F6F8", cursor: isDay ? "default" : "pointer" }}
                   >
-                    <div style={{ fontSize: 11, color: "#9CA3AF", fontWeight: 700, letterSpacing: 0.6 }}>{dayLabel(d).toUpperCase()}</div>
+                    <div style={{ fontSize: 11, color: "#9CA3AF", fontWeight: 600, letterSpacing: 0.6 }}>{dayLabel(d).toUpperCase()}</div>
                     <div style={{
-                      fontFamily: "'DM Sans', sans-serif", fontSize: 15, fontWeight: 700, marginTop: 3, width: 32, height: 32, lineHeight: "32px",
+                      fontFamily: "'DM Sans', sans-serif", fontSize: 15, fontWeight: 600, marginTop: 3, width: 32, height: 32, lineHeight: "32px",
                       borderRadius: "50%", margin: "3px auto 0",
                       background: isToday ? PRIMARY : "transparent", color: isToday ? PRIMARY_ON_FILL : "#000000",
                     }}>{dateLabel(d)}</div>

@@ -52,8 +52,8 @@ export default function EduSessionsModal({ item, col, sessions, onClose, onMarkD
     <ModalPortal>
     <div className="sheet-overlay" style={overlayStyle} onClick={onClose}>
       <div className="sheet-surface" style={{ ...modalStyle, width: 420, maxHeight: "82dvh", overflowY: "auto" }} onClick={(e) => e.stopPropagation()}>
-        <div style={{ fontSize: 10.5, color: col.text, fontWeight: 700, marginBottom: 6 }}>{item.type}</div>
-        <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 2 }}>{item.title}</div>
+        <div style={{ fontSize: 10.5, color: col.text, fontWeight: 600, marginBottom: 6 }}>{item.type}</div>
+        <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 2 }}>{item.title}</div>
         {(onUpdateDeadline || onSetSubject) && editingDeadline ? (
           <div
             onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setEditingDeadline(false); setAddingNewSubject(false); } }}
@@ -137,7 +137,7 @@ export default function EduSessionsModal({ item, col, sessions, onClose, onMarkD
           </div>
         ) : (
           <>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "#93A0AD", marginBottom: 8 }}>
+            <div style={{ fontSize: 13, fontWeight: 600, color: "#93A0AD", marginBottom: 8 }}>
               {item.type === "Assessment" ? "Study sessions" : "Sub-tasks"}
             </div>
             {sorted.length === 0 ? (

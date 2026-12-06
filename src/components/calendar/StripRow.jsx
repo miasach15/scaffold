@@ -18,7 +18,7 @@ export default function StripRow({ label, days, chips, chipStyle, chipLabel, onC
       borderBottom: `${emphasis ? 1.5 : 1}px solid ${BORDER}`, minHeight: emphasis ? 54 : 28,
       background: emphasis ? SURFACE : "transparent",
     }}>
-      <div style={{ fontSize: emphasis ? 12 : 10, color: emphasis ? INK : MUTED, padding: "8px 6px", textAlign: "right", fontWeight: 700 }}>{label}</div>
+      <div style={{ fontSize: emphasis ? 12 : 10, color: emphasis ? INK : MUTED, padding: "8px 6px", textAlign: "right", fontWeight: 600 }}>{label}</div>
       {days.map((d) => {
         const iso = toISO(d);
         const dayChips = chips.filter((c) => chipBelongsOnDay(c, iso, todayISO, rollOverdueToToday));
