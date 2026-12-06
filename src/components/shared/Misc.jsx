@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { Calendar } from "lucide-react";
-import { INK, MUTED, PRIMARY, PRIMARY_TINT, SURFACE, serifFont } from "../../lib/constants";
+import { INK, MUTED, PRIMARY, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, serifFont } from "../../lib/constants";
 import { formatShortDate } from "../../lib/dateHelpers";
 import { noTypeDateProps } from "../../lib/styles";
 import FreehandIcon from "./FreehandIcon";
@@ -19,7 +19,7 @@ export function Monogram({ size = 28, recolor = false }) {
         role="img"
         aria-label="Scaffold"
         style={{
-          width: size, height: size, flexShrink: 0, background: PRIMARY,
+          width: size, height: size, flexShrink: 0, background: PRIMARY_TEXT_ON_TINT,
           WebkitMaskImage: "url(/logo-mark.png)", maskImage: "url(/logo-mark.png)",
           WebkitMaskSize: "contain", maskSize: "contain",
           WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat",
@@ -63,7 +63,7 @@ export function DatePickerButton({ value, onChange, title, placeholder = "Add da
         ...style,
       }}
     >
-      <Calendar size={14} strokeWidth={2.2} color={PRIMARY} style={{ flexShrink: 0 }} />
+      <Calendar size={14} strokeWidth={2.2} color={PRIMARY_TEXT_ON_TINT} style={{ flexShrink: 0 }} />
       {value ? formatShortDate(value) : placeholder}
       <input
         ref={ref}

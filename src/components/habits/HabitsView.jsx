@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, Flame } from "lucide-react";
-import { BORDER, INK, MUTED, PRIMARY_DARK, SUGGESTED_HABITS, SURFACE, serifFont } from "../../lib/constants";
+import { BORDER, INK, MUTED, PRIMARY_TEXT_ON_TINT, SUGGESTED_HABITS, SURFACE, serifFont } from "../../lib/constants";
 import { deleteBtn, ghostBtn, inputStyle, primaryBtn, suggestionChip } from "../../lib/styles";
 import { AddRow, EmptyState, SectionHeader } from "../shared/Misc";
 import { addDays, currentStreak, dayLabel, startOfWeek, toISO } from "../../lib/dateHelpers";
@@ -45,7 +45,7 @@ export default function HabitsView({ habits, onAddHabit, onRemoveHabit, onSetDon
         title="Habits"
         right={habits.length > 0 && (
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ fontSize: 12, fontWeight: 500, color: PRIMARY_DARK }}>Weekly Completion:</span>
+            <span style={{ fontSize: 12, fontWeight: 500, color: PRIMARY_TEXT_ON_TINT }}>Weekly Completion:</span>
             <span style={{ fontSize: 14, fontWeight: 800, color: INK }}>{weeklyPct}%</span>
           </div>
         )}

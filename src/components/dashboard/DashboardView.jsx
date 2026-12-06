@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Flame, GripVertical, NotebookPen, Play, SkipForward } from "lucide-react";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
-import { BORDER, CARD, CARD_SHADOW, INK, MUTED, PRIMARY, PRIMARY_DARK, PRIMARY_ON_FILL, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
+import { BORDER, CARD, CARD_SHADOW, INK, MUTED, PRIMARY_DARK, PRIMARY_ON_FILL, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
 import { ghostBtn, primaryBtn } from "../../lib/styles";
 
 // The page's own header (greeting/date) stays flat — no card, just sitting on the
@@ -614,8 +614,14 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
           }
         `}</style>
 
-        <div className="dv-col" style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0, flex: 1, minHeight: 0, overflowY: "auto" }}>
-          <div className="dv-hero" style={{ background: CARD, borderRadius: 18, boxShadow: CARD_SHADOW, padding: "26px 26px 24px", flexShrink: 0 }}>
+        {/* overflow-y:auto here (for the scrolling list below) forces overflow-x to
+            compute to auto too, per spec, whenever one axis isn't "visible" — which would
+            otherwise clip dv-hero's own box-shadow flush at this column's edges, hiding it
+            everywhere except where diagonal corner blur still falls within the clip rect.
+            A few px of horizontal padding here, cancelled by the card's own negative
+            margin below, gives the shadow legal room to actually render on every side. */}
+        <div className="dv-col" style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0, flex: 1, minHeight: 0, overflowY: "auto", padding: "0 10px" }}>
+          <div className="dv-hero" style={{ background: CARD, borderRadius: 18, boxShadow: CARD_SHADOW, padding: "26px 26px 24px", margin: "0 -10px", flexShrink: 0 }}>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 16, gap: 10, flexWrap: "wrap" }}>
               <div className="dv-hero-title" style={{ fontFamily: serifFont, fontSize: 29, color: INK, letterSpacing: -0.4 }}>Today's steps</div>
               <div style={{ fontSize: 11.5, color: MUTED, flexShrink: 0 }}>
@@ -656,7 +662,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                 // (full confetti, a real headline) instead of a flat empty-state line.
                 <div style={{ textAlign: "center", padding: "20px 0 10px" }}>
                   {showDayConfetti && <Confetti />}
-                  <FreehandIcon name="fireworks-2" size={52} color={PRIMARY} style={{ marginBottom: 8 }} />
+                  <FreehandIcon name="fireworks-2" size={52} color={PRIMARY_TEXT_ON_TINT} style={{ marginBottom: 8 }} />
                   <div style={{ fontFamily: serifFont, fontSize: 21, fontWeight: 500, color: INK, letterSpacing: -0.3 }}>
                     That's everything for <span style={{ fontStyle: "italic" }}>today</span>.
                   </div>
@@ -716,7 +722,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                                 <div
                                   onPointerDown={startDrag(t.id)}
                                   title="Drag to reorder (the top spot is what Start launches)"
-                                  style={{ display: "flex", flexShrink: 0, color: isTop ? PRIMARY_DARK : "#D1D5DB", cursor: "grab", touchAction: "none", padding: 5, margin: -5 }}
+                                  style={{ display: "flex", flexShrink: 0, color: isTop ? PRIMARY_TEXT_ON_TINT : "#D1D5DB", cursor: "grab", touchAction: "none", padding: 5, margin: -5 }}
                                 >
                                   <GripVertical size={14} strokeWidth={2} />
                                 </div>
@@ -748,12 +754,12 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                                 onClick={t.isGoalItem ? () => setView("goals") : undefined}
                               >
                                 <div>
-                                  {t.isGoalItem && <span style={{ fontSize: 13, fontWeight: 400, color: isTop ? PRIMARY_DARK : MUTED }}>Goal: </span>}
+                                  {t.isGoalItem && <span style={{ fontSize: 13, fontWeight: 400, color: isTop ? PRIMARY_TEXT_ON_TINT : MUTED }}>Goal: </span>}
                                   <StrikeThrough done={pendingDoneIds.has(t.id)} fontSize={13} fontWeight={600} color={INK}>
-                                    <WorkTitle title={t.title} mutedColor={isTop ? PRIMARY_DARK : MUTED} />
+                                    <WorkTitle title={t.title} mutedColor={isTop ? PRIMARY_TEXT_ON_TINT : MUTED} />
                                   </StrikeThrough>
                                 </div>
-                                <StepNotes notes={t.notes} title={t.title} taskId={t.id} checkedSteps={t.checkedSteps} onCheckOffStep={onCheckOffNoteStep ? (step) => onCheckOffNoteStep(t.id, step) : undefined} color={isTop ? PRIMARY_DARK : undefined} />
+                                <StepNotes notes={t.notes} title={t.title} taskId={t.id} checkedSteps={t.checkedSteps} onCheckOffStep={onCheckOffNoteStep ? (step) => onCheckOffNoteStep(t.id, step) : undefined} color={isTop ? PRIMARY_TEXT_ON_TINT : undefined} />
                                 {stuckOnThis && (
                                   stuckIsActionable ? (
                                     <button
@@ -1054,15 +1060,15 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                       background: selected ? PRIMARY_DARK : "#F1F2F6",
                     }}
                   >
-                    <span style={{ fontSize: 11, fontWeight: 600, color: selected ? "#fff" : INK }}>{label}</span>
-                    <span style={{ fontSize: 9.5, color: selected ? "rgba(255,255,255,0.8)" : MUTED }}>{date.getDate()}</span>
+                    <span style={{ fontSize: 11, fontWeight: 600, color: selected ? PRIMARY_ON_FILL : INK }}>{label}</span>
+                    <span style={{ fontSize: 9.5, color: selected ? PRIMARY_ON_FILL : MUTED, opacity: selected ? 0.8 : 1 }}>{date.getDate()}</span>
                     {/* One dot per thing scheduled that day (capped at 4, since a chip
                         this narrow can't fit more) instead of a single dot whose size
                         only hinted at how much is on it. Fixed-height wrapper keeps every
                         chip the same height whether or not that day has anything on it. */}
                     <span style={{ height: 4, display: "flex", alignItems: "center", gap: 2, marginTop: 1 }}>
                       {Array.from({ length: Math.min(itemCount, 4) }).map((_, dotIndex) => (
-                        <span key={dotIndex} style={{ width: 4, height: 4, borderRadius: "50%", background: selected ? "#fff" : PRIMARY_DARK }} />
+                        <span key={dotIndex} style={{ width: 4, height: 4, borderRadius: "50%", background: selected ? PRIMARY_ON_FILL : PRIMARY_DARK }} />
                       ))}
                     </span>
                   </button>

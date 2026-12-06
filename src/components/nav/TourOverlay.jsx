@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { GripHorizontal, MonitorSmartphone } from "lucide-react";
-import { PRIMARY, SURFACE } from "../../lib/constants";
+import { PRIMARY, PRIMARY_TEXT_ON_TINT, SURFACE } from "../../lib/constants";
 import { ghostBtn, primaryBtn } from "../../lib/styles";
 import FreehandIcon from "../shared/FreehandIcon";
 
@@ -119,7 +119,7 @@ export default function TourOverlay({ setView, onCloseModals, onFinish, onSpotli
         title="Drag to move this out of the way"
         style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10, cursor: "grab" }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 700, color: PRIMARY }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, fontWeight: 700, color: PRIMARY_TEXT_ON_TINT }}>
           <GripHorizontal size={13} strokeWidth={2.3} color="#B4BCC5" />
           {i + 1} of {steps.length}
         </div>
@@ -137,9 +137,9 @@ export default function TourOverlay({ setView, onCloseModals, onFinish, onSpotli
         />
       </div>
       {step.lucideIcon ? (
-        <step.lucideIcon size={34} color={PRIMARY} strokeWidth={1.6} style={{ marginBottom: 8 }} />
+        <step.lucideIcon size={34} color={PRIMARY_TEXT_ON_TINT} strokeWidth={1.6} style={{ marginBottom: 8 }} />
       ) : (
-        <FreehandIcon name={step.icon} size={36} color={PRIMARY} style={{ marginBottom: 8 }} />
+        <FreehandIcon name={step.icon} size={36} color={PRIMARY_TEXT_ON_TINT} style={{ marginBottom: 8 }} />
       )}
       <div style={{ fontSize: 19, fontWeight: 700, marginBottom: 10 }}>{step.title}</div>
       <ul style={{ margin: 0, marginBottom: 18, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 7 }}>

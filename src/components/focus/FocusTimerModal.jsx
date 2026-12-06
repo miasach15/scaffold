@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, Minimize2, Pause, PictureInPicture2, Pencil, Play, RotateCcw, X } from "lucide-react";
-import { BORDER, CATEGORY_COLOR_SWATCHES, INK, MUTED, PRIMARY_DARK, PRIMARY_ON_FILL, SURFACE, THEME_PRESETS, TONE, serifFont } from "../../lib/constants";
+import { BORDER, CATEGORY_COLOR_SWATCHES, INK, MUTED, PRIMARY_DARK, PRIMARY_ON_FILL, PRIMARY_TEXT_ON_TINT, SURFACE, THEME_PRESETS, TONE, serifFont } from "../../lib/constants";
 import { addDays, pad, toISO } from "../../lib/dateHelpers";
 import { compareTaskPriority } from "../../lib/taskPriority";
 import { ghostBtn, modalStyle, overlayStyle, primaryBtn } from "../../lib/styles";
@@ -931,7 +931,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
           )}
 
           {task.id && (
-            <button onClick={markComplete} style={{ display: "block", width: "100%", background: "none", border: "none", padding: compact ? "0 0 8px" : "0 0 12px", fontSize: 12.5, fontWeight: 500, color: PRIMARY_DARK, cursor: "pointer" }}>
+            <button onClick={markComplete} style={{ display: "block", width: "100%", background: "none", border: "none", padding: compact ? "0 0 8px" : "0 0 12px", fontSize: 12.5, fontWeight: 500, color: PRIMARY_TEXT_ON_TINT, cursor: "pointer" }}>
               Mark complete
             </button>
           )}

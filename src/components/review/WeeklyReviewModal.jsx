@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ListChecks } from "lucide-react";
-import { HABIT_COLOR, INK, MUTED, PRIMARY, PRIMARY_DARK, PRIMARY_TINT, TASK_COLOR, serifFont } from "../../lib/constants";
+import { HABIT_COLOR, INK, MUTED, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, TASK_COLOR, serifFont } from "../../lib/constants";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { addDays, formatDuration, startOfWeek, toISO } from "../../lib/dateHelpers";
 import { ghostBtn, modalStyle, overlayStyle } from "../../lib/styles";
@@ -26,7 +26,7 @@ function StatTile({ value, label }) {
 function InsightCard({ title, body }) {
   return (
     <div style={{ borderRadius: 12, padding: "10px 12px", marginBottom: 8, background: "#F1F2F6" }}>
-      <div style={{ fontSize: 11, fontWeight: 700, color: PRIMARY_DARK, marginBottom: 2 }}>{title}</div>
+      <div style={{ fontSize: 11, fontWeight: 700, color: PRIMARY_TEXT_ON_TINT, marginBottom: 2 }}>{title}</div>
       <div style={{ fontSize: 12, color: MUTED, lineHeight: 1.4 }}>{body}</div>
     </div>
   );
@@ -112,7 +112,7 @@ export default function WeeklyReviewModal({ tasks, goals, habits, onClose }) {
         </div>
       ) : (
       <div className="sheet-surface" style={{ ...modalStyle, width: 420, maxHeight: "80dvh", overflowY: "auto" }} onClick={(e) => e.stopPropagation()}>
-        <div style={{ fontFamily: serifFont, fontSize: 24, fontWeight: 500, letterSpacing: -0.25, marginBottom: 2, display: "flex", alignItems: "center", gap: 8 }}><ListChecks size={20} color={PRIMARY} strokeWidth={2} /> Weekly Review</div>
+        <div style={{ fontFamily: serifFont, fontSize: 24, fontWeight: 500, letterSpacing: -0.25, marginBottom: 2, display: "flex", alignItems: "center", gap: 8 }}><ListChecks size={20} color={PRIMARY_TEXT_ON_TINT} strokeWidth={2} /> Weekly Review</div>
         <div style={{ fontSize: 12.5, color: "#93A0AD", marginBottom: 16 }}>{weekStart} to {weekEnd}</div>
 
         {totalWins === 0 && habitStats.length === 0 ? (

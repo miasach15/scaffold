@@ -3,7 +3,7 @@ import { Pencil, Check, X, ChevronDown, ChevronRight, Plus } from "lucide-react"
 import { useCategoryColors, useCategoryKeys } from "../../hooks/CategoryColorsContext";
 import { decimalToTimeInput, decimalToTimeLabel, formatShortDate, timeToDecimal } from "../../lib/dateHelpers";
 import { supabase } from "../../lib/supabase";
-import { BORDER, CARD, CARD_SHADOW, INK, MUTED, PRIMARY, PRIMARY_DARK, SURFACE, serifFont } from "../../lib/constants";
+import { BORDER, CARD, CARD_SHADOW, INK, MUTED, PRIMARY, PRIMARY_TEXT_ON_TINT, SURFACE, serifFont } from "../../lib/constants";
 import { deleteBtn, inputStyle, ghostBtn, noTypeDateProps } from "../../lib/styles";
 import UrgencyBadge from "../shared/UrgencyBadge";
 import GoalCoachModal from "./GoalCoachModal";
@@ -214,7 +214,7 @@ export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalCa
           <div className="goal-card-meta" style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
             {total > 0 && (
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: PRIMARY_DARK, textAlign: "right", whiteSpace: "nowrap" }}>{doneCount} of {total}<br />completed</div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: PRIMARY_TEXT_ON_TINT, textAlign: "right", whiteSpace: "nowrap" }}>{doneCount} of {total}<br />completed</div>
                 <CompletionRing pct={pct} />
               </div>
             )}

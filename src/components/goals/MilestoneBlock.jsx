@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ChevronUp, ChevronDown, Play } from "lucide-react";
 import { decimalToTimeInput, decimalToTimeLabel, formatShortDate, timeToDecimal } from "../../lib/dateHelpers";
 import { inputStyle, noTypeDateProps } from "../../lib/styles";
-import { INK, MUTED, PRIMARY_DARK, SURFACE } from "../../lib/constants";
+import { INK, MUTED, PRIMARY_DARK, PRIMARY_TEXT_ON_TINT, SURFACE } from "../../lib/constants";
 import { deleteBtn, ghostBtn } from "../../lib/styles";
 import Checkbox from "../shared/Checkbox";
 import UrgencyBadge from "../shared/UrgencyBadge";
@@ -24,7 +24,7 @@ function MiniProgressBar({ pct }) {
       <div style={{ width: 56, height: 5, borderRadius: 3, background: "#DDE1EE", overflow: "hidden" }}>
         <div style={{ height: "100%", width: "100%", background: PRIMARY_DARK, borderRadius: 3, transform: `scaleX(${pct / 100})`, transformOrigin: "left", transition: "transform .2s" }} />
       </div>
-      <div style={{ fontSize: 10.5, fontWeight: 700, color: PRIMARY_DARK, width: 28, textAlign: "right" }}>{pct}%</div>
+      <div style={{ fontSize: 10.5, fontWeight: 700, color: PRIMARY_TEXT_ON_TINT, width: 28, textAlign: "right" }}>{pct}%</div>
     </div>
   );
 }
@@ -110,7 +110,7 @@ export default function MilestoneBlock({ milestone, col, onAddAction, onMoveActi
             title="Click to edit"
             style={{
               flex: "1 1 140px", fontSize: 14, fontWeight: 600, cursor: "text",
-              color: milestoneDone ? PRIMARY_DARK : INK,
+              color: milestoneDone ? PRIMARY_TEXT_ON_TINT : INK,
               textDecoration: milestoneDone ? "line-through" : "none", opacity: milestoneDone ? 0.75 : 1,
             }}
           >

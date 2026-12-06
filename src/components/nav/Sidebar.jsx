@@ -3,7 +3,7 @@ import {
   Home, Calendar as CalendarIcon, CheckSquare, GraduationCap, Percent, Target, Repeat,
   Search, ListChecks, List, MessageCircle, Settings, LogOut, Menu, X,
 } from "lucide-react";
-import { BORDER, INK, MUTED, PAPER_BG, PRIMARY_DARK, serifFont } from "../../lib/constants";
+import { BORDER, INK, MUTED, PAPER_BG, PRIMARY_DARK, PRIMARY_TEXT_ON_TINT, serifFont } from "../../lib/constants";
 import { Monogram } from "../shared/Misc";
 
 // Education sits right under Tasks (the "what am I working on" cluster), Grades right
@@ -200,14 +200,14 @@ export default function Sidebar({ view, setView, onOpenWeeklyReview, onOpenSetti
               key={item.key}
               onClick={() => go(item.key)}
               className="sb-tab-btn"
-              style={{ color: active ? PRIMARY_DARK : MUTED }}
+              style={{ color: active ? PRIMARY_TEXT_ON_TINT : MUTED }}
             >
               <item.icon size={21} strokeWidth={active ? 2.4 : 2} />
               <span style={{ fontSize: 10, fontWeight: active ? 600 : 500 }}>{item.label}</span>
             </button>
           );
         })}
-        <button onClick={() => setOpen(true)} className="sb-tab-btn" style={{ color: moreActive ? PRIMARY_DARK : MUTED }}>
+        <button onClick={() => setOpen(true)} className="sb-tab-btn" style={{ color: moreActive ? PRIMARY_TEXT_ON_TINT : MUTED }}>
           <Menu size={21} strokeWidth={moreActive ? 2.4 : 2} />
           <span style={{ fontSize: 10, fontWeight: moreActive ? 600 : 500 }}>More</span>
         </button>

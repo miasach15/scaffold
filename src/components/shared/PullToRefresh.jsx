@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { RotateCw } from "lucide-react";
-import { MUTED, PRIMARY_DARK } from "../../lib/constants";
+import { MUTED, PRIMARY_TEXT_ON_TINT } from "../../lib/constants";
 
 // How far you have to pull before letting go actually reloads — short of that it springs
 // back, same as the native gesture this stands in for. Raised twice now (110 -> 150 ->
@@ -275,7 +275,7 @@ export default function PullToRefresh({ children }) {
         >
           <RotateCw
             size={18}
-            color={progress >= 1 || refreshing ? PRIMARY_DARK : MUTED}
+            color={progress >= 1 || refreshing ? PRIMARY_TEXT_ON_TINT : MUTED}
             style={{
               transform: refreshing ? "none" : `rotate(${progress * 220}deg)`,
               animation: refreshing ? "ptr-spin 0.7s linear infinite" : "none",

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Mic, Send, Square } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { useSpeechToText } from "../../hooks/useSpeechToText";
-import { BORDER, INK, MUTED, PRIMARY_DARK, SURFACE } from "../../lib/constants";
+import { BORDER, INK, MUTED, PRIMARY_DARK, PRIMARY_ON_FILL, SURFACE } from "../../lib/constants";
 import { ghostBtn, inputStyle, modalStyle, overlayStyle, primaryBtn } from "../../lib/styles";
 import ModalPortal from "../shared/ModalPortal";
 import ProposalCard from "./ProposalCard";
@@ -231,7 +231,7 @@ function Bubble({ role, text, typing, system }) {
           borderBottomRightRadius: isUser ? 4 : 14,
           borderBottomLeftRadius: isUser ? 14 : 4,
           background: isUser ? PRIMARY_DARK : system ? "#F0EEFB" : "#fff",
-          color: isUser ? "#fff" : INK,
+          color: isUser ? PRIMARY_ON_FILL : INK,
           border: isUser ? "none" : `1px solid ${BORDER}`,
           fontSize: 13.5, lineHeight: 1.45, whiteSpace: "pre-wrap", overflowWrap: "break-word",
         }}

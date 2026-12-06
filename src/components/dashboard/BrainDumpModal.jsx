@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Mic, Square } from "lucide-react";
 import { useCategoryColors, useCategoryKeys } from "../../hooks/CategoryColorsContext";
 import { useSpeechToText } from "../../hooks/useSpeechToText";
-import { INK, PRIMARY_DARK, PRIMARY_TINT, SURFACE } from "../../lib/constants";
+import { INK, PRIMARY_DARK, PRIMARY_ON_FILL, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE } from "../../lib/constants";
 import { deleteBtn, ghostBtn, inputStyle, modalStyle, overlayStyle, primaryBtn } from "../../lib/styles";
 import { DatePickerButton } from "../shared/Misc";
 import { uid } from "../../lib/id";
@@ -121,7 +121,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
           <>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 4 }}>
               <div style={{ fontSize: 15, fontWeight: 700 }}>Get it all out</div>
-              {listening && <div style={{ fontSize: 11, fontWeight: 700, color: PRIMARY_DARK }}>Listening…</div>}
+              {listening && <div style={{ fontSize: 11, fontWeight: 700, color: PRIMARY_TEXT_ON_TINT }}>Listening…</div>}
             </div>
             <div style={{ fontSize: 12, color: "#93A0AD", marginBottom: 12 }}>Type, paste, or talk it out. One thing per line (or pause between thoughts). Sort it into real tasks after.</div>
             <div style={{ position: "relative" }}>
@@ -142,7 +142,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
                   title={listening ? "Stop listening" : "Talk it out instead of typing"}
                   style={{
                     position: "absolute", top: 8, right: 8, width: 28, height: 28, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center",
-                    border: "none", background: listening ? PRIMARY_DARK : "#fff", color: listening ? "#fff" : "#93A0AD", cursor: "pointer", boxShadow: listening ? "none" : "0 1px 4px rgba(26,26,46,0.12)",
+                    border: "none", background: listening ? PRIMARY_DARK : "#fff", color: listening ? PRIMARY_ON_FILL : "#93A0AD", cursor: "pointer", boxShadow: listening ? "none" : "0 1px 4px rgba(26,26,46,0.12)",
                   }}
                 >
                   {listening ? <Square size={12} strokeWidth={2.5} fill="currentColor" /> : <Mic size={14} strokeWidth={2.2} />}
@@ -201,7 +201,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
                         <button
                           type="button"
                           onClick={onGoToEducation}
-                          style={{ background: "none", border: "none", padding: 0, font: "inherit", fontWeight: 600, color: PRIMARY_DARK, cursor: "pointer", textDecoration: "underline" }}
+                          style={{ background: "none", border: "none", padding: 0, font: "inherit", fontWeight: 600, color: PRIMARY_TEXT_ON_TINT, cursor: "pointer", textDecoration: "underline" }}
                         >
                           {educationCategory}
                         </button>{" "}

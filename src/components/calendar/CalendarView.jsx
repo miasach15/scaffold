@@ -152,7 +152,7 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
                     <div style={{
                       fontFamily: "'DM Sans', sans-serif", fontSize: 15, fontWeight: 700, marginTop: 3, width: 32, height: 32, lineHeight: "32px",
                       borderRadius: "50%", margin: "3px auto 0",
-                      background: isToday ? PRIMARY : "transparent", color: isToday ? "#fff" : "#000000",
+                      background: isToday ? PRIMARY : "transparent", color: isToday ? PRIMARY_ON_FILL : "#000000",
                     }}>{dateLabel(d)}</div>
                   </div>
                 );

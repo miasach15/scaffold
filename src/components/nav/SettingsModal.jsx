@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Bell, Download, LogOut, MessageSquare, Moon, Settings as SettingsIcon, Sun } from "lucide-react";
-import { BUNDLED_THEMES, PRIMARY, SURFACE, THEME_PRESETS, TONE, resolveCategoryColor, serifFont } from "../../lib/constants";
+import { BUNDLED_THEMES, PRIMARY_TEXT_ON_TINT, SURFACE, THEME_PRESETS, TONE, resolveCategoryColor, serifFont } from "../../lib/constants";
 import { downloadJSON, exportAllData } from "../../lib/exportData";
 import { toISO } from "../../lib/dateHelpers";
 import { ghostBtn, inputStyle, modalStyle, overlayStyle } from "../../lib/styles";
@@ -157,7 +157,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
     <div className="sheet-overlay" style={overlayStyle} onClick={onClose}>
       <div className="sheet-surface" style={{ ...modalStyle, width: 440, maxHeight: "85dvh", overflowY: "auto" }} onClick={(e) => e.stopPropagation()}>
         <div style={{ fontFamily: serifFont, fontSize: 22, fontWeight: 500, letterSpacing: -0.2, marginBottom: 2, display: "flex", alignItems: "center", gap: 8 }}>
-          <SettingsIcon size={19} color={PRIMARY} strokeWidth={2} /> Settings
+          <SettingsIcon size={19} color={PRIMARY_TEXT_ON_TINT} strokeWidth={2} /> Settings
         </div>
         <div style={{ fontSize: 12.5, color: "#9CA3AF", marginBottom: 10 }}>Theme</div>
         <div style={{ fontSize: 11.5, color: "#B4BCC5", marginBottom: 10 }}>
@@ -285,7 +285,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
             )}
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               <div>
-                <ToggleRow icon={<Bell size={14} strokeWidth={2.3} color={morningPush ? PRIMARY : "#8A94A0"} />} label="Good morning plan" on={morningPush} onToggle={toggleMorningPush} disabled={push.busy} />
+                <ToggleRow icon={<Bell size={14} strokeWidth={2.3} color={morningPush ? PRIMARY_TEXT_ON_TINT : "#8A94A0"} />} label="Good morning plan" on={morningPush} onToggle={toggleMorningPush} disabled={push.busy} />
                 {morningPush && (
                   <div style={{ display: "flex", gap: 8, marginTop: 8, alignItems: "center" }}>
                     <span style={{ fontSize: 12, color: "#5A6472" }}>Every day at</span>
@@ -301,7 +301,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
               </div>
 
               <div>
-                <ToggleRow icon={<Bell size={14} strokeWidth={2.3} color={whatnowNotifications ? PRIMARY : "#8A94A0"} />} label="What now? nudges" on={whatnowNotifications} onToggle={toggleWhatnow} disabled={push.busy} />
+                <ToggleRow icon={<Bell size={14} strokeWidth={2.3} color={whatnowNotifications ? PRIMARY_TEXT_ON_TINT : "#8A94A0"} />} label="What now? nudges" on={whatnowNotifications} onToggle={toggleWhatnow} disabled={push.busy} />
                 {whatnowNotifications && (
                   <div style={{ display: "flex", gap: 8, marginTop: 8, alignItems: "center", flexWrap: "wrap" }}>
                     <span style={{ fontSize: 12, color: "#5A6472" }}>Every</span>
@@ -333,7 +333,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
               </div>
 
               <div>
-                <ToggleRow icon={<Bell size={14} strokeWidth={2.3} color={startReminders ? PRIMARY : "#8A94A0"} />} label="Time to start" on={startReminders} onToggle={toggleStartReminders} disabled={push.busy} />
+                <ToggleRow icon={<Bell size={14} strokeWidth={2.3} color={startReminders ? PRIMARY_TEXT_ON_TINT : "#8A94A0"} />} label="Time to start" on={startReminders} onToggle={toggleStartReminders} disabled={push.busy} />
                 {startReminders && (
                   <div style={{ fontSize: 11.5, color: "#B4BCC5", marginTop: 6 }}>
                     Right when something on your calendar with a set time begins.
@@ -393,7 +393,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
         {onToggleDarkMode && (
           <div style={{ marginTop: 22 }}>
             <ToggleRow
-              icon={darkMode ? <Moon size={14} strokeWidth={2.3} color={PRIMARY} /> : <Sun size={14} strokeWidth={2.3} color="#8A94A0" />}
+              icon={darkMode ? <Moon size={14} strokeWidth={2.3} color={PRIMARY_TEXT_ON_TINT} /> : <Sun size={14} strokeWidth={2.3} color="#8A94A0" />}
               label="Dark mode"
               on={darkMode}
               onToggle={onToggleDarkMode}
