@@ -373,21 +373,29 @@ export const distributeDatesByLoad = (startISO, endISO, count, existingTasks, ex
 
     // Among unused eligible days that are a strict improvement, prefer the one nearest to
     // the busy day it's replacing — keeps the spread intact instead of dragging everything
-    // toward whichever quiet day happens to be earliest in the window.
+    // toward whichever quiet day happens to be earliest in the window. Constrained to stay
+    // strictly between this item's neighbors (previous/next offset) — without this, a swap
+    // could leapfrog a neighbor's day, and the final ascending sort below would then hand
+    // THAT neighbor's date to this item instead (and vice versa), silently scrambling which
+    // item actually lands on which date even though the set of dates itself stayed in order.
+    const lowerBound = busiestIdx > 0 ? offsets[busiestIdx - 1] : -Infinity;
+    const upperBound = busiestIdx < offsets.length - 1 ? offsets[busiestIdx + 1] : Infinity;
     let bestOffset = -1, bestLoad = Infinity, bestDist = Infinity;
     for (const o of pool) {
-      if (chosen.has(o)) continue;
+      if (chosen.has(o) || o <= lowerBound || o >= upperBound) continue;
       const l = loadOf(o);
       if (l >= busiestLoad) continue;
       const dist = Math.abs(o - offsets[busiestIdx]);
       if (l < bestLoad || (l === bestLoad && dist < bestDist)) { bestLoad = l; bestDist = dist; bestOffset = o; }
     }
-    if (bestOffset === -1) break; // no improving day left anywhere
+    if (bestOffset === -1) break; // no improving day left anywhere that keeps order intact
     chosen.delete(offsets[busiestIdx]);
     chosen.add(bestOffset);
     offsets[busiestIdx] = bestOffset;
   }
 
+  // Order is preserved by construction now (the loop above never lets a swap cross a
+  // neighbor), so this sort is a no-op in practice — kept only as a defensive guarantee.
   return offsets.slice().sort((a, b) => a - b).map((o) => toISO(addDays(start, o)));
 };
 // How long each of a breakdown's sessions should run — same "load" accounting as
