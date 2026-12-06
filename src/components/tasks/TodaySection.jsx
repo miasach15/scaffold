@@ -17,15 +17,17 @@ const OVERDUE_VISIBLE_CAP = 3;
 const VISIBLE_CAP = 5; // more than this and it stops being a glance — collapse the rest behind "Show more"
 
 // A deliberately calm, low-chrome view of what's on your plate — no category cycling,
-// just a checkbox, a title, and a delete button. How something ends up here,
-// and whether it's bold or dimmed:
+// just a checkbox, a title, and a delete button. Every row's title renders at the same
+// size and weight — nothing here gets bolded over anything else; a slightly dimmed
+// opacity (not weight) is the only cue that something isn't urgent yet. How something
+// ends up here, and when it stops being dimmed:
 //   1. No due date at all — persists every day, dimmed, until you finish it. No due date
-//      means no urgency to signal, so it never bolds on its own.
+//      means no urgency to signal, so it stays dimmed.
 //   2. A plain due date (no breakdown) — persists every day too (defaultLeadDays), dimmed
 //      until today falls within its urgency window (2 days by default, or "days needed"
-//      if you set one), then bolds with an "Urgent"/"Overdue" tag.
+//      if you set one), then undims with an "Urgent"/"Overdue" tag.
 //   3. A "break it down" task (has multiple steps) — persists every day as ONE row for
-//      the whole project, always bold, showing how many steps are left and what's next.
+//      the whole project, never dimmed, showing how many steps are left and what's next.
 //      A multi-step project deserves daily attention regardless of how many days remain,
 //      unlike a single plain task. Checking it off completes the next remaining step.
 //   4. An Education deadline or goal action — only shows up once actually due/overdue
@@ -419,7 +421,7 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
                     onClick={it.onOpen}
                     style={{
                       display: "block", width: "100%", textAlign: "left", background: "none", border: "none", padding: 0,
-                      fontSize: active && !it.done ? 16.5 : 15, fontWeight: active && !it.done ? 500 : 400,
+                      fontSize: 15, fontWeight: 400,
                       color: INK,
                       textDecoration: it.done ? "line-through" : "none",
                       whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
