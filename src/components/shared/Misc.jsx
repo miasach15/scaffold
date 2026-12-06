@@ -19,7 +19,11 @@ export function Monogram({ size = 28, recolor = false }) {
         role="img"
         aria-label="Scaffold"
         style={{
-          width: size, height: size, flexShrink: 0, background: PRIMARY_TEXT_ON_TINT,
+          // The true accent color, not PRIMARY_TEXT_ON_TINT's contrast-darkened variant —
+          // that's meant for small TEXT sitting on a pale tint, and darkening a bright
+          // preset like Coral down to clear a text-contrast bar turns a solid brand mark
+          // this size muddy/brownish instead of just... Coral.
+          width: size, height: size, flexShrink: 0, background: PRIMARY,
           WebkitMaskImage: "url(/logo-mark.png)", maskImage: "url(/logo-mark.png)",
           WebkitMaskSize: "contain", maskSize: "contain",
           WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat",
