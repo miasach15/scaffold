@@ -357,7 +357,7 @@ export default function EducationView({
     <div>
       <SectionHeader
         title="School"
-        subtitle="Assignments, tests, and homework in one place."
+        subtitle="Assignments, tests, and homework. Scheduled for you automatically and tracked toward your grades. For everything else, use Tasks."
         right={
           !showAddForm && (
             <button
@@ -450,9 +450,15 @@ export default function EducationView({
       </div>
 
       <div style={{ background: SURFACE, borderRadius: 14, padding: "16px 18px", marginBottom: 16, display: "flex", flexDirection: "column", gap: 14 }}>
-          {type === "Homework" && (
-            <div style={{ fontSize: 12.5, color: "#93A0AD" }}>Homework shows up every day until it's due, skipping a day only if it's already crowded. For something bigger that needs its own spread of sessions, use Assignment instead.</div>
-          )}
+          {/* Nothing used to explain what the three type buttons above actually do
+              differently, so switching between them read as three names for the same
+              thing. This line always shows, swapping to describe whichever one is
+              currently picked. */}
+          <div style={{ fontSize: 12.5, color: "#93A0AD" }}>
+            {type === "Assignment" && "For a bigger project, like an essay or presentation. Scaffold spreads it into several work sessions across the days leading up to the due date."}
+            {type === "Assessment" && "For a test or quiz. Scaffold builds study sessions in the days right before it, with the longest one the night before."}
+            {type === "Homework" && "For something you'll finish in one sitting. It shows up every day until it's due, skipping a day only if it's already crowded. For something bigger, use Assignment instead."}
+          </div>
 
           {schedulable && (
             <div>
