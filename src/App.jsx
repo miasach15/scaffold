@@ -59,7 +59,8 @@ import BreakdownPreviewModal from "./components/shared/BreakdownPreviewModal";
 import WhatsInTheWayModal from "./components/shared/WhatsInTheWayModal";
 import { applyEarlyCompletionShift, applyOverdueSessionOps, planEarlyCompletionShift, planOverdueSessionReflow, planPushTaskToNextDay } from "./lib/overdueSessions";
 import { applyOverloadRebalance, planOverloadRebalance } from "./lib/overloadRebalance";
-import { BUNDLED_THEMES, DEFAULT_CATEGORY_COLOR_KEYS, FALLBACK_CATEGORY_COLOR_ROTATION, INK, PAPER_BG, PRIMARY, ensureReadable, resolveCategoryColor, resolveTheme, textColorForFill } from "./lib/constants";
+import { BUNDLED_THEMES, DEFAULT_CATEGORY_COLOR_KEYS, FALLBACK_CATEGORY_COLOR_ROTATION, INK, PAPER_BG, PRIMARY, SURFACE, ensureReadable, resolveCategoryColor, resolveTheme, textColorForFill } from "./lib/constants";
+import { primaryBtn } from "./lib/styles";
 import { shouldAutoCompleteEduItem } from "./lib/eduAutoComplete";
 import { loadFocusSession, clearFocusSession } from "./lib/focusSessionStore";
 
@@ -204,6 +205,12 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   const [showSettings, setShowSettings] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   const [tourStarted, setTourStarted] = useState(false);
+  // Guides a brand-new user through three stops after the tour: Settings (opened by
+  // finishTour below), then Calendar ("add any upcoming events"), then Education ("add
+  // any upcoming schoolwork") — each stop's own "Done" banner advances to the next. null
+  // once the whole sequence is finished or was never started (a tour replay from inside
+  // Settings doesn't trigger this).
+  const [postTourStep, setPostTourStep] = useState(null);
   // Which real nav element the tour wants highlighted right now, if any (see
   // TourOverlay's spotlightTarget) — passed straight through to Sidebar, which owns the
   // actual button and knows how to reveal/highlight it (open the mobile drawer, glow the
@@ -395,7 +402,10 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     setTourOpen(false);
     updateProfile({ tourSeen: true });
     setView("dashboard");
-    if (isFirstTime) setShowSettings(true);
+    if (isFirstTime) {
+      setShowSettings(true);
+      setPostTourStep("events"); // where to land once Settings closes
+    }
   };
 
   // The delete itself commits right away (not held for a few seconds first) — it used to
@@ -1365,6 +1375,12 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             onOpenWhatsInTheWay={setStuckTaskId}
           />
         )}
+        {view === "calendar" && postTourStep === "events" && (
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", background: SURFACE, borderRadius: 14, padding: "14px 18px", marginBottom: 16 }}>
+            <div style={{ fontSize: 13.5, color: INK }}>Add any upcoming events — tap a day to add one.</div>
+            <button onClick={() => { setPostTourStep("schoolwork"); setView("education"); }} style={primaryBtn}>Done</button>
+          </div>
+        )}
         {view === "calendar" && monthView && (
           <MonthView
             monthDate={monthView}
@@ -1465,6 +1481,12 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             onRenameItem={renameListItem}
           />
         )}
+        {view === "education" && postTourStep === "schoolwork" && (
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", background: SURFACE, borderRadius: 14, padding: "14px 18px", marginBottom: 16 }}>
+            <div style={{ fontSize: 13.5, color: INK }}>Add any upcoming schoolwork — assignments, tests, anything due soon.</div>
+            <button onClick={() => setPostTourStep(null)} style={primaryBtn}>Done</button>
+          </div>
+        )}
         {view === "education" && (
           <EducationView
             eduItems={eduItems}
@@ -1518,7 +1540,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
           onAddCategory={addCategory}
           onRemoveCategory={removeCategory}
           protectedCategory={profile.educationCategory}
-          onReplayTour={() => { setShowSettings(false); setView("dashboard"); setTourOpen(true); }}
+          onReplayTour={() => { setShowSettings(false); setPostTourStep(null); setView("dashboard"); setTourOpen(true); }}
           darkMode={darkMode}
           onToggleDarkMode={onToggleDarkMode}
           userId={userId}
@@ -1536,7 +1558,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
           onUpdateProfile={updateProfile}
           onSignOut={onSignOut}
           onDeleteAccount={deleteAccount}
-          onClose={() => setShowSettings(false)}
+          onClose={() => { setShowSettings(false); if (postTourStep === "events") setView("calendar"); }}
         />
       )}
 
