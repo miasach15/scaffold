@@ -119,11 +119,11 @@ export const BUNDLED_THEMES = {
     label: "Monochrome", accent: "custom:#2B2B2E",
     categories: ["custom:#1E1E21", "custom:#3A3A3E", "custom:#55555A", "custom:#707075", "custom:#8B8B90"], dark: false,
   },
-  // Two blues now instead of two reds — a deep navy and a brighter royal blue, one pine
-  // green, one cranberry red, and gold, same matched jewel-tone depth across all five.
+  // No gold — two blues and two reds instead, in blue/green/red/blue/red order: a deep
+  // navy, pine green, cranberry red, a brighter royal blue, then a deep burgundy red.
   holiday: {
     label: "Holiday", accent: "custom:#2F4A80",
-    categories: ["custom:#2F4A80", "custom:#5B86C4", "custom:#2E6F52", "custom:#C13C4A", "custom:#C49A3F"], dark: false,
+    categories: ["custom:#2F4A80", "custom:#2E6F52", "custom:#C13C4A", "custom:#5B86C4", "custom:#8C2F42"], dark: false,
   },
   // Soft, muted, nothing saturated enough to read as a corporate brand color — a dusty
   // blue accent (like a ribbon or ticking stripe), a worn blush, an antique mauve, a
