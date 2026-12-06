@@ -388,9 +388,14 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   }, []);
 
   const finishTour = () => {
+    // Only the very first time (tourSeen still false going in) — a replay from Settings'
+    // own "Replay tour" button shouldn't bounce the user right back into Settings they're
+    // already sitting in.
+    const isFirstTime = !profile?.tourSeen;
     setTourOpen(false);
     updateProfile({ tourSeen: true });
     setView("dashboard");
+    if (isFirstTime) setShowSettings(true);
   };
 
   // The delete itself commits right away (not held for a few seconds first) — it used to
