@@ -1417,7 +1417,6 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
         {view === "tasks" && (
           <TasksView
             tasks={visibleTasks}
-            events={events}
             onAddTask={addTask}
             onToggleDone={setTaskDone}
             onCheckOffStep={requestStepDone}

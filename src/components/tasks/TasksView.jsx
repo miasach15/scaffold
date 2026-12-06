@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, Plus } from "lucide-react";
 import { useCategoryColors, useCategoryKeys } from "../../hooks/CategoryColorsContext";
-import { addDays, dayBefore, distributeDatesByLoad, groupItemsByDate, sessionMinutesByLoad, timeToDecimal, toISO } from "../../lib/dateHelpers";
+import { addDays, dayBefore, groupItemsByDate, timeToDecimal, toISO } from "../../lib/dateHelpers";
 import { compareTaskPriority } from "../../lib/taskPriority";
 import { uid } from "../../lib/id";
 import { sanitizeStepTitle } from "../../lib/text";
@@ -18,7 +18,7 @@ import { FIELD_TINT, INK, PRIMARY_TINT, SURFACE } from "../../lib/constants";
 
 const fieldLabelStyle = { fontSize: 11.5, color: "#93A0AD", fontWeight: 600, marginBottom: 6 };
 
-export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCheckOffStep, onCheckOffNoteStep, onSetCategory, onRemove, onRemoveGroup, onOpenTaskDetail, onSetDate, onRescheduleTask, onSetStart, onUpdateGroupDueDate, onOpenFocus, eduItems, onSetEduDone, onUpdateEduDeadline, onAddEduSession, onRemoveEduItem, onGoToEducation, goalActionChips, goalMilestoneChips, onToggleGoalChip, onGoToGoals, educationCategory, onOpenWhatsInTheWay }) {
+export default function TasksView({ tasks, onAddTask, onToggleDone, onCheckOffStep, onCheckOffNoteStep, onSetCategory, onRemove, onRemoveGroup, onOpenTaskDetail, onSetDate, onRescheduleTask, onSetStart, onUpdateGroupDueDate, onOpenFocus, eduItems, onSetEduDone, onUpdateEduDeadline, onAddEduSession, onRemoveEduItem, onGoToEducation, goalActionChips, goalMilestoneChips, onToggleGoalChip, onGoToGoals, educationCategory, onOpenWhatsInTheWay }) {
   const CATEGORY_COLORS = useCategoryColors();
   const categoryKeys = useCategoryKeys();
   const [title, setTitle] = useState("");
@@ -29,10 +29,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
   // The quick-add row stays collapsed behind a single "+ New Task" button until you
   // actually want to add one, instead of always taking up space at the top of the list.
   const [showAddForm, setShowAddForm] = useState(false);
-  const [useAI, setUseAI] = useState(false); // "Break it into steps" — for a task that's really a multi-day project
-  const [scheduleMode, setScheduleMode] = useState("every"); // "every" = use the whole window, "pick" = cap it to N free days
-  const [pickDaysCount, setPickDaysCount] = useState(""); // how many days, not which — see distributeDatesByLoad's maxDays
-  const [startFrom, setStartFrom] = useState("today"); // "today" or "tomorrow" — only matters in "every day" mode
+  const [useAI, setUseAI] = useState(false); // "Break it into steps" — for a task with more to it than one sitting
   const [details, setDetails] = useState("");
   const [breakingDown, setBreakingDown] = useState(false);
   const [breakdownError, setBreakdownError] = useState(null);
@@ -54,7 +51,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
   };
 
   const resetForm = () => {
-    setTitle(""); setDate(""); setTime(""); setDetails(""); setUseAI(false); setScheduleMode("every"); setPickDaysCount(""); setStartFrom("today"); setShowMore(false); setShowAddForm(false);
+    setTitle(""); setDate(""); setTime(""); setDetails(""); setUseAI(false); setShowMore(false); setShowAddForm(false);
   };
 
   const breakDownTask = async () => {
@@ -72,48 +69,15 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
       const steps = rawSteps.map((s) => sanitizeStepTitle(s.title));
       const stepMinutes = rawSteps.map((s) => (typeof s.minutes === "number" ? s.minutes : 60));
 
-      const todayISO = toISO(new Date());
-      // "Every day" mode normally starts today (if there's still time before it's due) —
-      // "starting tomorrow" instead skips today entirely, for whenever today's already
-      // spoken for and the first step shouldn't land on it. Only relevant in "every day"
-      // mode; "pick days" already lets the day-count itself account for that.
-      const defaultStartISO = date > todayISO ? todayISO : date;
-      const startISO = scheduleMode === "every" && startFrom === "tomorrow"
-        ? (toISO(addDays(new Date(), 1)) > date ? date : toISO(addDays(new Date(), 1)))
-        : defaultStartISO;
-      const lastWorkDay = dayBefore(date);
-      const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
-      const maxDays = scheduleMode === "pick" && Number(pickDaysCount) >= 1 ? Number(pickDaysCount) : null;
-      const dates = distributeDatesByLoad(startISO, endISO, steps.length, tasks, events, maxDays);
-      // distributeDatesByLoad spreads steps evenly across the whole window rather than
-      // packing from the front — so shifting the window's start to tomorrow isn't enough
-      // on its own; the first step could still land days into it. "Starting tomorrow"
-      // means the first step IS tomorrow, so force it explicitly (dates[0] is already the
-      // earliest of the batch by construction, so this can't collide with dates[1]).
-      if (scheduleMode === "every" && startFrom === "tomorrow" && dates.length > 0) dates[0] = startISO;
-      // A quieter day gets a longer sitting, a day already carrying other tasks/events gets
-      // a shorter one — same load-aware idea distributeDatesByLoad already uses to pick
-      // WHICH days, applied here to how much time each one actually gets (same pattern
-      // App.jsx's addEduItem uses for Education work sessions). Starts from each step's OWN
-      // minutes estimate (see generate-task-plan) rather than one flat number for all of them.
-      // When there isn't enough runway before it's due to give every step its own day,
-      // distributeDatesByLoad packs more than one onto the same date — that day's duration
-      // is the SUM of everything actually packed onto it (real work doesn't shrink just
-      // because it landed on a shared day), capped at the same 90-minute ceiling a single
-      // step gets. Nobody's sitting down for 2+ hours on one task in one evening just
-      // because the calendar was tight that week — past the cap it's "this day is
-      // genuinely packed," not "schedule a 3-hour block."
-      const dateCounts = {};
-      dates.forEach((d) => { dateCounts[d] = (dateCounts[d] || 0) + 1; });
-      const singleIdxs = dates.map((_, i) => i).filter((i) => dateCounts[dates[i]] === 1);
-      const singleMinutes = sessionMinutesByLoad(singleIdxs.map((i) => dates[i]), tasks, events, singleIdxs.map((i) => stepMinutes[i]), { min: 45, max: 90 });
-      const minutesByDate = {};
-      singleIdxs.forEach((i, j) => { minutesByDate[dates[i]] = singleMinutes[j]; });
-      dates.forEach((d, i) => {
-        if (dateCounts[d] > 1) minutesByDate[d] = Math.min(90, (minutesByDate[d] || 0) + stepMinutes[i]);
-      });
-      const items = groupItemsByDate(steps.map((stepTitle, i) => ({ title: stepTitle, date: dates[i] })), title.trim())
-        .map((it) => ({ ...it, duration: minutesByDate[it.date] }));
+      // Each step is already sized to one sitting (45 min-1.5 hr, see generate-task-plan's
+      // prompt) — small enough that there's no need to spread them across a run-up window
+      // before the due date anymore. They all land on the task's own day instead, grouped
+      // into one row with the little steps listed as notes (see groupItemsByDate) — a
+      // short same-day checklist reads as more doable than a project plan sprawled across
+      // the calendar.
+      const totalMinutes = stepMinutes.reduce((sum, m) => sum + m, 0);
+      const items = groupItemsByDate(steps.map((stepTitle) => ({ title: stepTitle, date })), title.trim())
+        .map((it) => ({ ...it, duration: totalMinutes }));
       setPendingPlan({ items });
     } catch (e) {
       setBreakdownError(e.message || "Couldn't reach the planner. It may not be set up yet.");
@@ -450,82 +414,17 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                         padding: "5px 10px", borderRadius: 10, fontSize: 11.5, fontWeight: 600,
                         border: "none", background: PRIMARY_TINT, color: "#1A1A2E",
                       }}
-                      title="Splits it into named steps leading up to this date, collapsed into one row you can expand"
+                      title="Splits it into small steps for this same day, collapsed into one row"
                     >
                       Break it down with AI
                     </div>
                     <button
-                      onClick={() => { setUseAI(false); setScheduleMode("every"); }}
+                      onClick={() => setUseAI(false)}
                       title="Cancel"
                       style={{ background: "none", border: "none", color: "#C2C9D1", fontSize: 15, cursor: "pointer", padding: "0 4px" }}
                     >
                       ×
                     </button>
-                  </div>
-
-                  <div style={{ marginTop: 10 }}>
-                    <div style={{ display: "inline-flex", alignItems: "center", gap: 2, background: FIELD_TINT, borderRadius: 10, padding: 3 }}>
-                      <button
-                        onClick={() => setScheduleMode("every")}
-                        style={{
-                          padding: "5px 10px", borderRadius: 8, fontSize: 11.5, fontWeight: scheduleMode === "every" ? 600 : 500, border: "none",
-                          background: scheduleMode === "every" ? "#fff" : "transparent",
-                          color: scheduleMode === "every" ? "#1A1A2E" : "#93A0AD",
-                          boxShadow: scheduleMode === "every" ? "0 1px 3px rgba(26,26,46,0.12)" : "none",
-                        }}
-                        title="Steps can land on any day between now and the due date"
-                      >
-                        Every day
-                      </button>
-                      <button
-                        onClick={() => setScheduleMode("pick")}
-                        style={{
-                          padding: "5px 10px", borderRadius: 8, fontSize: 11.5, fontWeight: scheduleMode === "pick" ? 600 : 500, border: "none",
-                          background: scheduleMode === "pick" ? "#fff" : "transparent",
-                          color: scheduleMode === "pick" ? "#1A1A2E" : "#93A0AD",
-                          boxShadow: scheduleMode === "pick" ? "0 1px 3px rgba(26,26,46,0.12)" : "none",
-                        }}
-                        title="Only use a set number of your least-busy days (this figures out which ones)"
-                      >
-                        Pick days
-                      </button>
-                    </div>
-                    {scheduleMode === "pick" && (
-                      <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8 }}>
-                        <input
-                          type="number"
-                          min={1}
-                          max={30}
-                          placeholder="Days"
-                          value={pickDaysCount}
-                          onChange={(e) => setPickDaysCount(e.target.value)}
-                          title="How many days you're free to spread this across (picks your quietest days automatically)"
-                          style={{ ...inputStyle, width: 70 }}
-                        />
-                        <span style={{ fontSize: 12, color: "#93A0AD" }}>days you're free</span>
-                      </div>
-                    )}
-                    {scheduleMode === "every" && (
-                      <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
-                        <span style={{ fontSize: 12, color: "#93A0AD" }}>Starting</span>
-                        <div style={{ display: "inline-flex", alignItems: "center", gap: 2, background: FIELD_TINT, borderRadius: 9, padding: 3 }}>
-                          {["today", "tomorrow"].map((f) => (
-                            <button
-                              key={f}
-                              onClick={() => setStartFrom(f)}
-                              style={{
-                                padding: "4px 10px", borderRadius: 7, fontSize: 11.5, fontWeight: startFrom === f ? 600 : 500, textTransform: "capitalize", border: "none",
-                                background: startFrom === f ? "#fff" : "transparent",
-                                color: startFrom === f ? "#1A1A2E" : "#93A0AD",
-                                boxShadow: startFrom === f ? "0 1px 3px rgba(26,26,46,0.12)" : "none",
-                              }}
-                            >
-                              {f}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
                   </div>
 
                   <div style={{ marginTop: 10 }}>
