@@ -189,18 +189,22 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
 
   const todayISO = toISO(new Date());
 
-  // Same "only show up once actually due/overdue" rule TodaySection gives goal actions
-  // on the Tasks page — a goal action due next month has no business cluttering
-  // Dashboard today. A milestone's own deadline counts too (it's a real deadline, not a
-  // day-to-day step), but it has no independently-settable "done" (derived from its
-  // actions), so its row just opens Goals rather than offering a checkbox that would
-  // silently no-op.
+  // A goal action can surface here before it's actually due — same early-and-carries-
+  // forward treatment a plain due-dated task already gets below (see todaysUntimed) —
+  // rather than staying invisible until its own due date arrives. It still competes for
+  // one of the shared "Anytime today" slots (see UNTIMED_VISIBLE_CAP below), so this
+  // can't flood the list; it just means a goal action doesn't need to wait its turn the
+  // way the old due-or-overdue-only filter forced it to.
+  // A milestone's own deadline is different — it's a real deadline, not a day-to-day
+  // step, so it keeps the old due-or-overdue-only rule (see dueGoalMilestones below). It
+  // also has no independently-settable "done" (derived from its actions), so its row
+  // just opens Goals rather than offering a checkbox that would silently no-op.
   // Only the single earliest (most overdue, or soonest-due if none are overdue) undone
   // action per goal shows at once — same "one row, work through it in order" idea as a
   // task breakdown's own group row above. The next action for that goal only appears once
-  // this one is checked off, instead of every goal action due-or-earlier all landing on
+  // this one is checked off, instead of every goal action for the same goal landing on
   // the list at the same time.
-  const dueGoalActionsRaw = (goalActionChips || []).filter((c) => !c.done && c.date && c.date <= todayISO);
+  const dueGoalActionsRaw = (goalActionChips || []).filter((c) => !c.done && c.date);
   const earliestGoalActionByGoal = new Map();
   dueGoalActionsRaw.forEach((c) => {
     const current = earliestGoalActionByGoal.get(c.goalId);
