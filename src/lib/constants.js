@@ -119,14 +119,11 @@ export const BUNDLED_THEMES = {
     label: "Monochrome", accent: "custom:#2B2B2E",
     categories: ["custom:#1E1E21", "custom:#3A3A3E", "custom:#55555A", "custom:#707075", "custom:#8B8B90"], dark: false,
   },
-  // Same five colors as before (two reds, one pine green, a deep Hanukkah blue, gold)
-  // but re-picked as one cohesive jewel-tone set — matched saturation and depth across
-  // all five instead of each hue landing at a different brightness/mood (a flat mustard
-  // gold next to a bright primary red next to a near-black green read as grabbed
-  // separately, not chosen together).
+  // Two blues now instead of two reds — a deep navy and a brighter royal blue, one pine
+  // green, one cranberry red, and gold, same matched jewel-tone depth across all five.
   holiday: {
-    label: "Holiday", accent: "custom:#C13C4A",
-    categories: ["custom:#8C2F42", "custom:#C13C4A", "custom:#2E6F52", "custom:#35508C", "custom:#C49A3F"], dark: false,
+    label: "Holiday", accent: "custom:#2F4A80",
+    categories: ["custom:#2F4A80", "custom:#5B86C4", "custom:#2E6F52", "custom:#C13C4A", "custom:#C49A3F"], dark: false,
   },
   // Soft, muted, nothing saturated enough to read as a corporate brand color — a dusty
   // blue accent (like a ribbon or ticking stripe), a worn blush, an antique mauve, a
@@ -219,17 +216,56 @@ export function resolveTheme(themeColor) {
   return THEME_PRESETS[themeColor] || THEME_PRESETS[DEFAULT_THEME];
 }
 
-// Mixes a hex color toward black by `amount` (0 = unchanged, 1 = black) — used to derive
-// a readable dark "text" shade for a custom category color, the same role each preset's
-// hand-picked text color plays below.
-function darkenHex(hex, amount) {
+function hexToHsl(hex) {
   const h = hex.replace("#", "");
-  const r = parseInt(h.slice(0, 2), 16) || 0;
-  const g = parseInt(h.slice(2, 4), 16) || 0;
-  const b = parseInt(h.slice(4, 6), 16) || 0;
-  const mix = (c) => Math.round(c * (1 - amount));
-  const toHex = (c) => c.toString(16).padStart(2, "0");
-  return `#${toHex(mix(r))}${toHex(mix(g))}${toHex(mix(b))}`;
+  const r = (parseInt(h.slice(0, 2), 16) || 0) / 255;
+  const g = (parseInt(h.slice(2, 4), 16) || 0) / 255;
+  const b = (parseInt(h.slice(4, 6), 16) || 0) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let hue;
+  if (max === r) hue = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+  else if (max === g) hue = ((b - r) / d + 2) / 6;
+  else hue = ((r - g) / d + 4) / 6;
+  return [hue, s, l];
+}
+function hslToHex(h, s, l) {
+  const hue2rgb = (p, q, t) => {
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+  let r, g, b;
+  if (s === 0) { r = g = b = l; }
+  else {
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    r = hue2rgb(p, q, h + 1 / 3);
+    g = hue2rgb(p, q, h);
+    b = hue2rgb(p, q, h - 1 / 3);
+  }
+  const toHex = (c) => Math.round(Math.max(0, Math.min(1, c)) * 255).toString(16).padStart(2, "0");
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
+// Mixes a hex color toward black by `amount` (0 = unchanged, 1 = black) — used to derive
+// a readable dark "text"/contrast-safe shade for a color, the same role each preset's
+// hand-picked text color plays below. Works in HSL, not naive RGB channel scaling — RGB
+// scaling keeps the exact same hue AND saturation, but a pastel's own (low) saturation
+// reads as dusty/muddy once pulled down to a darker lightness, the same way a dimmed mint
+// looks muddy where a true forest green (same hue, higher saturation) looks rich. Nudges
+// saturation up toward a jewel-tone level as lightness drops, so a bright preset like
+// Coral darkens into a deeper, still-vivid red instead of a muddy terracotta.
+function darkenHex(hex, amount) {
+  const [h, s, l] = hexToHsl(hex);
+  const newL = Math.max(0, l * (1 - amount));
+  const newS = Math.min(1, s + (0.72 - s) * amount * 1.5);
+  return hslToHex(h, Math.max(s, newS), newL);
 }
 
 // A category's own color (picked per-category in Settings) is either one of the 11
