@@ -8,7 +8,7 @@ import { ghostBtn, primaryBtn } from "../../lib/styles";
 // page's background. "Today's steps" below it is the one real card on the page (see
 // dv-hero) — the hierarchy reads as "this section is the point," everything else flat.
 const flatSection = { background: "transparent", border: "none", borderRadius: 0, boxShadow: "none" };
-import { addDays, currentStreak as habitStreak, decimalToTimeLabel, defaultLeadDays, formatShortDate, pad, toISO } from "../../lib/dateHelpers";
+import { addDays, currentStreak as habitStreak, decimalToTimeLabel, defaultLeadDays, formatDuration, formatShortDate, pad, toISO } from "../../lib/dateHelpers";
 import { compareTaskPriority, isStalePlainTask, staleSessionCount, STALE_SESSION_THRESHOLD } from "../../lib/taskPriority";
 import UrgencyBadge from "../shared/UrgencyBadge";
 import Checkbox from "../shared/Checkbox";
@@ -633,7 +633,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                     // "How much slack do I actually have today" matters more than "when
                     // will my list be finished" — the free-hours figure answers that
                     // directly, so it stands in for the old estimated-finish-time clause.
-                    ? `${remainingStepCount} step${remainingStepCount === 1 ? "" : "s"} left · ${freeHoursLeft > 0 ? `≈${freeHoursLeft % 1 === 0 ? freeHoursLeft : freeHoursLeft.toFixed(1)}h free left today` : "no free time left today"}`
+                    ? `${remainingStepCount} step${remainingStepCount === 1 ? "" : "s"} left · ${freeHoursLeft > 0 ? `≈${formatDuration(freeHoursLeft * 60)} free left today` : "no free time left today"}`
                     // An event (tutoring, practice) still ahead isn't "all done" just because the tasks
                     // are — "Next:" (not "Then {title}") so a plain one-word event title like "school"
                     // reads as a schedule entry, not as a sentence fragment ("then school").
