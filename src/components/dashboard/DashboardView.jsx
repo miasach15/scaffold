@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Flame, GripVertical, NotebookPen, Play, SkipForward } from "lucide-react";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
-import { BORDER, CARD, CARD_SHADOW, INK, MUTED, PAPER_BG, PRIMARY, PRIMARY_DARK, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
+import { BORDER, CARD, CARD_SHADOW, INK, MUTED, PRIMARY, PRIMARY_DARK, PRIMARY_ON_FILL, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
 import { ghostBtn, primaryBtn } from "../../lib/styles";
 
 // The page's own header (greeting/date) stays flat — no card, just sitting on the
@@ -801,7 +801,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                                   className="hoverable"
                                   style={{
                                     flexShrink: 0, padding: "6px 14px", borderRadius: 14, border: "none", cursor: "pointer",
-                                    background: PRIMARY_DARK, color: PAPER_BG, fontSize: 12, fontWeight: 500,
+                                    background: PRIMARY_DARK, color: PRIMARY_ON_FILL, fontSize: 12, fontWeight: 500,
                                   }}
                                 >
                                   Start

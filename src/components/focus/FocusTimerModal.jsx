@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, Minimize2, Pause, PictureInPicture2, Pencil, Play, RotateCcw, X } from "lucide-react";
-import { BORDER, CATEGORY_COLOR_SWATCHES, INK, MUTED, PRIMARY_DARK, SURFACE, THEME_PRESETS, TONE, serifFont } from "../../lib/constants";
+import { BORDER, CATEGORY_COLOR_SWATCHES, INK, MUTED, PRIMARY_DARK, PRIMARY_ON_FILL, SURFACE, THEME_PRESETS, TONE, serifFont } from "../../lib/constants";
 import { addDays, pad, toISO } from "../../lib/dateHelpers";
 import { compareTaskPriority } from "../../lib/taskPriority";
 import { ghostBtn, modalStyle, overlayStyle, primaryBtn } from "../../lib/styles";
@@ -992,7 +992,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
       <div className="sheet-surface" style={{ ...modalStyle, width: 440, maxWidth: "94vw", textAlign: "center" }} onClick={(e) => e.stopPropagation()}>
         <div>
           <div style={{ width: 64, height: 64, borderRadius: "50%", background: PRIMARY_DARK, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 12px" }}>
-              <Check size={28} color="#fff" strokeWidth={2.5} />
+              <Check size={28} color={PRIMARY_ON_FILL} strokeWidth={2.5} />
             </div>
             <div style={{ color: MUTED, fontSize: 13, fontWeight: 600, marginBottom: 16 }}>
               Task completed

@@ -56,12 +56,15 @@ export const PRIMARY_DARK = "var(--primary-dark, #8C99DB)";
 export const PRIMARY_TINT = "var(--primary-tint, #E8EBF8)";
 // The accent, modestly darkened for use as small TEXT on its own pale PRIMARY_TINT
 // (a quiet suggestion like Dashboard's "Get a head start on X," not a big filled
-// block) — see ensureReadable's own comment for why this is the right tool here. A
-// filled button/block itself (primaryBtn, Education's accent buttons, Calendar's
-// event/task blocks) just stays the real, undarkened color with a fixed cream label —
-// confirmed directly against the app's own colors rather than left to contrast math.
+// block) — see ensureReadable's own comment for why this is the right tool here.
 // Set as a CSS var the same way as the others above.
 export const PRIMARY_TEXT_ON_TINT = "var(--primary-text-on-tint, #818DC9)";
+// A filled button/block itself (primaryBtn, Education's accent buttons, Calendar's
+// event/task blocks) used to always get a fixed cream label regardless of theme — broke
+// down for a light preset like Beige (#F4E3CB), where cream-on-beige is nearly
+// unreadable. The fill stays the real, undarkened accent color either way; only the
+// label picks whichever of ink/cream actually contrasts, via textColorForFill.
+export const PRIMARY_ON_FILL = "var(--primary-on-fill, #FDFCFB)";
 
 // Matched 1:1 to the Figma kit's accent picker (settings-accent-color-picker's
 // color-grid), hex-sampled directly from its color-dot assets. Re-synced against the
@@ -160,6 +163,20 @@ function relativeLuminance(hex) {
 function contrastAgainstWhite(hex) {
   return (1.05) / (relativeLuminance(hex) + 0.05);
 }
+function contrastRatio(hexA, hexB) {
+  const a = relativeLuminance(hexA), b = relativeLuminance(hexB);
+  const lighter = Math.max(a, b), darker = Math.min(a, b);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+// A filled block/button (background: PRIMARY_DARK, the user's own accent) used to always
+// get cream text ("always cream text, true color" — see git history) — fine for most
+// presets, but several (Beige #F4E3CB, Amber, Pink, Peach, Lilac...) are themselves nearly
+// as light as the cream text, so the label all but disappears. Picks whichever of
+// INK/PAPER_BG actually contrasts more against the given fill, instead of assuming cream
+// always wins — the preset's own hue is untouched either way, only the label adapts.
+export function textColorForFill(hex) {
+  return contrastRatio(hex, "#1A1A2E") >= contrastRatio(hex, "#FDFCFB") ? "#1A1A2E" : "#FDFCFB";
+}
 // A preset swatch is hand-picked to already read clearly as text/an icon/a checkbox
 // fill, but a custom color (picked from a raw color wheel, see resolveTheme/
 // resolveCategoryColor below) has no such guarantee — someone can pick a near-white
@@ -257,7 +274,9 @@ export const CARD = "var(--card, #fff)";
 // hard 1px border, which read as a hairline outline rather than an actually-lifted
 // surface. Kept subtle and colorless (no tinted/blurred glow) so it reads as one
 // calm elevation across every card that uses it, not a separate effect per screen.
-export const CARD_SHADOW = "0 1px 2px rgba(26,26,46,0.04), 0 6px 20px rgba(26,26,46,0.06)";
+// Zero Y-offset on both layers — an ambient glow all the way around the card, not a
+// drop shadow that only shows up underneath it.
+export const CARD_SHADOW = "0 0 2px rgba(26,26,46,0.05), 0 0 20px rgba(26,26,46,0.07)";
 export const INK = "var(--ink, #1A1A2E)";
 export const MUTED = "var(--muted, #6B7280)";
 export const BORDER = "var(--border, #D9D3E6)";

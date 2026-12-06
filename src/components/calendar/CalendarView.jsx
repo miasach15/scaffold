@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { BORDER, MUTED, PRIMARY, ROW_H, serifFont } from "../../lib/constants";
+import { BORDER, MUTED, PRIMARY, PRIMARY_ON_FILL, ROW_H, serifFont } from "../../lib/constants";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { useDragReschedule } from "../../hooks/useDragReschedule";
 import { useDragResize } from "../../hooks/useDragResize";
@@ -100,7 +100,7 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
         <div
           style={{
             position: "fixed", left: drag.x, top: drag.y, transform: "translate(-50%, -130%)", zIndex: 300, pointerEvents: "none",
-            background: PRIMARY, color: "#fff", fontSize: 12, fontWeight: 700, padding: "6px 11px", borderRadius: 8,
+            background: PRIMARY, color: PRIMARY_ON_FILL, fontSize: 12, fontWeight: 700, padding: "6px 11px", borderRadius: 8,
             boxShadow: "0 8px 20px rgba(0,0,0,0.25)", whiteSpace: "nowrap", maxWidth: 220, overflow: "hidden", textOverflow: "ellipsis",
           }}
         >
