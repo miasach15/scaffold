@@ -119,12 +119,13 @@ export const BUNDLED_THEMES = {
     label: "Monochrome", accent: "custom:#2B2B2E",
     categories: ["custom:#1E1E21", "custom:#3A3A3E", "custom:#55555A", "custom:#707075", "custom:#8B8B90"], dark: false,
   },
-  // A deep burgundy and a true Christmas red (two reds instead of green), a deep
-  // Hanukkah blue alongside them rather than one or the other, gold for shared
-  // dreidel/ornament gold, and a frosty light blue for a fifth festive color.
+  // Two reds (a deep burgundy and a true Christmas red) plus one pine green, a deep
+  // Hanukkah blue alongside them rather than one or the other, and gold for shared
+  // dreidel/ornament gold. The frosty light blue from an earlier pass gave up its
+  // slot to fit the green back in alongside both reds.
   holiday: {
-    label: "Holiday", accent: "custom:#8B1A2B",
-    categories: ["custom:#8B1A2B", "custom:#C41E3A", "custom:#1C3F94", "custom:#A8730E", "custom:#8ECAE6"], dark: false,
+    label: "Holiday", accent: "custom:#C41E3A",
+    categories: ["custom:#8B1A2B", "custom:#C41E3A", "custom:#1F5C3D", "custom:#1C3F94", "custom:#A8730E"], dark: false,
   },
   // Soft, muted, nothing saturated enough to read as a corporate brand color — a dusty
   // blue accent (like a ribbon or ticking stripe), a worn blush, an antique mauve, a
