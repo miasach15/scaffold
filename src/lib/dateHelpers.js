@@ -298,7 +298,13 @@ export const distributeDates = (startISO, endISO, count) => {
 // due date than a one-day action, so the two don't both land squeezed into the same
 // couple of days. Omitted (every other caller) is identical to every item weighing 1 —
 // the exact original even spread.
-export const distributeDatesByLoad = (startISO, endISO, count, existingTasks, existingEvents, maxDays, weights) => {
+// blockedDates: optional Set of ISO date strings to never land on at all (e.g. the day
+// before an exam — someone's actually studying that day, not free for a project step
+// just because the calendar happens to look light). Stronger than ordinary load-based
+// avoidance below: those days are excluded from the candidate pool outright, not just
+// deprioritized. Falls back to not blocking if every day in the window would otherwise
+// get excluded, rather than failing to schedule anything at all.
+export const distributeDatesByLoad = (startISO, endISO, count, existingTasks, existingEvents, maxDays, weights, blockedDates) => {
   if (count <= 0) return [];
   const start = new Date(startISO + "T00:00:00");
   const end = new Date(endISO + "T00:00:00");
@@ -322,6 +328,10 @@ export const distributeDatesByLoad = (startISO, endISO, count, existingTasks, ex
 
   let pool = [];
   for (let o = 0; o <= totalDays; o++) pool.push(o);
+  if (blockedDates && blockedDates.size > 0) {
+    const open = pool.filter((o) => !blockedDates.has(toISO(addDays(start, o))));
+    if (open.length > 0) pool = open;
+  }
   if (maxDays && maxDays > 0 && maxDays < pool.length) {
     pool = pool
       .slice()

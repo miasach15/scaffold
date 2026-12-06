@@ -84,7 +84,13 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
       const lastWorkDay = dayBefore(date);
       const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
       const maxDays = scheduleMode === "pick" && Number(pickDaysCount) >= 1 ? Number(pickDaysCount) : null;
-      const dates = distributeDatesByLoad(startISO, endISO, steps.length, tasks, events, maxDays);
+      // Never schedule a step on the day right before a test — that day's for studying,
+      // not for also starting on an unrelated project, even if the calendar happens to
+      // look quiet on it.
+      const blockedDates = new Set(
+        (eduItems || []).filter((e) => e.type === "Assessment" && e.dueDate).map((e) => dayBefore(e.dueDate))
+      );
+      const dates = distributeDatesByLoad(startISO, endISO, steps.length, tasks, events, maxDays, undefined, blockedDates);
       // distributeDatesByLoad spreads steps evenly across the whole window rather than
       // packing from the front — so shifting the window's start to tomorrow isn't enough
       // on its own; the first step could still land days into it. "Starting tomorrow"
