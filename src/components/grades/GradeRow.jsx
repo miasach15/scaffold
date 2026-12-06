@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { INK, SURFACE } from "../../lib/constants";
+import { FIELD_TINT, INK, SURFACE } from "../../lib/constants";
 import { formatShortDate } from "../../lib/dateHelpers";
 import { deleteBtn, ghostBtn, inputStyle } from "../../lib/styles";
 
@@ -101,7 +101,7 @@ export default function GradeRow({ item, categories, onSetScore, onSetCategory, 
             <button
               onClick={() => setEditing(true)}
               title="Click to edit score"
-              style={{ background: "#F1F2F6", border: "none", borderRadius: 8, padding: "7px 12px", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 1 }}
+              style={{ background: FIELD_TINT, border: "none", borderRadius: 8, padding: "7px 12px", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 1 }}
             >
               <span style={{ fontSize: 15, fontWeight: 600, color: INK }}>{pct}%</span>
               <span style={{ fontSize: 11, color: "#93A0AD" }}>{item.scoreEarned}/{item.scorePossible}</span>

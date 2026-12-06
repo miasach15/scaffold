@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Flame, GripVertical, NotebookPen, Play, SkipForward } from "lucide-react";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
-import { BORDER, CARD, CARD_SHADOW, INK, MUTED, PRIMARY_DARK, PRIMARY_ON_FILL, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
+import { BORDER, CARD, CARD_SHADOW, FIELD_TINT, INK, MUTED, PRIMARY_DARK, PRIMARY_ON_FILL, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
 import { ghostBtn, primaryBtn } from "../../lib/styles";
 
 // The page's own header (greeting/date) stays flat — no card, just sitting on the
@@ -969,7 +969,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                     className="hoverable"
                     style={{
                       display: "flex", alignItems: "center", justifyContent: "center", gap: 5, width: "100%",
-                      padding: "7px", borderRadius: 14, border: "none", background: "#F1F2F6", color: MUTED,
+                      padding: "7px", borderRadius: 14, border: "none", background: FIELD_TINT, color: MUTED,
                       fontSize: 12.5, fontWeight: 500, cursor: "pointer",
                     }}
                   >
@@ -1057,7 +1057,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                     style={{
                       display: "flex", flexDirection: "column", alignItems: "center", gap: 2, minWidth: 42,
                       padding: "6px 8px", borderRadius: 10, cursor: "pointer", border: "none",
-                      background: selected ? PRIMARY_DARK : "#F1F2F6",
+                      background: selected ? PRIMARY_DARK : FIELD_TINT,
                     }}
                   >
                     <span style={{ fontSize: 11, fontWeight: 600, color: selected ? PRIMARY_ON_FILL : INK }}>{label}</span>

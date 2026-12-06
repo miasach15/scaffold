@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { TONE } from "../../lib/constants";
+import { FIELD_TINT, TONE } from "../../lib/constants";
 import { decimalToTimeInput, decimalToTimeLabel, formatShortDate, timeToDecimal } from "../../lib/dateHelpers";
 import { ghostBtn, inputStyle, modalStyle, noTypeDateProps, overlayStyle, primaryBtn } from "../../lib/styles";
 import ModalPortal from "../shared/ModalPortal";
@@ -69,7 +69,7 @@ export default function TaskDetailModal({ task, onClose, onRename, onToggleDone,
             <button
               onClick={() => setEditingDate(true)}
               style={{
-                display: "inline-flex", alignItems: "center", gap: 3, background: "#F1F2F6", border: "none",
+                display: "inline-flex", alignItems: "center", gap: 3, background: FIELD_TINT, border: "none",
                 borderRadius: 10, padding: "4px 10px 4px 7px", fontSize: 12, fontWeight: 600, color: "#93A0AD", cursor: "pointer",
               }}
             >

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ListChecks } from "lucide-react";
-import { HABIT_COLOR, INK, MUTED, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, TASK_COLOR, serifFont } from "../../lib/constants";
+import { FIELD_TINT, HABIT_COLOR, INK, MUTED, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, TASK_COLOR, serifFont } from "../../lib/constants";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { addDays, formatDuration, startOfWeek, toISO } from "../../lib/dateHelpers";
 import { ghostBtn, modalStyle, overlayStyle } from "../../lib/styles";
@@ -16,7 +16,7 @@ const MOOD_OPTIONS = ["Pretty good", "Kind of a lot", "Rough one", "Not sure"];
 
 function StatTile({ value, label }) {
   return (
-    <div style={{ flex: 1, borderRadius: 12, padding: "10px 8px", textAlign: "center", background: "#F1F2F6" }}>
+    <div style={{ flex: 1, borderRadius: 12, padding: "10px 8px", textAlign: "center", background: FIELD_TINT }}>
       <div style={{ fontFamily: serifFont, fontSize: 19, color: INK }}>{value}</div>
       <div style={{ fontSize: 10, color: MUTED, marginTop: 2 }}>{label}</div>
     </div>
@@ -25,7 +25,7 @@ function StatTile({ value, label }) {
 
 function InsightCard({ title, body }) {
   return (
-    <div style={{ borderRadius: 12, padding: "10px 12px", marginBottom: 8, background: "#F1F2F6" }}>
+    <div style={{ borderRadius: 12, padding: "10px 12px", marginBottom: 8, background: FIELD_TINT }}>
       <div style={{ fontSize: 11, fontWeight: 700, color: PRIMARY_TEXT_ON_TINT, marginBottom: 2 }}>{title}</div>
       <div style={{ fontSize: 12, color: MUTED, lineHeight: 1.4 }}>{body}</div>
     </div>

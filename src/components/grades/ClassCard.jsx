@@ -5,7 +5,7 @@ import { formatShortDate } from "../../lib/dateHelpers";
 import { deleteBtn, ghostBtn, inputStyle, primaryBtn } from "../../lib/styles";
 import { EmptyState } from "../shared/Misc";
 import GradeRow from "./GradeRow";
-import { BORDER, CARD, CARD_SHADOW, INK } from "../../lib/constants";
+import { BORDER, CARD, CARD_SHADOW, FIELD_TINT, INK } from "../../lib/constants";
 
 const round1 = (n) => Math.round(n * 10) / 10;
 
@@ -225,7 +225,7 @@ export default function ClassCard({
                           />
                           <span style={{ fontSize: 13, color: "#93A0AD" }}>% weight</span>
                           {onSetCategoryScoreMode && (
-                            <div style={{ display: "flex", gap: 2, background: "#F1F2F6", borderRadius: 8, padding: 2 }}>
+                            <div style={{ display: "flex", gap: 2, background: FIELD_TINT, borderRadius: 8, padding: 2 }}>
                               {[{ key: "sum", label: "Add up" }, { key: "average", label: "Average" }].map((m) => (
                                 <button
                                   key={m.key}
@@ -394,7 +394,7 @@ export default function ClassCard({
               {scenarioOpen && (
                 <div style={{ marginTop: 10 }}>
                   {overallPct != null && (
-                    <div style={{ background: "#F1F2F6", borderRadius: 12, padding: "12px 14px", marginBottom: 14, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                    <div style={{ background: FIELD_TINT, borderRadius: 12, padding: "12px 14px", marginBottom: 14, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                       <div style={{ fontSize: 12.5, fontWeight: 700, color: INK, flexShrink: 0 }}>To hit</div>
                       <input
                         type="number" min={0} max={100} value={targetPct} placeholder={`${overallPct}`}

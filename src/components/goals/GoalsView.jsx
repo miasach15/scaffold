@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronUp, Plus } from "lucide-react";
-import { BORDER, CARD, CARD_SHADOW, MUTED, PRIMARY_TEXT_ON_TINT, SURFACE, serifFont } from "../../lib/constants";
+import { BORDER, CARD, CARD_SHADOW, FIELD_TINT, MUTED, PRIMARY_TEXT_ON_TINT, SURFACE, serifFont } from "../../lib/constants";
 import { useCategoryKeys } from "../../hooks/CategoryColorsContext";
 import { supabase } from "../../lib/supabase";
 import { inputStyle, primaryBtn } from "../../lib/styles";
@@ -12,7 +12,7 @@ import MilestoneBuilderCard from "./MilestoneBuilderCard";
 import ProposalCard from "./ProposalCard";
 
 const toggleBtn = {
-  display: "inline-flex", alignItems: "center", gap: 5, background: "#F1F2F6",
+  display: "inline-flex", alignItems: "center", gap: 5, background: FIELD_TINT,
   border: "none", borderRadius: 10, padding: "5px 11px 5px 8px",
   fontSize: 11.5, fontWeight: 600, color: "#7B8794", cursor: "pointer",
 };
@@ -306,7 +306,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
             value={why}
             onChange={(e) => setWhy(e.target.value)}
             placeholder="Why does this matter to you? (optional)"
-            style={{ ...inputStyle, width: "100%", marginTop: 8, background: "#F1F2F6", border: "none", fontSize: 13, padding: "9px 12px", borderRadius: 12 }}
+            style={{ ...inputStyle, width: "100%", marginTop: 8, background: FIELD_TINT, border: "none", fontSize: 13, padding: "9px 12px", borderRadius: 12 }}
           />
 
           <div style={{ display: "flex", gap: 8, marginTop: 16, alignItems: "center", flexWrap: "wrap" }}>

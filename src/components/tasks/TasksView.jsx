@@ -14,7 +14,7 @@ import GroupedTaskRow from "./GroupedTaskRow";
 import EduDeadlineRow from "./EduDeadlineRow";
 import GoalDeadlineRow from "./GoalDeadlineRow";
 import TaskRow from "./TaskRow";
-import { INK, PRIMARY_TINT, SURFACE } from "../../lib/constants";
+import { FIELD_TINT, INK, PRIMARY_TINT, SURFACE } from "../../lib/constants";
 
 const fieldLabelStyle = { fontSize: 11.5, color: "#93A0AD", fontWeight: 600, marginBottom: 6 };
 
@@ -361,7 +361,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
               onClick={() => setShowMore((x) => !x)}
               className="hoverable"
               style={{
-                display: "inline-flex", alignItems: "center", gap: 5, background: "#F1F2F6",
+                display: "inline-flex", alignItems: "center", gap: 5, background: FIELD_TINT,
                 border: "none", borderRadius: 10, padding: "6px 12px 6px 9px",
                 fontSize: 12, fontWeight: 600, color: "#7B8794", cursor: "pointer",
                 marginBottom: showMore ? 10 : 16,
@@ -395,7 +395,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                   onClick={() => setCategory(c)}
                   style={{
                     padding: "4px 11px", borderRadius: 10, fontSize: 11.5, fontWeight: 600, border: "none",
-                    background: category === c ? CATEGORY_COLORS[c].bg : "#F1F2F6",
+                    background: category === c ? CATEGORY_COLORS[c].bg : FIELD_TINT,
                     color: category === c ? INK : "#93A0AD",
                   }}
                 >
@@ -404,7 +404,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
               ))}
             </div>
             {category === educationCategory && (
-              <div style={{ fontSize: 11.5, color: "#7B8794", background: "#F1F2F6", borderRadius: 10, padding: "8px 10px", marginTop: 8 }}>
+              <div style={{ fontSize: 11.5, color: "#7B8794", background: FIELD_TINT, borderRadius: 10, padding: "8px 10px", marginTop: 8 }}>
                 A test, essay, or homework plans better from{" "}
                 <button
                   type="button"
@@ -428,7 +428,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                   onClick={() => setUseAI(true)}
                   className="hoverable"
                   style={{
-                    display: "inline-flex", alignItems: "center", gap: 5, background: "#F1F2F6", border: "none",
+                    display: "inline-flex", alignItems: "center", gap: 5, background: FIELD_TINT, border: "none",
                     borderRadius: 10, padding: "5px 11px 5px 8px", fontSize: 11.5, fontWeight: 600, color: "#7B8794", cursor: "pointer",
                   }}
                 >
@@ -456,7 +456,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                   </div>
 
                   <div style={{ marginTop: 10 }}>
-                    <div style={{ display: "inline-flex", alignItems: "center", gap: 2, background: "#F1F2F6", borderRadius: 10, padding: 3 }}>
+                    <div style={{ display: "inline-flex", alignItems: "center", gap: 2, background: FIELD_TINT, borderRadius: 10, padding: 3 }}>
                       <button
                         onClick={() => setScheduleMode("every")}
                         style={{
@@ -500,7 +500,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                     {scheduleMode === "every" && (
                       <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
                         <span style={{ fontSize: 12, color: "#93A0AD" }}>Starting</span>
-                        <div style={{ display: "inline-flex", alignItems: "center", gap: 2, background: "#F1F2F6", borderRadius: 9, padding: 3 }}>
+                        <div style={{ display: "inline-flex", alignItems: "center", gap: 2, background: FIELD_TINT, borderRadius: 9, padding: 3 }}>
                           {["today", "tomorrow"].map((f) => (
                             <button
                               key={f}
@@ -557,7 +557,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                 onClick={() => setShowLater((x) => !x)}
                 className="hoverable"
                 style={{
-                  display: "inline-flex", alignItems: "center", gap: 5, background: "#F1F2F6", border: "none",
+                  display: "inline-flex", alignItems: "center", gap: 5, background: FIELD_TINT, border: "none",
                   borderRadius: 10, padding: "6px 12px 6px 9px", fontSize: 12, fontWeight: 600, color: "#7B8794", cursor: "pointer",
                   marginTop: 14, marginBottom: showLater ? 10 : 0,
                 }}

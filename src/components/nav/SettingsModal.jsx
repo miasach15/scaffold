@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Bell, Download, LogOut, MessageSquare, Moon, Settings as SettingsIcon, Sun } from "lucide-react";
-import { BUNDLED_THEMES, PRIMARY_TEXT_ON_TINT, SURFACE, THEME_PRESETS, TONE, resolveCategoryColor, serifFont } from "../../lib/constants";
+import { BUNDLED_THEMES, FIELD_TINT, PRIMARY_TEXT_ON_TINT, SURFACE, THEME_PRESETS, TONE, resolveCategoryColor, serifFont } from "../../lib/constants";
 import { downloadJSON, exportAllData } from "../../lib/exportData";
 import { toISO } from "../../lib/dateHelpers";
 import { ghostBtn, inputStyle, modalStyle, overlayStyle } from "../../lib/styles";
@@ -205,7 +205,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
                 style={{
                   display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
                   padding: "12px 8px", borderRadius: 12, border: `1.5px solid ${active ? theme.primary : "transparent"}`,
-                  background: "#F1F2F6",
+                  background: FIELD_TINT,
                 }}
               >
                 <div style={{ width: 28, height: 28, borderRadius: "50%", background: theme.primaryDark }} />
@@ -225,7 +225,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
                 style={{
                   display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
                   padding: "12px 8px", borderRadius: 12, border: `1.5px solid ${isCustom ? customHex : "transparent"}`,
-                  background: "#F1F2F6", cursor: "pointer",
+                  background: FIELD_TINT, cursor: "pointer",
                 }}
               >
                 <div

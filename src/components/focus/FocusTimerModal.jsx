@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, Minimize2, Pause, PictureInPicture2, Pencil, Play, RotateCcw, X } from "lucide-react";
-import { BORDER, CATEGORY_COLOR_SWATCHES, INK, MUTED, PRIMARY_DARK, PRIMARY_ON_FILL, PRIMARY_TEXT_ON_TINT, SURFACE, THEME_PRESETS, TONE, serifFont } from "../../lib/constants";
+import { BORDER, CATEGORY_COLOR_SWATCHES, FIELD_TINT, INK, MUTED, PRIMARY_DARK, PRIMARY_ON_FILL, PRIMARY_TEXT_ON_TINT, SURFACE, THEME_PRESETS, TONE, serifFont } from "../../lib/constants";
 import { addDays, pad, toISO } from "../../lib/dateHelpers";
 import { compareTaskPriority } from "../../lib/taskPriority";
 import { ghostBtn, modalStyle, overlayStyle, primaryBtn } from "../../lib/styles";
@@ -783,7 +783,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                 onClick={backToWork}
                 style={{
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%",
-                  padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: "#F1F2F6", color: MUTED,
+                  padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: FIELD_TINT, color: MUTED,
                   fontSize: 14.5, fontWeight: 500, cursor: "pointer", marginBottom: compact ? 8 : 12,
                 }}
               >
@@ -794,7 +794,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                   onClick={() => onSwitchTask?.(otherTask.id, otherTask.title)}
                   style={{
                     display: "block", width: "100%", textAlign: "center", marginBottom: compact ? 8 : 12,
-                    padding: compact ? "8px" : "10px", borderRadius: 14, background: "#F1F2F6", color: MUTED,
+                    padding: compact ? "8px" : "10px", borderRadius: 14, background: FIELD_TINT, color: MUTED,
                     fontSize: 12.5, fontWeight: 500, cursor: "pointer",
                   }}
                 >
@@ -814,7 +814,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                 onClick={keepGoing}
                 style={{
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%",
-                  padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: "#F1F2F6", color: MUTED,
+                  padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: FIELD_TINT, color: MUTED,
                   fontSize: 14.5, fontWeight: 500, cursor: "pointer", marginBottom: compact ? 8 : 12,
                 }}
               >
@@ -825,7 +825,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                   onClick={() => onSwitchTask?.(otherTask.id, otherTask.title)}
                   style={{
                     display: "block", width: "100%", textAlign: "center", marginBottom: compact ? 8 : 10,
-                    padding: compact ? "8px" : "10px", borderRadius: 14, background: "#F1F2F6", color: MUTED,
+                    padding: compact ? "8px" : "10px", borderRadius: 14, background: FIELD_TINT, color: MUTED,
                     fontSize: 12.5, fontWeight: 500, cursor: "pointer",
                   }}
                 >
@@ -854,7 +854,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                   onClick={() => onSwitchTask?.(otherTask.id, otherTask.title)}
                   style={{
                     display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%",
-                    padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: "#F1F2F6", color: MUTED,
+                    padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: FIELD_TINT, color: MUTED,
                     fontSize: 14.5, fontWeight: 500, cursor: "pointer", marginBottom: 8,
                   }}
                 >
@@ -865,7 +865,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                   onClick={startBreak}
                   style={{
                     display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%",
-                    padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: "#F1F2F6", color: MUTED,
+                    padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: FIELD_TINT, color: MUTED,
                     fontSize: 14.5, fontWeight: 500, cursor: "pointer", marginBottom: 8,
                   }}
                 >
@@ -882,7 +882,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                 <button
                   onClick={reset}
                   title="Restart this round"
-                  style={{ width: 48, flexShrink: 0, borderRadius: 14, background: "#F1F2F6", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
+                  style={{ width: 48, flexShrink: 0, borderRadius: 14, background: FIELD_TINT, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
                 >
                   <RotateCcw size={16} color={MUTED} strokeWidth={2.2} />
                 </button>
@@ -922,7 +922,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                 <button
                   onClick={reset}
                   title="Reset"
-                  style={{ width: 48, flexShrink: 0, borderRadius: 14, background: "#F1F2F6", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
+                  style={{ width: 48, flexShrink: 0, borderRadius: 14, background: FIELD_TINT, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
                 >
                   <RotateCcw size={16} color={MUTED} strokeWidth={2.2} />
                 </button>
@@ -1035,7 +1035,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                 </div>
                 <button
                   onClick={() => { onUpdateEstimate(task.id, totalSessionMin); setEstimatePromptClosed(true); }}
-                  style={{ flexShrink: 0, padding: "6px 12px", borderRadius: 14, border: "none", background: "#F1F2F6", color: MUTED, fontSize: 12, fontWeight: 600, cursor: "pointer" }}
+                  style={{ flexShrink: 0, padding: "6px 12px", borderRadius: 14, border: "none", background: FIELD_TINT, color: MUTED, fontSize: 12, fontWeight: 600, cursor: "pointer" }}
                 >
                   Update
                 </button>

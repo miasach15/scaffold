@@ -3,7 +3,7 @@ import { Pencil, Check, X, ChevronDown, ChevronRight, Plus } from "lucide-react"
 import { useCategoryColors, useCategoryKeys } from "../../hooks/CategoryColorsContext";
 import { decimalToTimeInput, decimalToTimeLabel, formatShortDate, timeToDecimal } from "../../lib/dateHelpers";
 import { supabase } from "../../lib/supabase";
-import { BORDER, CARD, CARD_SHADOW, INK, MUTED, PRIMARY, PRIMARY_TEXT_ON_TINT, SURFACE, serifFont } from "../../lib/constants";
+import { BORDER, CARD, CARD_SHADOW, FIELD_TINT, INK, MUTED, PRIMARY, PRIMARY_TEXT_ON_TINT, SURFACE, serifFont } from "../../lib/constants";
 import { deleteBtn, inputStyle, ghostBtn, noTypeDateProps } from "../../lib/styles";
 import UrgencyBadge from "../shared/UrgencyBadge";
 import GoalCoachModal from "./GoalCoachModal";
@@ -135,7 +135,7 @@ export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalCa
                         <button
                           key={key}
                           onClick={() => { onSetGoalCategory(goal.id, key); setEditingCategory(false); }}
-                          style={{ padding: "4px 10px", borderRadius: 10, fontSize: 11.5, fontWeight: 500, border: "none", background: active ? kcol.bg : "#F1F2F6", color: INK, cursor: "pointer" }}
+                          style={{ padding: "4px 10px", borderRadius: 10, fontSize: 11.5, fontWeight: 500, border: "none", background: active ? kcol.bg : FIELD_TINT, color: INK, cursor: "pointer" }}
                         >
                           {key}
                         </button>
@@ -204,7 +204,7 @@ export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalCa
                 <button
                   onClick={() => setEditingDeadline(true)}
                   title="Set an end date: spreads dates across every milestone and action underneath automatically"
-                  style={{ display: "inline-flex", alignItems: "center", gap: 3, background: "#F1F2F6", border: "none", color: MUTED, borderRadius: 10, padding: "2px 8px 2px 5px", fontSize: 10.5, fontWeight: 600, cursor: "pointer" }}
+                  style={{ display: "inline-flex", alignItems: "center", gap: 3, background: FIELD_TINT, border: "none", color: MUTED, borderRadius: 10, padding: "2px 8px 2px 5px", fontSize: 10.5, fontWeight: 600, cursor: "pointer" }}
                 >
                   <Plus size={11} strokeWidth={2.5} /> end date
                 </button>

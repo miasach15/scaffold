@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, Flame } from "lucide-react";
-import { BORDER, INK, MUTED, PRIMARY_TEXT_ON_TINT, SUGGESTED_HABITS, SURFACE, serifFont } from "../../lib/constants";
+import { BORDER, FIELD_TINT, INK, MUTED, PRIMARY_TEXT_ON_TINT, SUGGESTED_HABITS, SURFACE, serifFont } from "../../lib/constants";
 import { deleteBtn, ghostBtn, inputStyle, primaryBtn, suggestionChip } from "../../lib/styles";
 import { AddRow, EmptyState, SectionHeader } from "../shared/Misc";
 import { addDays, currentStreak, dayLabel, startOfWeek, toISO } from "../../lib/dateHelpers";
@@ -9,7 +9,7 @@ import HabitHistoryModal from "./HabitHistoryModal";
 const SUGGESTIONS_CAP = 8; // the full list is 30+ — a wall of chips isn't a suggestion, it's a chore
 
 const navBtnStyle = {
-  width: 26, height: 26, borderRadius: 8, border: "none", background: "#F1F2F6",
+  width: 26, height: 26, borderRadius: 8, border: "none", background: FIELD_TINT,
   display: "flex", alignItems: "center", justifyContent: "center", color: MUTED, flexShrink: 0,
 };
 

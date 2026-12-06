@@ -9,10 +9,10 @@ import { AddRow, DatePickerButton, EmptyState, FilterPill, SectionHeader, SubHea
 import BreakdownPreviewModal from "../shared/BreakdownPreviewModal";
 import EduItemRow from "./EduItemRow";
 import WorkItemRow from "./WorkItemRow";
-import { SURFACE } from "../../lib/constants";
+import { FIELD_TINT, SURFACE } from "../../lib/constants";
 
 const toggleBtn = {
-  display: "inline-flex", alignItems: "center", gap: 5, background: "#F1F2F6",
+  display: "inline-flex", alignItems: "center", gap: 5, background: FIELD_TINT,
   border: "none", borderRadius: 10, padding: "5px 11px 5px 8px",
   fontSize: 11.5, fontWeight: 700, color: "#7B8794", cursor: "pointer",
 };
@@ -376,7 +376,7 @@ export default function EducationView({
       <div data-tour="education-add">
         <AddRow>
           <input placeholder="Title..." aria-label="Title" value={title} onChange={(e) => { setTitle(e.target.value); setAddError(null); }} onKeyDown={(e) => e.key === "Enter" && add()} style={{ ...inputStyle, flex: 1, minWidth: 160 }} />
-          <div role="group" aria-label="Type" style={{ display: "inline-flex", gap: 2, background: "#F1F2F6", borderRadius: 11, padding: 3 }}>
+          <div role="group" aria-label="Type" style={{ display: "inline-flex", gap: 2, background: FIELD_TINT, borderRadius: 11, padding: 3 }}>
             {["Assignment", "Assessment", "Homework"].map((t) => (
               <button
                 key={t}
@@ -460,7 +460,7 @@ export default function EducationView({
               <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                 {/* An assessment always crams into the N days right before it — no "every day" option, that's an assignment-only spread. */}
                 {type !== "Assessment" && (
-                  <div style={{ display: "inline-flex", alignItems: "center", gap: 2, background: "#F1F2F6", borderRadius: 10, padding: 3 }}>
+                  <div style={{ display: "inline-flex", alignItems: "center", gap: 2, background: FIELD_TINT, borderRadius: 10, padding: 3 }}>
                     {["days", "everyday"].map((m) => (
                       <button
                         key={m}
@@ -491,7 +491,7 @@ export default function EducationView({
               {workMode === "everyday" && (
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
                   <span style={{ fontSize: 12, color: "#93A0AD" }}>Starting</span>
-                  <div style={{ display: "inline-flex", alignItems: "center", gap: 2, background: "#F1F2F6", borderRadius: 9, padding: 3 }}>
+                  <div style={{ display: "inline-flex", alignItems: "center", gap: 2, background: FIELD_TINT, borderRadius: 9, padding: 3 }}>
                     {["today", "tomorrow"].map((f) => (
                       <button
                         key={f}

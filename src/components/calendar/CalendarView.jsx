@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { BORDER, CARD, MUTED, PRIMARY, PRIMARY_ON_FILL, ROW_H, serifFont } from "../../lib/constants";
+import { BORDER, CARD, FIELD_TINT, MUTED, PRIMARY, PRIMARY_ON_FILL, ROW_H, serifFont } from "../../lib/constants";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { useDragReschedule } from "../../hooks/useDragReschedule";
 import { useDragResize } from "../../hooks/useDragResize";
@@ -110,7 +110,7 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10, flexShrink: 0, flexWrap: "wrap", gap: 8 }}>
         <div style={{ fontFamily: serifFont, fontSize: 22, fontWeight: 500, letterSpacing: -0.2 }}>{monthLabel(days[0])}</div>
         <div data-tour="calendar-nav" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-          <div style={{ display: "flex", gap: 2, background: "#F1F2F6", borderRadius: 12, padding: 3 }}>
+          <div style={{ display: "flex", gap: 2, background: FIELD_TINT, borderRadius: 12, padding: 3 }}>
             <button onClick={() => onSetDayView(null)} className="btn-ghost" style={segmentBtnStyle(!isDay)}>Week</button>
             <button onClick={() => onSetDayView(dayView || todayISO)} className="btn-ghost" style={segmentBtnStyle(isDay)}>Day</button>
             <button onClick={onEnterMonth} className="btn-ghost" style={segmentBtnStyle(false)}>Month</button>

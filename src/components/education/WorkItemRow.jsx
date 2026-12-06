@@ -4,13 +4,13 @@ import { deleteBtn, ghostBtn } from "../../lib/styles";
 import Checkbox from "../shared/Checkbox";
 import WorkTitle from "../shared/WorkTitle";
 import StepNotes from "../shared/StepNotes";
-import { INK } from "../../lib/constants";
+import { FIELD_TINT, INK } from "../../lib/constants";
 
 export default function WorkItemRow({ item }) {
   const col = item.col;
   const [confirmDelete, setConfirmDelete] = useState(false);
   return (
-    <div className="hoverable" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 14, marginBottom: 10, background: "#F1F2F6", border: "none" }}>
+    <div className="hoverable" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 14, marginBottom: 10, background: FIELD_TINT, border: "none" }}>
       <Checkbox
         checked={item.done}
         onClick={item.onToggleDone}

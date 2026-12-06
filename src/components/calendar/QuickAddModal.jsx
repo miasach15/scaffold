@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useCategoryColors, useCategoryKeys } from "../../hooks/CategoryColorsContext";
-import { INK, SURFACE, TONE } from "../../lib/constants";
+import { FIELD_TINT, INK, SURFACE, TONE } from "../../lib/constants";
 import { decimalToTimeInput, pad, timeToDecimal } from "../../lib/dateHelpers";
 import { ghostBtn, inputStyle, labelStyle, modalStyle, overlayStyle, primaryBtn } from "../../lib/styles";
 import { DatePickerButton } from "../shared/Misc";
@@ -74,7 +74,7 @@ export default function QuickAddModal({ initial, event, hasFollowing, onClose, o
               onClick={() => setCategory(c)}
               style={{
                 padding: "6px 12px", borderRadius: 10, fontSize: 12, fontWeight: 600, border: "none",
-                background: category === c ? CATEGORY_COLORS[c].bg : "#F1F2F6",
+                background: category === c ? CATEGORY_COLORS[c].bg : FIELD_TINT,
                 color: category === c ? INK : "#93A0AD",
               }}
             >

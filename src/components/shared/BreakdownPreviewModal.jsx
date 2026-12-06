@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { formatShortDate } from "../../lib/dateHelpers";
+import { FIELD_TINT } from "../../lib/constants";
 import { deleteBtn, ghostBtn, inputStyle, modalStyle, noTypeDateProps, overlayStyle, primaryBtn } from "../../lib/styles";
 import ModalPortal from "./ModalPortal";
 
@@ -54,7 +55,7 @@ export default function BreakdownPreviewModal({ heading, items, onChangeItems, o
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 18 }}>
             {items.map((it, i) => (
-              <div key={i} style={{ padding: "4px 4px 4px 10px", borderRadius: 10, background: "#F1F2F6" }}>
+              <div key={i} style={{ padding: "4px 4px 4px 10px", borderRadius: 10, background: FIELD_TINT }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <input
                     value={it.title}

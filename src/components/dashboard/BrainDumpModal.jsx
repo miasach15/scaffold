@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Mic, Square } from "lucide-react";
 import { useCategoryColors, useCategoryKeys } from "../../hooks/CategoryColorsContext";
 import { useSpeechToText } from "../../hooks/useSpeechToText";
-import { INK, PRIMARY_DARK, PRIMARY_ON_FILL, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE } from "../../lib/constants";
+import { FIELD_TINT, INK, PRIMARY_DARK, PRIMARY_ON_FILL, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE } from "../../lib/constants";
 import { deleteBtn, ghostBtn, inputStyle, modalStyle, overlayStyle, primaryBtn } from "../../lib/styles";
 import { DatePickerButton } from "../shared/Misc";
 import { uid } from "../../lib/id";
@@ -187,7 +187,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
                           onClick={() => updateDraft(d.id, { category: c })}
                           style={{
                             padding: "3px 9px", borderRadius: 10, fontSize: 11, fontWeight: 600, border: "none",
-                            background: d.category === c ? CATEGORY_COLORS[c].bg : "#F1F2F6",
+                            background: d.category === c ? CATEGORY_COLORS[c].bg : FIELD_TINT,
                             color: d.category === c ? INK : "#93A0AD",
                           }}
                         >
@@ -196,7 +196,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
                       ))}
                     </div>
                     {d.category === educationCategory && (
-                      <div style={{ fontSize: 11.5, color: "#7B8794", background: "#F1F2F6", borderRadius: 10, padding: "8px 10px", marginBottom: 6 }}>
+                      <div style={{ fontSize: 11.5, color: "#7B8794", background: FIELD_TINT, borderRadius: 10, padding: "8px 10px", marginBottom: 6 }}>
                         A test, essay, or homework plans better from{" "}
                         <button
                           type="button"
@@ -221,7 +221,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
                           onClick={() => updateDraft(d.id, { breakdown: !d.breakdown })}
                           style={{
                             padding: "3px 9px", borderRadius: 10, fontSize: 11, fontWeight: 600, border: "none",
-                            background: d.breakdown ? PRIMARY_TINT : "#F1F2F6",
+                            background: d.breakdown ? PRIMARY_TINT : FIELD_TINT,
                             color: d.breakdown ? "#1A1A2E" : "#93A0AD",
                             marginLeft: "auto",
                           }}
@@ -233,7 +233,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
                     </div>
                     {d.date && d.breakdown && (
                       <div style={{ marginTop: 6 }}>
-                        <div style={{ display: "inline-flex", alignItems: "center", gap: 2, background: "#F1F2F6", borderRadius: 9, padding: 3 }}>
+                        <div style={{ display: "inline-flex", alignItems: "center", gap: 2, background: FIELD_TINT, borderRadius: 9, padding: 3 }}>
                           <button
                             onClick={() => updateDraft(d.id, { scheduleMode: "every" })}
                             style={{

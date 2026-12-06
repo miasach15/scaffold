@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { dateRangeISO, decimalToTimeInput, decimalToTimeLabel, formatShortDate, timeToDecimal, toISO } from "../../lib/dateHelpers";
+import { FIELD_TINT } from "../../lib/constants";
 import { deleteBtn, ghostBtn, inputStyle, modalStyle, noTypeDateProps, overlayStyle, primaryBtn } from "../../lib/styles";
 import { EmptyState } from "../shared/Misc";
 import Checkbox from "../shared/Checkbox";
@@ -144,7 +145,7 @@ export default function EduSessionsModal({ item, col, sessions, onClose, onMarkD
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 12 }}>
                 {sorted.map((s) => (
-                  <div key={s.id} className="hoverable" style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 4px 4px 10px", borderRadius: 10, background: s.done ? "transparent" : "#F1F2F6" }}>
+                  <div key={s.id} className="hoverable" style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 4px 4px 10px", borderRadius: 10, background: s.done ? "transparent" : FIELD_TINT }}>
                     <Checkbox checked={s.done} onClick={() => onToggleSession(s.id, !s.done)} color={col} title="Marks this session done, not the whole assignment" />
                     <div style={{ fontSize: 11, color: "#93A0AD", whiteSpace: "nowrap" }}>{formatShortDate(s.date)}</div>
                     <input
@@ -191,7 +192,7 @@ export default function EduSessionsModal({ item, col, sessions, onClose, onMarkD
                 onClick={() => setShowAI(true)}
                 className="hoverable"
                 style={{
-                  display: "inline-flex", alignItems: "center", gap: 5, background: "#F1F2F6", border: "none",
+                  display: "inline-flex", alignItems: "center", gap: 5, background: FIELD_TINT, border: "none",
                   borderRadius: 10, padding: "5px 11px 5px 8px", fontSize: 11.5, fontWeight: 600, color: "#7B8794", cursor: "pointer",
                 }}
               >

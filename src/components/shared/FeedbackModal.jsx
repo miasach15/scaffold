@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Bug, Lightbulb, MessageCircle } from "lucide-react";
-import { PRIMARY_TINT, TONE } from "../../lib/constants";
+import { FIELD_TINT, PRIMARY_TINT, TONE } from "../../lib/constants";
 import { inputStyle, overlayStyle } from "../../lib/styles";
 import ModalPortal from "./ModalPortal";
 import FreehandIcon from "./FreehandIcon";
@@ -65,7 +65,7 @@ export default function FeedbackModal({ onSubmit, onClose }) {
                     display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 13px", borderRadius: 10, fontSize: 13, fontWeight: 600, cursor: "pointer",
                     transition: "background-color 120ms ease, border-color 120ms ease, color 120ms ease",
                     border: "none",
-                    background: category === c.key ? PRIMARY_TINT : "#F1F2F6",
+                    background: category === c.key ? PRIMARY_TINT : FIELD_TINT,
                     color: category === c.key ? "#1A1A2E" : "#4B5563",
                   }}
                 >
@@ -98,7 +98,7 @@ export default function FeedbackModal({ onSubmit, onClose }) {
               <button
                 type="button"
                 onClick={onClose}
-                style={{ padding: "11px 18px", borderRadius: 14, border: "none", background: "#F1F2F6", color: "#1A1A2E", fontSize: 13.5, fontWeight: 600, cursor: "pointer", minHeight: 40 }}
+                style={{ padding: "11px 18px", borderRadius: 14, border: "none", background: FIELD_TINT, color: "#1A1A2E", fontSize: 13.5, fontWeight: 600, cursor: "pointer", minHeight: 40 }}
               >
                 Cancel
               </button>

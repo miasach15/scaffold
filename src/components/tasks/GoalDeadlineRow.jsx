@@ -1,5 +1,5 @@
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
-import { INK } from "../../lib/constants";
+import { FIELD_TINT, INK } from "../../lib/constants";
 import { formatShortDate } from "../../lib/dateHelpers";
 import UrgencyBadge from "../shared/UrgencyBadge";
 import Checkbox from "../shared/Checkbox";
@@ -12,7 +12,7 @@ export default function GoalDeadlineRow({ item, onToggle, onOpen }) {
   const col = CATEGORY_COLORS[item.category] || CATEGORY_COLORS.Personal;
 
   return (
-    <div className="hoverable" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 14, background: "#F1F2F6" }}>
+    <div className="hoverable" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 14, background: FIELD_TINT }}>
       <Checkbox checked={item.done} onClick={onToggle} color={col} />
       <div style={{ fontSize: 10, color: INK, fontWeight: 700, flexShrink: 0 }}>Milestone</div>
       <button
