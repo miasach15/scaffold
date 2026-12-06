@@ -336,9 +336,10 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   const dayEnd = profile?.whatnowWindowEnd ?? 21;
   // Three empty calendar hours aren't automatically three productive ones — the after-
   // school buffer (Settings > Pace & capacity) is a flat tax on the day's usable window,
-  // covering the energy dip/commute time that's never really available for schoolwork,
-  // no matter what time it is when this is checked.
-  const bufferHours = (profile?.afterSchoolBufferMinutes ?? 0) / 60;
+  // covering the energy dip/commute time that's never really available for schoolwork.
+  // Only on an actual school day, though — there's no "after school" on a Saturday.
+  const isWeekday = now.getDay() >= 1 && now.getDay() <= 5;
+  const bufferHours = isWeekday ? (profile?.afterSchoolBufferMinutes ?? 0) / 60 : 0;
   const windowHoursLeft = Math.max(0, dayEnd - Math.max(nowDecimal, dayStart) - bufferHours);
   // A different buffer from the one above — not once at the start of the day, but
   // around EVERY fixed commitment still ahead: walking out of one thing and into the
