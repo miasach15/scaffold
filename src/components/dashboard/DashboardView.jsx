@@ -338,10 +338,19 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   // padding before and after, not just its bare duration. Only real fixed-time events
   // count against free time here — a timed task is still flexible work (it can move),
   // so it shouldn't eat into "free time" the way an actual commitment does.
+  // An event already underway only costs whatever's still left of it, not its whole
+  // length — otherwise something like a 6:00-7:30 commitment kept "costing" the full 90
+  // minutes even at 6:45, with only 45 left, silently eating free time that's actually
+  // open. Same logic for the walk-in buffer: it doesn't apply once you're already there.
   const transitionBufferMin = profile?.transitionBufferMinutes ?? 0;
   const committedMin = todaysEvents
     .filter((item) => item.start + (item.duration || 60) / 60 > nowDecimal)
-    .reduce((sum, item) => sum + (item.duration || 60) + transitionBufferMin * 2, 0);
+    .reduce((sum, item) => {
+      const endDecimal = item.start + (item.duration || 60) / 60;
+      const remainingMin = Math.max(0, endDecimal - Math.max(item.start, nowDecimal)) * 60;
+      const walkInBufferMin = item.start > nowDecimal ? transitionBufferMin : 0;
+      return sum + remainingMin + walkInBufferMin + transitionBufferMin;
+    }, 0);
   const freeHoursLeft = Math.max(0, windowHoursLeft - committedMin / 60);
   // A task with no picked duration still needs an estimate to be part of this math — 30
   // min is a reasonable "quick thing" default, same ballpark as the shortest preset in
