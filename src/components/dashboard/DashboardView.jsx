@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronUp, Flame, GripVertical, NotebookPen, Play, SkipForward } from "lucide-react";
+import { Flame, GripVertical, NotebookPen, Play, SkipForward } from "lucide-react";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { BORDER, CARD, CARD_SHADOW, FIELD_TINT, INK, MUTED, PRIMARY_DARK, PRIMARY_ON_FILL, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
 import { ghostBtn, primaryBtn } from "../../lib/styles";
@@ -72,9 +72,6 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   // Which date chip is open, if any — null means just the dates show, no list under
   // them. Picking the same one again closes it; picking a different one swaps to it.
   const [selectedUpcomingDay, setSelectedUpcomingDay] = useState(null);
-  // A carried-over breakdown's extra steps (see groupItems' otherSteps) stay hidden
-  // behind the dropdown by default — clicking it to expand adds the id here.
-  const [expandedBreakdowns, setExpandedBreakdowns] = useState(() => new Set());
   // "Anytime today" has no justDone-style lingering (see TodaySection) — a done item
   // drops out of todaysUntimed the instant it's done, so without this the checkbox's
   // own pop/tick-draw/strike-through would never get to actually play: the row (and its
@@ -91,11 +88,6 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
       setPendingDoneIds((ids) => { const next = new Set(ids); next.delete(id); return next; });
     }, ROW_WIN_MS);
   };
-  const toggleBreakdownExpanded = (id) => setExpandedBreakdowns((prev) => {
-    const next = new Set(prev);
-    if (next.has(id)) next.delete(id); else next.add(id);
-    return next;
-  });
   const dragRef = useRef(null); // mutable { id, order, grabOffsetY } for the active gesture, so the move/up listeners don't need to resubscribe on every reflow
   const rowElsRef = useRef({}); // task id -> row DOM node, for hit-testing during drag
   // Every OTHER row's bounding-rect top right before a reorder actually happens, so the
@@ -248,26 +240,20 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
     (activeGroupSteps[t.groupId] ||= []).push(t);
   });
   const groupItems = Object.values(activeGroupSteps)
-    .map((steps) => {
-      const sorted = steps.slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-      return { next: sorted[0], otherSteps: sorted.slice(1) };
-    })
-    .filter(({ next }) => !!next && !!next.date && next.date <= todayISO)
+    .map((steps) => steps.slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""))[0])
+    .filter((next) => !!next && !!next.date && next.date <= todayISO)
     // Which STEP is next is picked by its own work day (just above) — but the row
-    // itself normally sorts/shows a badge for the project's overall due date instead,
-    // same as eduSessionItems below, so both land by how urgent the real deadline
-    // actually is. A next step whose own work day has already passed means the whole
-    // breakdown has carried over, though — in that case the row sorts/shows a badge for
-    // TODAY instead of the (possibly days-out) project deadline, so it reads as the
-    // overdue thing it actually is and sits near the top with everything else that's
-    // overdue/due today, rather than ranking by a calm future due date and reading as
-    // "moved to the bottom" once nothing else is boosting it up there. The normal "just
-    // show the next step" row can also hide real progress on later steps you already did
-    // while this one sat untouched, so carried-over groups surface every remaining step
-    // (not just the next one) to check off.
-    .map(({ next, otherSteps }) => {
+    // itself always sorts/shows a badge for the project's REAL due date (groupDueDate),
+    // same as eduSessionItems below, never a forced "today" even once that step's own
+    // work day has passed — showing "Due today" for something actually due Thursday was
+    // flat wrong, and it also meant a plain task or Education item due sooner than
+    // Thursday ranked below it. Only ever shows the single next step, never a pile of
+    // other remaining steps alongside it — once one's done, the next one simply takes
+    // its place, not "also show what's still waiting."
+    .map((next) => {
       const carriedOver = !!next.date && next.date < todayISO;
-      return { ...next, date: carriedOver ? todayISO : (next.groupDueDate || next.date), carriedOver, otherSteps: carriedOver ? otherSteps : [] };
+      const dueDate = next.groupDueDate || next.date;
+      return { ...next, date: dueDate, dueDate, carriedOver };
     });
   // Same idea for Education work sessions ("Work on X"/"Study X") — only the most
   // recent due-or-overdue, still-undone session per assignment shows, never a pile of
@@ -718,8 +704,6 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                       {visibleUntimed.map((t) => {
                         const isTop = !!heroTask && t.id === heroTask.id;
                         const col = CATEGORY_COLORS[t.category] || CATEGORY_COLORS.Personal;
-                        const hasOtherSteps = t.carriedOver && t.otherSteps?.length > 0;
-                        const stepsExpanded = expandedBreakdowns.has(t.id);
                         // Several of this same assignment's own sessions already came and went
                         // undone — not "a lot left to do," specifically "stuck on this one
                         // thing a while" — worth a nudge to switch to something else for now.
@@ -824,15 +808,6 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                                   <SkipForward size={14} strokeWidth={2.2} />
                                 </button>
                               )}
-                              {hasOtherSteps && (
-                                <button
-                                  onClick={() => toggleBreakdownExpanded(t.id)}
-                                  title={stepsExpanded ? "Hide the other steps" : "Show every step — check off any you already did"}
-                                  style={{ background: "none", border: "none", cursor: "pointer", color: MUTED, padding: 2, display: "flex", flexShrink: 0 }}
-                                >
-                                  {stepsExpanded ? <ChevronUp size={15} strokeWidth={2.2} /> : <ChevronDown size={15} strokeWidth={2.2} />}
-                                </button>
-                              )}
                               {isTop && onStartFocus && (
                                 <button
                                   onClick={() => onStartFocus(t.id, t.title)}
@@ -847,28 +822,6 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                               )}
                             </div>
                           </div>
-                          {hasOtherSteps && stepsExpanded && (
-                            <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 6, marginLeft: 34, paddingLeft: 10, borderLeft: `2px solid ${BORDER}` }}>
-                              {/* Every step in a breakdown shares the same uniform title (see
-                                  the group's own title rule) — the actual distinguishing content
-                                  for THIS day lives in notes instead, so that's what shows here,
-                                  not a repeat of the same title on every row. */}
-                              {t.otherSteps.map((s) => (
-                                <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                                  <Checkbox checked={false} onClick={() => onCheckOffStep?.(s.id)} color={col} size={14} title="Already did this? Check it off." />
-                                  <div style={{ flex: 1, minWidth: 0, fontSize: 12, color: MUTED, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                                    {s.notes || s.title}
-                                  </div>
-                                  {/* An overdue/today step just reads as part of today's carried-
-                                      over list already — printing its original, now-past work day
-                                      ("Fri, Oct 9") next to it reads like it's still due then, not
-                                      today. Only a step scheduled for the future (you got ahead on
-                                      it) gets its real date shown. */}
-                                  {s.date && s.date > todayISO && <div style={{ fontSize: 10.5, color: MUTED, whiteSpace: "nowrap", flexShrink: 0 }}>{formatShortDate(s.date)}</div>}
-                                </div>
-                              ))}
-                            </div>
-                          )}
                           </div>
                         );
                       })}
