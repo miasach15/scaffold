@@ -176,38 +176,49 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
     if (!t.groupId) return;
     (byGroup[t.groupId] ||= []).push(t);
   });
-  const groupItems = Object.entries(byGroup)
-    .map(([groupId, allSteps]) => {
-      const remaining = allSteps.filter((s) => !s.done).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-      const allDone = remaining.length === 0;
-      if (allDone && !justDone.has(`group-${groupId}`)) return null; // finished in an earlier session — stays gone
+  const groupItems = Object.entries(byGroup).flatMap(([groupId, allSteps]) => {
+    const remaining = allSteps.filter((s) => !s.done).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+    const allDone = remaining.length === 0;
+    const groupTitle = allSteps.find((s) => s.groupTitle)?.groupTitle || allSteps[0].title;
+    const groupDueDate = allSteps.find((s) => s.groupDueDate)?.groupDueDate || null;
+    if (allDone) {
+      if (!justDone.has(`group-${groupId}`)) return []; // finished in an earlier session — stays gone
       const sorted = allSteps.slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-      const next = remaining[0] || sorted[sorted.length - 1];
-      if (!allDone && (!next.date || next.date > todayISO)) return null; // next step isn't due or overdue yet
-      const groupTitle = allSteps.find((s) => s.groupTitle)?.groupTitle || next.title;
-      const groupDueDate = allSteps.find((s) => s.groupDueDate)?.groupDueDate || null;
-      return {
-        id: `group-${groupId}`, groupId, title: groupTitle, date: groupDueDate, leadDays: null, isGroup: true, focusId: next.id, done: allDone, duration: next.duration,
+      const next = sorted[sorted.length - 1];
+      return [{
+        id: `group-${groupId}`, groupId, title: groupTitle, date: groupDueDate, leadDays: null, isGroup: true, focusId: next.id, done: true, duration: next.duration,
         orderIndex: next.orderIndex, orderSetDate: next.orderSetDate,
-        subLabel: allDone ? "All steps done" : `${remaining.length} step${remaining.length === 1 ? "" : "s"} left${next.date ? ` · next: ${next.title}` : ""}`,
+        subLabel: "All steps done",
         category: next.category || "Personal",
         col: CATEGORY_COLORS[next.category || "Personal"] || CATEGORY_COLORS.Personal,
-        onToggle: allDone
-          ? () => onToggleDone(lastCompletedStepByGroup.get(groupId) ?? next.id, false)
-          : () => {
-              markJustDone(`group-${groupId}`);
-              setLastCompletedStepByGroup((m) => new Map(m).set(groupId, next.id));
-              if (onCheckOffStep) onCheckOffStep(next.id);
-              else onToggleDone(next.id, true);
-            },
+        onToggle: () => onToggleDone(lastCompletedStepByGroup.get(groupId) ?? next.id, false),
         onOpen: () => onOpenFocus(next.id, next.title),
-        // Only the one step this row is actually standing in for — same scope the
-        // checkbox above already has, not "delete the whole project" from a collapsed
-        // glance row.
-        onRemove: !allDone && onRemove ? () => onRemove(next.id) : null,
-      };
-    })
-    .filter(Boolean);
+        onRemove: null,
+      }];
+    }
+    // Every step already due or overdue shows as its own row, not just the earliest one
+    // — postponing several steps onto today shouldn't hide the rest until the first is
+    // checked off. A step still days away stays invisible, same as always.
+    const dueSteps = remaining.filter((s) => s.date && s.date <= todayISO);
+    return dueSteps.map((step) => ({
+      id: `group-${groupId}-${step.id}`, groupId, title: groupTitle, date: groupDueDate, leadDays: null, isGroup: true, focusId: step.id, done: false, duration: step.duration,
+      orderIndex: step.orderIndex, orderSetDate: step.orderSetDate,
+      subLabel: `${remaining.length} step${remaining.length === 1 ? "" : "s"} left${step.date ? ` · next: ${step.title}` : ""}`,
+      category: step.category || "Personal",
+      col: CATEGORY_COLORS[step.category || "Personal"] || CATEGORY_COLORS.Personal,
+      onToggle: () => {
+        markJustDone(`group-${groupId}`);
+        setLastCompletedStepByGroup((m) => new Map(m).set(groupId, step.id));
+        if (onCheckOffStep) onCheckOffStep(step.id);
+        else onToggleDone(step.id, true);
+      },
+      onOpen: () => onOpenFocus(step.id, step.title),
+      // Only the one step this row is actually standing in for — same scope the
+      // checkbox above already has, not "delete the whole project" from a collapsed
+      // glance row.
+      onRemove: onRemove ? () => onRemove(step.id) : null,
+    }));
+  });
 
   // An assignment with its own "Work on:"/"Study:"/"Finish:" sessions already has a row
   // above (eduSessionItems) — showing the deadline itself too is the same real-world

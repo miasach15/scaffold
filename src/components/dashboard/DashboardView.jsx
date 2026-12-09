@@ -240,16 +240,15 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
     (activeGroupSteps[t.groupId] ||= []).push(t);
   });
   const groupItems = Object.values(activeGroupSteps)
-    .map((steps) => steps.slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""))[0])
-    .filter((next) => !!next && !!next.date && next.date <= todayISO)
-    // Which STEP is next is picked by its own work day (just above) — but the row
-    // itself always sorts/shows a badge for the project's REAL due date (groupDueDate),
-    // same as eduSessionItems below, never a forced "today" even once that step's own
-    // work day has passed — showing "Due today" for something actually due Thursday was
-    // flat wrong, and it also meant a plain task or Education item due sooner than
-    // Thursday ranked below it. Only ever shows the single next step, never a pile of
-    // other remaining steps alongside it — once one's done, the next one simply takes
-    // its place, not "also show what's still waiting."
+    // Every step already due or overdue gets its own row, not just the earliest one —
+    // postponing several steps onto today shouldn't hide the rest until the first is
+    // checked off. A step still days away stays invisible, same as always.
+    .flatMap((steps) => steps.filter((s) => s.date && s.date <= todayISO))
+    // The row itself always sorts/shows a badge for the project's REAL due date
+    // (groupDueDate), same as eduSessionItems below, never a forced "today" even once
+    // that step's own work day has passed — showing "Due today" for something actually
+    // due Thursday was flat wrong, and it also meant a plain task or Education item due
+    // sooner than Thursday ranked below it.
     .map((next) => {
       const carriedOver = !!next.date && next.date < todayISO;
       const dueDate = next.groupDueDate || next.date;
@@ -269,9 +268,10 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
     (activeEduSessions[t.eduId] ||= []).push(t);
   });
   const eduSessionItems = Object.values(activeEduSessions)
-    .map((sessions) => sessions.filter((t) => t.date && t.date <= todayISO).sort((a, b) => a.date.localeCompare(b.date)))
-    .map((due) => due[due.length - 1])
-    .filter(Boolean)
+    // Same reasoning as groupItems above — every session already due or overdue shows,
+    // not just the most recent one, so postponing several onto today doesn't hide the
+    // rest until the first is checked off.
+    .flatMap((sessions) => sessions.filter((t) => t.date && t.date <= todayISO))
     // Same swap as groupItems above — the session's own work day picked it, but the
     // assignment/test's real due date is what the row sorts and shows a badge by. A
     // flexible deadline (see Education's "This deadline can move if it needs to") sorts
