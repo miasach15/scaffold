@@ -51,7 +51,7 @@ const ListsView = lazy(() => import("./components/lists/ListsView"));
 const EducationView = lazy(() => import("./components/education/EducationView"));
 const GradesView = lazy(() => import("./components/grades/GradesView"));
 
-import { addDays, assessmentStudyDates, dateRangeISO, dayBefore, distributeDatesByLoad, groupItemsByDate, repeatDates, sessionMinutesByLoad, startOfWeek, studyRampMinutes, timeToDecimal, toISO } from "./lib/dateHelpers";
+import { addDays, assessmentStudyDates, dateRangeISO, dayBefore, distributeDatesByLoad, groupItemsByDate, lightestDateInRange, repeatDates, sessionMinutesByLoad, startOfWeek, studyRampMinutes, timeToDecimal, toISO } from "./lib/dateHelpers";
 import { sanitizeStepTitle } from "./lib/text";
 import { reportSaveError } from "./lib/saveErrors";
 import { uid } from "./lib/id";
@@ -1058,8 +1058,9 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
 
   // The Tasks page's one-click "+ Add session" on an expanded edu deadline — same
   // auto-placed-day logic as TasksView's addGroupStep, so the two feel like the same
-  // feature: lands the day after the last existing session, capped the day before the
-  // due date, floored at today.
+  // feature: lands on the lightest-loaded day from the day after the last existing
+  // session through the day before the due date, instead of mechanically taking the
+  // very next day regardless of how busy it already is.
   const quickAddEduSession = (eduId) => {
     const item = eduItems.find((e) => e.id === eduId);
     if (!item) return;
@@ -1067,9 +1068,9 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     const existingDates = tasks.filter((t) => t.eduId === eduId).map((t) => t.date).filter(Boolean).sort();
     const lastDate = existingDates[existingDates.length - 1];
     const dayAfterLast = lastDate ? toISO(addDays(new Date(lastDate + "T00:00:00"), 1)) : todayISO;
+    const floor = dayAfterLast < todayISO ? todayISO : dayAfterLast;
     const cap = dayBefore(item.dueDate);
-    let date = dayAfterLast > cap ? cap : dayAfterLast;
-    if (date < todayISO) date = todayISO;
+    const date = floor > cap ? cap : lightestDateInRange(floor, cap, tasks, events);
     const sessionTitle = item.type === "Assessment" ? `Study: ${item.title}` : `Work on: ${item.title}`;
     addEduSession(eduId, sessionTitle, date, "17:00", 60, true);
   };

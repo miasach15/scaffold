@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, Plus } from "lucide-react";
 import { useCategoryColors, useCategoryKeys } from "../../hooks/CategoryColorsContext";
-import { addDays, dayBefore, distributeDatesByLoad, groupItemsByDate, sessionMinutesByLoad, timeToDecimal, toISO } from "../../lib/dateHelpers";
+import { addDays, dayBefore, distributeDatesByLoad, groupItemsByDate, lightestDateInRange, sessionMinutesByLoad, timeToDecimal, toISO } from "../../lib/dateHelpers";
 import { compareTaskPriority } from "../../lib/taskPriority";
 import { uid } from "../../lib/id";
 import { sanitizeStepTitle } from "../../lib/text";
@@ -144,18 +144,20 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
   };
 
   // A manual way to add another step to an already-created breakdown — e.g. right after
-  // pushing its due date out and there's now more room. Lands the day after the group's
-  // current last step (capped the day before the due date, floored at today) with the
-  // group's own uniform title — same "rename later if you want" flow as any new task.
+  // pushing its due date out and there's now more room. Lands on the lightest-loaded day
+  // from the day after the group's current last step through the day before the due
+  // date (floored at today), instead of mechanically taking the very next day regardless
+  // of how busy it already is — with the group's own uniform title — same "rename later
+  // if you want" flow as any new task.
   const addGroupStep = (group) => {
     const category = group.remainingItems[0]?.category || "Personal";
     const todayISO = toISO(new Date());
     const existingDates = group.remainingItems.map((t) => t.date).filter(Boolean).sort();
     const lastDate = existingDates[existingDates.length - 1];
     const dayAfterLast = lastDate ? toISO(addDays(new Date(lastDate + "T00:00:00"), 1)) : todayISO;
+    const floor = dayAfterLast < todayISO ? todayISO : dayAfterLast;
     const cap = group.groupDueDate ? dayBefore(group.groupDueDate) : null;
-    let newDate = cap && dayAfterLast > cap ? cap : dayAfterLast;
-    if (newDate < todayISO) newDate = todayISO;
+    const newDate = cap ? (floor > cap ? cap : lightestDateInRange(floor, cap, tasks, events)) : floor;
     onAddTask({ title: group.groupTitle, date: newDate, start: null, duration: null, category, groupId: group.groupId, groupTitle: group.groupTitle, groupDueDate: group.groupDueDate, groupDueStart: group.groupDueStart, notes: null });
   };
 

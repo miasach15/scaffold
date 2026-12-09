@@ -408,6 +408,33 @@ export const distributeDatesByLoad = (startISO, endISO, count, existingTasks, ex
   // neighbor), so this sort is a no-op in practice — kept only as a defensive guarantee.
   return offsets.slice().sort((a, b) => a - b).map((o) => toISO(addDays(start, o)));
 };
+// Same load accounting as distributeDatesByLoad, but for placing a single new item
+// within a bounded window instead of spreading a whole batch — e.g. manually adding one
+// more step to an already-existing breakdown. Picks the day with the least already on
+// it anywhere in [startISO, endISO], ties broken toward the earlier date, so one-off
+// adds keep pulling toward balance the same way a full breakdown's initial spread does,
+// instead of mechanically landing on a fixed day (like "right after the last one")
+// regardless of how loaded that day already is.
+export const lightestDateInRange = (startISO, endISO, existingTasks, existingEvents) => {
+  const start = new Date(startISO + "T00:00:00");
+  const end = new Date(endISO + "T00:00:00");
+  const totalDays = Math.max(0, Math.round((end - start) / 86400000));
+  const loadByDate = {};
+  (existingTasks || []).forEach((t) => {
+    if (t.date) loadByDate[t.date] = (loadByDate[t.date] || 0) + (t.duration ?? 30);
+  });
+  (existingEvents || []).forEach((e) => {
+    if (e.date) loadByDate[e.date] = (loadByDate[e.date] || 0) + (e.duration ?? 60);
+  });
+  let best = startISO;
+  let bestLoad = Infinity;
+  for (let o = 0; o <= totalDays; o++) {
+    const iso = toISO(addDays(start, o));
+    const l = loadByDate[iso] || 0;
+    if (l < bestLoad) { bestLoad = l; best = iso; }
+  }
+  return best;
+};
 // How long each of a breakdown's sessions should run — same "load" accounting as
 // distributeDatesByLoad above (minutes, counting both tasks and events, falling back to
 // the same default-length assumptions for anything with no estimate of its own), but
