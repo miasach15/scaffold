@@ -42,6 +42,12 @@ export function planOverloadRebalance(tasks, events, eduItems, capacityMinutes, 
   const load = loadByDate(tasks, events, todayISO);
   const eduDueById = new Map((eduItems || []).map((e) => [e.id, e.dueDate]));
   const ops = [];
+  // Tracks destinations already handed out to a given assignment's sessions THIS call —
+  // `tasks` itself never changes mid-loop, so without this, two different overloaded days
+  // each moving a session from the SAME assignment couldn't see each other's pick and
+  // could both land on the same day, doubling up the exact thing `occupied` below exists
+  // to prevent.
+  const plannedDatesByEduId = new Map();
 
   for (const date of Object.keys(load).sort()) {
     if (load[date] <= capacityMinutes) continue;
@@ -78,6 +84,7 @@ export function planOverloadRebalance(tasks, events, eduItems, capacityMinutes, 
         .filter((t) => t.id !== session.id && !t.done && t.eduId === session.eduId)
         .map((t) => t.date)
     );
+    (plannedDatesByEduId.get(session.eduId) || []).forEach((d) => occupied.add(d));
 
     // Starts searching from the session's OWN current day, never from today — relieving
     // an overloaded day is "push the excess further out to a lighter day ahead," never
@@ -102,6 +109,8 @@ export function planOverloadRebalance(tasks, events, eduItems, capacityMinutes, 
       ops.push({ taskId: session.id, fromDate: date, toDate: bestDate });
       load[date] -= sessionMinutes;
       load[bestDate] = (load[bestDate] || 0) + sessionMinutes;
+      if (!plannedDatesByEduId.has(session.eduId)) plannedDatesByEduId.set(session.eduId, []);
+      plannedDatesByEduId.get(session.eduId).push(bestDate);
     }
   }
 

@@ -78,6 +78,23 @@ describe("planOverloadRebalance — never moves the mandatory day-before-deadlin
     expect(ops.some((op) => op.taskId === "a")).toBe(true);
   });
 
+  it("never plans two sessions of the same assignment onto the same day, even when each comes from a different overloaded source day in the same call", () => {
+    const fillerDates = ["2026-09-17", "2026-09-18", "2026-09-19", "2026-09-21", "2026-09-22", "2026-09-23"];
+    const tasks = [
+      { id: "a1", date: "2026-09-15", duration: 90, done: false, start: null, eduId: "e1" },
+      { id: "busyA", date: "2026-09-15", duration: 500, done: false, start: null },
+      { id: "a2", date: "2026-09-16", duration: 90, done: false, start: null, eduId: "e1" },
+      { id: "busyB", date: "2026-09-16", duration: 500, done: false, start: null },
+      // 2026-09-20 is left genuinely empty — the one day both sessions would want to
+      // move to, if each only looked at its own overloaded source day in isolation.
+      ...fillerDates.map((date, i) => ({ id: `filler-${i}`, date, duration: 200, done: false, start: null })),
+    ];
+    const eduItems = [{ id: "e1", dueDate: "2026-09-30" }];
+    const ops = planOverloadRebalance(tasks, [], eduItems, 400, "2026-09-10");
+    const toDates = ops.filter((op) => op.taskId === "a1" || op.taskId === "a2").map((op) => op.toDate);
+    expect(new Set(toDates).size).toBe(toDates.length);
+  });
+
   it("never pulls an overloaded future session back to today just because today is empty", () => {
     // Today (09-10) has nothing scheduled at all — the emptiest day in the whole
     // window — but the overloaded session is on 09-15. It should only ever move
