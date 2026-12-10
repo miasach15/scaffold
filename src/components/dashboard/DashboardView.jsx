@@ -52,7 +52,7 @@ function greeting() {
   return "Good evening";
 }
 
-export default function DashboardView({ profile, events, tasks, habits, eduItems, goals, loading, onSetHabitDone, onToggleDone, setView, onSelectDay, onStartFocus, onAddTask, onPushTomorrow, onReorderTasks, autoOpenBrainDump, onAutoOpenBrainDumpHandled, hasActiveFocusSession, focusSlotRef, onCheckOffStep, onCheckOffNoteStep, onOpenWhatsInTheWay, goalActionChips, goalMilestoneChips, onToggleGoalChip }) {
+export default function DashboardView({ profile, events, tasks, habits, eduItems, goals, loading, onSetHabitDone, onToggleDone, setView, onSelectDay, onStartFocus, onAddTask, onPushTomorrow, onReorderTasks, onReorderGoalChips, autoOpenBrainDump, onAutoOpenBrainDumpHandled, hasActiveFocusSession, focusSlotRef, onCheckOffStep, onCheckOffNoteStep, onOpenWhatsInTheWay, goalActionChips, goalMilestoneChips, onToggleGoalChip }) {
   const CATEGORY_COLORS = useCategoryColors();
   // Reordering "Anytime today" uses pointer events, not native HTML5 drag-and-drop —
   // native drag doesn't work at all on touch in most mobile browsers, and gives no
@@ -97,6 +97,8 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   const prevRowRectsRef = useRef({});
   const onReorderTasksRef = useRef(onReorderTasks);
   onReorderTasksRef.current = onReorderTasks;
+  const onReorderGoalChipsRef = useRef(onReorderGoalChips);
+  onReorderGoalChipsRef.current = onReorderGoalChips;
 
   useEffect(() => {
     const handleMove = (e) => {
@@ -143,9 +145,14 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
       dragRef.current = null;
       setDraggingId(null);
       setLiveOrder(null);
-      // Goal rows (synthetic "goal-" ids) can ride along in the drag for visual
-      // positioning, but they aren't real tasks — only the real task ids get persisted.
-      if (cur) onReorderTasksRef.current?.(cur.order.filter((id) => !String(id).startsWith("goal-")));
+      // Goal rows (synthetic "goal-" ids) ride along in the SAME drag for visual
+      // positioning, but they aren't real tasks — they persist through a separate call
+      // (different underlying tables; see App.jsx's reorderDashboardGoalChips), so the
+      // one combined drag order gets split back into its two halves here.
+      if (cur) {
+        onReorderTasksRef.current?.(cur.order.filter((id) => !String(id).startsWith("goal-")));
+        onReorderGoalChipsRef.current?.(cur.order.filter((id) => String(id).startsWith("goal-")));
+      }
     };
     window.addEventListener("pointermove", handleMove);
     window.addEventListener("pointerup", handleUp);
@@ -212,16 +219,20 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   // Folded into "Anytime today" as plain rows (not a separate labeled section) — same
   // synthetic-item trick TodaySection already uses to merge goal chips into its own
   // unified list. `goalKind` distinguishes the two for the checkbox handler below; a
-  // "goal-" id prefix is also how the drag-persist filter (see handleUp) knows to leave
-  // these out of what actually gets saved as a task order.
+  // "goal-" id prefix is also how the drag-persist split (see handleUp) knows to route
+  // these through onReorderGoalChips instead of onReorderTasks. Sorted the same way the
+  // main task list is (compareTaskPriority) — milestones and actions from different goals
+  // can freely mix order with each other this way, including via a manual drag, since
+  // each chip carries its own dashboardOrderIndex/dashboardOrderSetDate as orderIndex/
+  // orderSetDate (a separate column from moveAction's own order_index — see useGoals.js).
   const goalUntimedItems = [
-    ...dueGoalMilestones.map((c) => ({ id: `goal-${c.id}`, title: c.title, date: c.date, duration: null, notes: null, category: c.category, isGoalItem: true, goalKind: "milestone", goalChip: c })),
+    ...dueGoalMilestones.map((c) => ({ id: `goal-${c.id}`, title: c.title, date: c.date, duration: null, notes: null, category: c.category, isGoalItem: true, goalKind: "milestone", goalChip: c, orderIndex: c.dashboardOrderIndex, orderSetDate: c.dashboardOrderSetDate })),
     // `c.date` is the work-window-open day (can be earlier than the real due date for
     // a multi-day action) — the row's own urgency badge shows `c.dueDate` instead (see
     // App.jsx's dueChips), so it never claims "Carried over"/"Due X" against a day that
     // isn't actually the action's deadline.
-    ...dueGoalActions.map((c) => ({ id: `goal-${c.id}`, title: c.title, date: c.date, dueDate: c.dueDate, duration: null, notes: null, category: c.category, isGoalItem: true, goalKind: "action", goalChip: c })),
-  ];
+    ...dueGoalActions.map((c) => ({ id: `goal-${c.id}`, title: c.title, date: c.date, dueDate: c.dueDate, duration: null, notes: null, category: c.category, isGoalItem: true, goalKind: "action", goalChip: c, orderIndex: c.dashboardOrderIndex, orderSetDate: c.dashboardOrderSetDate })),
+  ].sort((a, b) => compareTaskPriority(a, b, todayISO));
 
   // Tasks always come first and are ordered by how urgent they are — a timed task is
   // more pressing the sooner today it's due, so those sort by start time ascending;
