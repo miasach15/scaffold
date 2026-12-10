@@ -1,9 +1,10 @@
 // Tests for the shared "what's on my plate" ordering every page sorts by (see the
 // file-level comment in taskPriority.js for the rule itself) — urgency (due today/
-// tomorrow/overdue) always wins first, full stop, then soonest due date; a manual drag
-// from earlier today only ever settles an actual tie (two things due the exact same
-// day), same as kind (assignment work, then studying, then homework) — it can never let
-// one drag freeze the day's order against a genuinely sooner due date.
+// tomorrow/overdue) always wins first, full stop, and a manual drag can never cross that
+// split; within the same urgency tier, a fresh drag from earlier today wins outright over
+// due date and kind — even between two things due on different days — then soonest due
+// date, then kind (assignment work, then studying, then homework) only breaks a tie
+// between two things due the exact same day.
 import { describe, it, expect } from "vitest";
 import { compareTaskPriority, isStalePlainTask, isUrgentSoon, taskKindRank } from "./taskPriority";
 
@@ -133,6 +134,15 @@ describe("compareTaskPriority", () => {
     ];
     const sorted = items.slice().sort((a, b) => compareTaskPriority(a, b, TODAY));
     expect(sorted.map((it) => it.id)).toEqual(["dragged", "urgent1"]);
+  });
+
+  it("a manual drag wins across DIFFERENT due dates, as long as both are in the urgent tier — reordering today's list is a real feature, not just a same-day tiebreaker", () => {
+    const items = [
+      { id: "dueToday", title: "Study: Bio test", date: TODAY },
+      { id: "draggedDueTomorrow", title: "Finish: Worksheet", date: "2026-10-17", orderIndex: 0, orderSetDate: TODAY },
+    ];
+    const sorted = items.slice().sort((a, b) => compareTaskPriority(a, b, TODAY));
+    expect(sorted.map((it) => it.id)).toEqual(["draggedDueTomorrow", "dueToday"]);
   });
 
   it("a stale drag from a previous day falls back to normal priority instead of staying pinned", () => {
