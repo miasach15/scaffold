@@ -352,30 +352,15 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
       return sum + remainingMin + walkInBufferMin + transitionBufferMin;
     }, 0);
   const freeHoursLeft = Math.max(0, windowHoursLeft - committedMin / 60);
-  // A task with no picked duration still needs an estimate to be part of this math — 30
-  // min is a reasonable "quick thing" default, same ballpark as the shortest preset in
-  // the duration picker, scaled by the student's own pace setting like every other
-  // estimate this default feeds into.
-  const defaultTaskMin = Math.round(30 * (profile?.paceMultiplier ?? 1));
-  const untimedNeededMin = todaysUntimed.reduce((sum, t) => sum + (t.duration ?? defaultTaskMin), 0);
-  const fitsInTime = untimedNeededMin / 60 <= freeHoursLeft;
-  // Plenty of time: just point at whatever's already first (manual order, or date).
-  // Tight: lead with the quickest thing first — an actual win banked now beats staring
-  // at the biggest task while the clock runs out. Either way, row 0 of this list IS "the
-  // suggestion" — highlighted with its own Start button below — so dragging a different
-  // row into that spot is how you change what starts right now.
-  // A fresh drag (today's own) already won the sort above and sits at todaysUntimed[0] —
-  // that's an explicit "I want this one first," which outranks the tight-schedule
-  // heuristic same as it outranks due-date order. Without this check, dragging anything
-  // into place on a packed day got silently undone the instant the quick-lead reorder ran
-  // on the next render, right after the drag released.
-  const topIsFreshDrag = todaysUntimed[0]?.orderIndex != null && todaysUntimed[0]?.orderSetDate === todayISO;
-  const baseUntimedOrder = fitsInTime || topIsFreshDrag
-    ? todaysUntimed
-    : (() => {
-        const quick = todaysUntimed.filter((t) => !t.isGoalItem).sort((a, b) => (a.duration ?? 30) - (b.duration ?? 30))[0];
-        return quick ? [quick, ...todaysUntimed.filter((t) => t.id !== quick.id)] : todaysUntimed;
-      })();
+  // Row 0 of this list IS "the suggestion" — highlighted with its own Start button below
+  // — so it's always whatever compareTaskPriority itself put first (urgency, then due
+  // date, then a same-day manual drag), same order Tasks' own Today list uses. This used
+  // to swap in whatever today's quickest item was instead, whenever the schedule looked
+  // tight — but that meant Dashboard's own order could silently disagree with Tasks' for
+  // the exact same day, and a short-but-distant-due-date item could jump to the very top
+  // over something actually due soon. Dragging a different row into the top spot is
+  // still how you change what starts right now.
+  const baseUntimedOrder = todaysUntimed;
   const untimedById = new Map(todaysUntimed.map((t) => [t.id, t]));
   const displayUntimed = liveOrder ? liveOrder.map((id) => untimedById.get(id)).filter(Boolean) : baseUntimedOrder;
   // The same task the top "Anytime today" row highlights — the Focus Session widget
