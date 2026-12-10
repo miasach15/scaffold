@@ -148,12 +148,12 @@ export function planOverdueSessionReflow(tasks, eduItems, todayISO = getLocalTod
 // is itself still in the past, which used to silently write an even-more-confusingly-
 // dated, still-overdue date instead of actually catching it up to the present.
 //
-// Whatever subtask bullets (see StepNotes) were sitting on this session's notes don't
-// carry forward onto the new day — the day they were planned for passed without them
-// getting done, so there's nothing left worth keeping: a plain move wipes them, and an
-// absorb drops the overdue session's own notes entirely rather than merging them onto
-// whatever's already on the target day (contrast mergeAbsorbedNotes, which the automatic
-// overnight reflow below still uses to preserve everything).
+// Whatever subtask bullets (see StepNotes) were sitting on this session's notes carry
+// forward with it, same as the automatic overnight reflow below (mergeAbsorbedNotes) —
+// carrying something over is supposed to mean "I'll still get to this," not "throw away
+// what I'd already written down about it." A plain move keeps its notes exactly as they
+// were; an absorb merges them onto whatever's already on the target day instead of
+// dropping them.
 export function planPushTaskToNextDay(tasks, taskId) {
   const task = tasks.find((t) => t.id === taskId);
   if (!task || !task.date) return [];
@@ -167,8 +167,8 @@ export function planPushTaskToNextDay(tasks, taskId) {
   const toDate = task.date < todayISO ? todayISO : nextDayISO(task.date);
 
   const existing = isAssignmentWork ? tasks.find((t) => t.date === toDate && sameAssignment(t)) : null;
-  if (existing) return [{ type: "absorb", overdueTaskId: task.id, targetTaskId: existing.id, dropNotes: true }];
-  return [{ type: "move", taskId: task.id, toDate, clearSteps: isAssignmentWork }];
+  if (existing) return [{ type: "absorb", overdueTaskId: task.id, targetTaskId: existing.id, absorbedNotes: task.notes, absorbedCheckedSteps: task.checkedSteps }];
+  return [{ type: "move", taskId: task.id, toDate }];
 }
 
 // Plans what happens when a breakdown step or Education work session finishes BEFORE
@@ -209,17 +209,6 @@ export async function applyOverdueSessionOps(ops, tasks, { setTaskDate, setTaskN
   for (const op of ops) {
     if (op.type === "move") {
       await setTaskDate(op.taskId, op.toDate);
-      // See planPushTaskToNextDay: a manual push-forward on an assignment's own
-      // session clears its subtask bullets instead of carrying them onto the new day.
-      if (op.clearSteps) {
-        if (setTaskNotes) await setTaskNotes(op.taskId, null);
-        if (setTaskCheckedSteps) await setTaskCheckedSteps(op.taskId, []);
-      }
-    } else if (op.dropNotes) {
-      // Same idea, but landing on a day that already has a session for this
-      // assignment — the overdue one being absorbed away is dropped whole, its own
-      // notes and checked-steps included, rather than merged onto the survivor.
-      await removeTask(op.overdueTaskId);
     } else {
       const current = notesById.get(op.targetTaskId);
       const merged = mergeAbsorbedNotes(current, op.absorbedNotes);
