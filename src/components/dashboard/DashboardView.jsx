@@ -316,16 +316,19 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   todaysUntimed.push(...goalUntimedItems);
   const todaysEvents = events.filter((e) => e.date === todayISO && e.start != null).sort((a, b) => a.start - b.start);
 
-  // "Do you have enough time today?" — free time left in your usual active window (the
-  // same start/end hours "What now?" reminders already use, defaulting to 9am–9pm if
-  // that's never been set) minus whatever's still ahead on today's schedule, compared
-  // against how long the rest of "Anytime today" will actually take. No separate
-  // difficulty rating exists (or needs to) — a task's own picked duration already stands
-  // in for how big a lift it is.
+  // "Do you have enough time today?" — free time left before the day's over, minus
+  // whatever's still ahead on today's schedule, compared against how long the rest of
+  // "Anytime today" will actually take. No separate difficulty rating exists (or needs
+  // to) — a task's own picked duration already stands in for how big a lift it is.
   const now = new Date();
   const nowDecimal = now.getHours() + now.getMinutes() / 60;
   const dayStart = profile?.whatnowWindowStart ?? 9;
-  const dayEnd = profile?.whatnowWindowEnd ?? 21;
+  // Deliberately NOT profile.whatnowWindowEnd — in Settings that field is "when should
+  // 'What now?' nudges stop pinging me," not "when does my day end." Reusing it here kept
+  // reading as "no free time left" the moment it hit 9pm by default, even on an evening
+  // she was still wide awake and working — a late, generous cutoff instead, since every
+  // report of this being wrong has been "I actually have more time," never the reverse.
+  const dayEnd = 23;
   // Three empty calendar hours aren't automatically three productive ones — the after-
   // school buffer (Settings > Pace & capacity) is a flat tax on the day's usable window,
   // covering the energy dip/commute time that's never really available for schoolwork.
