@@ -37,15 +37,18 @@ export function isUrgentSoon(dateISO, todayISO) {
 // `sortDate`, when the day it's scheduled differs from the day it's actually due),
 // `duration`, and whatever taskKindRank above needs (`title`/`groupId`/`eduType`) — plus,
 // for a manually dragged item, `orderIndex`/`orderSetDate`. Urgent (due today/tomorrow/
-// overdue) always comes before anything that isn't, full stop — a manual drag can never
-// bury something that's actually about to be late. Within the SAME urgency tier (both
-// urgent, or both not), a fresh drag from earlier today wins outright; short of that: by
-// due date, then — only once dates actually tie — assignments before tests before
-// homework, then by duration (the quicker thing first). Date outranks kind: a test due in
-// two days (not actually due tomorrow) never jumps ahead of homework that's due sooner
-// just for being a test, the same way homework due in two days doesn't jump ahead of
-// everything else either — kind only ever settles a tie between two things due the exact
-// same day, e.g. an assignment and a test both due tomorrow.
+// overdue) always comes before anything that isn't, full stop, and due date always wins
+// over everything else short of that — a manual drag can never leapfrog a genuinely
+// sooner (or more urgent) due date. A drag only ever settles an ACTUAL tie: two things
+// due the exact same day. That's the only case where dragging means anything anyway
+// (reordering which of today's several same-due-date items to tackle first) — a single
+// drag persists `orderSetDate`/`orderIndex` across every item currently on screen (see
+// useTasks' reorderTasks), not just the one actually moved, so letting "fresh" outrank
+// date itself would let that one drag freeze the WHOLE day's order against due-date
+// sorting indefinitely, even for items that were never touched. Short of a same-date
+// tie: assignments before tests before homework, then by duration (the quicker thing
+// first) — kind only ever settles a tie between two things due the exact same day too,
+// e.g. an assignment and a test both due tomorrow.
 export function compareTaskPriority(a, b, todayISO) {
   const ad = a.sortDate || a.date || null;
   const bd = b.sortDate || b.date || null;
@@ -53,17 +56,17 @@ export function compareTaskPriority(a, b, todayISO) {
   const bUrgent = isUrgentSoon(bd, todayISO);
   if (aUrgent !== bUrgent) return aUrgent ? -1 : 1;
 
-  const aFresh = a.orderIndex != null && a.orderSetDate === todayISO;
-  const bFresh = b.orderIndex != null && b.orderSetDate === todayISO;
-  if (aFresh && bFresh) return a.orderIndex - b.orderIndex;
-  if (aFresh) return -1;
-  if (bFresh) return 1;
-
   if (ad !== bd) {
     if (!ad) return 1;
     if (!bd) return -1;
     return ad.localeCompare(bd);
   }
+
+  const aFresh = a.orderIndex != null && a.orderSetDate === todayISO;
+  const bFresh = b.orderIndex != null && b.orderSetDate === todayISO;
+  if (aFresh && bFresh) return a.orderIndex - b.orderIndex;
+  if (aFresh) return -1;
+  if (bFresh) return 1;
 
   const rankDiff = taskKindRank(a) - taskKindRank(b);
   if (rankDiff !== 0) return rankDiff;
