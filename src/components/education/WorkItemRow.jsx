@@ -9,11 +9,23 @@ import { FIELD_TINT, INK } from "../../lib/constants";
 export default function WorkItemRow({ item }) {
   const col = item.col;
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Checkbox's own pop/tick only plays on a real false→true flip of `checked` —
+  // item.onToggleDone can resolve to just crossing off a bundled note step instead of
+  // actually setting item.done (see EducationView's own onToggleDone), which never
+  // touches `checked` at all. This fakes that one flip locally so the tap always visibly
+  // "took," then commits the real toggle once the pop's had a moment to play.
+  const [popping, setPopping] = useState(false);
+  const handleToggle = () => {
+    if (popping) return;
+    if (item.done) { item.onToggleDone(); return; } // unchecking stays instant
+    setPopping(true);
+    setTimeout(() => { item.onToggleDone(); setPopping(false); }, 300);
+  };
   return (
     <div className="hoverable" style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 14, marginBottom: 10, background: FIELD_TINT, border: "none" }}>
       <Checkbox
-        checked={item.done}
-        onClick={item.onToggleDone}
+        checked={item.done || popping}
+        onClick={handleToggle}
         color={col}
         title={item.onFocus ? "Marks today's session done, not the whole assignment" : undefined}
       />

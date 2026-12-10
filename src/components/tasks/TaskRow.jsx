@@ -33,21 +33,35 @@ export default function TaskRow({ t, onToggleDone, onRemove, showDate, onOpenDet
   // TodaySection; a row pulled out of that group (or shown in the Tasks list generally)
   // should look identical to any other task.
   const overdue = showDate && isOverdueTask(t);
+  // Checkbox's own pop/tick only plays on a real false→true flip of `checked` — crossing
+  // off just the lead bundled step (below) never actually sets `t.done`, so without this
+  // the tap looked like it did nothing at all even though it genuinely saved. This fakes
+  // that one flip locally, then commits the real check-off once the pop's had a moment
+  // to play, same ~300ms as Checkbox's own animation.
+  const [popping, setPopping] = useState(false);
 
   return (
     <div className="hoverable" style={{ display: "flex", alignItems: "center", gap: 10, padding: "13px 16px", borderRadius: 14, background: FIELD_TINT, border: "none", flexWrap: "wrap", rowGap: 8 }}>
       <div style={{ width: 44, height: 44, margin: "-13px 0", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
         <Checkbox
-          checked={t.done}
+          checked={t.done || popping}
           onClick={() => {
+            if (popping) return;
+            // Unchecking an already-done task stays instant, same as before — nothing
+            // to protect there.
+            if (t.done) { onToggleDone(t.id, false); return; }
             // Several comma-joined micro-steps can share this one task's notes (see
             // StepNotes/groupItemsByDate) — this box only finishes the task for real
             // once "Next: X" is the only one left. Short of that, it just crosses off
             // "Next: X", same as tapping one of StepNotes' own checkboxes — never
             // silently finishes every other bundled step at once.
             const remaining = remainingNoteSteps(t.notes, t.title, t.checkedSteps);
-            if (remaining.length > 1 && onCheckOffNoteStep) { onCheckOffNoteStep(t.id, remaining[0]); return; }
-            onToggleDone(t.id, !t.done);
+            setPopping(true);
+            setTimeout(() => {
+              if (remaining.length > 1 && onCheckOffNoteStep) onCheckOffNoteStep(t.id, remaining[0]);
+              else onToggleDone(t.id, true);
+              setPopping(false);
+            }, 300);
           }}
           color={col}
         />

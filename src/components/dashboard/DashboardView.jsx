@@ -763,10 +763,16 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                                     // that, it just crosses off "Next: X" and lets the row's
                                     // own StepNotes promote whatever's left, same as tapping
                                     // one of ITS checkboxes — never silently finishes every
-                                    // other bundled step at once.
+                                    // other bundled step at once. Still routed through the
+                                    // same win-animation wrapper either way — without it,
+                                    // this box never actually flips to `checked`, so the
+                                    // pop/tick that confirms a tap "took" never played at
+                                    // all, which read as the app not saving the check-off.
                                     const remaining = remainingNoteSteps(t.notes, t.title, t.checkedSteps);
-                                    if (remaining.length > 1 && onCheckOffNoteStep) { onCheckOffNoteStep(t.id, remaining[0]); return; }
-                                    completeWithWinAnimation(t.id, () => ((t.groupId || t.eduId) && onCheckOffStep ? onCheckOffStep(t.id) : onToggleDone(t.id, true)));
+                                    const commit = remaining.length > 1 && onCheckOffNoteStep
+                                      ? () => onCheckOffNoteStep(t.id, remaining[0])
+                                      : () => ((t.groupId || t.eduId) && onCheckOffStep ? onCheckOffStep(t.id) : onToggleDone(t.id, true));
+                                    completeWithWinAnimation(t.id, commit);
                                   }}
                                   color={isTop ? { border: PRIMARY_DARK } : col}
                                   size={isTop ? undefined : 16}

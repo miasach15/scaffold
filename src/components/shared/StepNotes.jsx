@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { MUTED } from "../../lib/constants";
 import { remainingNoteSteps } from "../../lib/stepNotes";
 import Checkbox from "./Checkbox";
@@ -10,6 +11,13 @@ import Checkbox from "./Checkbox";
 // steps show up (Dashboard, Education, Tasks, the focus timer), it's this same
 // component.
 export default function StepNotes({ notes, title, taskId, checkedSteps, onCheckOffStep, color, fontSize = 11.5, align }) {
+  // Checkbox's own pop/tick/burst only plays on a real false→true flip of its `checked`
+  // prop — a part here never actually reaches `checked` once it's crossed off (it just
+  // leaves the list), so without this it looked like tapping one did nothing at all,
+  // even though it genuinely saved. This fakes that one flip locally, then commits the
+  // real check-off only once the pop has had a moment to play, same ~300ms as Checkbox's
+  // own animation.
+  const [poppingPart, setPoppingPart] = useState(null);
   // Crossing one off removes it from the list entirely rather than leaving it behind
   // struck through — once it's done, it's not part of "what's left" anymore. checkedSteps
   // is the task's own real, synced column (see App.jsx's requestNoteStepDone) — the same
@@ -20,8 +28,12 @@ export default function StepNotes({ notes, title, taskId, checkedSteps, onCheckO
   const baseColor = color || MUTED;
 
   const toggle = (part) => {
-    if (!taskId || !onCheckOffStep) return;
-    onCheckOffStep(part);
+    if (!taskId || !onCheckOffStep || poppingPart) return;
+    setPoppingPart(part);
+    setTimeout(() => {
+      onCheckOffStep(part);
+      setPoppingPart(null);
+    }, 300);
   };
 
   return (
@@ -32,7 +44,7 @@ export default function StepNotes({ notes, title, taskId, checkedSteps, onCheckO
           {remaining.slice(1).map((p, i) => (
             <div key={i} style={{ display: "flex", alignItems: "center", gap: 6, justifyContent: align === "center" ? "center" : "flex-start" }}>
               {taskId && (
-                <Checkbox checked={false} onClick={(e) => { e.stopPropagation(); toggle(p); }} color={{ border: baseColor }} size={12} />
+                <Checkbox checked={poppingPart === p} onClick={(e) => { e.stopPropagation(); toggle(p); }} color={{ border: baseColor }} size={12} />
               )}
               <span style={{ fontSize: fontSize - 0.5, color: MUTED }}>{p}</span>
             </div>
