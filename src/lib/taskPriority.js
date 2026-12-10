@@ -36,29 +36,27 @@ export function isUrgentSoon(dateISO, todayISO) {
 // lands in the same place on the others. Expects each item to carry `date` (or
 // `sortDate`, when the day it's scheduled differs from the day it's actually due),
 // `duration`, and whatever taskKindRank above needs (`title`/`groupId`/`eduType`) — plus,
-// for a manually dragged item, `orderIndex`/`orderSetDate`. Urgent (due today/tomorrow/
-// overdue) always comes before anything that isn't, full stop — a manual drag can never
-// leapfrog that split, so nothing not-urgent can ever bury something that actually is.
-// WITHIN that same urgency tier, a fresh drag from earlier today wins outright over due
-// date, kind, everything — this is deliberately a real "pick which of these I want to
-// work on first" feature, not just a same-day tiebreaker, so it has to survive the two
-// things it's reordering having different due dates (that's the normal case: today's
-// list mixes things due today, tomorrow, and later). Short of a fresh drag: by due date,
-// then — only once dates actually tie — assignments before tests before homework, then
-// by duration (the quicker thing first). Date still outranks kind on its own: a test due
-// in two days never jumps ahead of homework due sooner just for being a test.
+// for a manually dragged item, `orderIndex`/`orderSetDate`. A fresh drag from earlier
+// today wins outright over everything else, including urgency — full manual control was
+// an explicit, deliberate choice (confirmed directly) over protecting urgent items from
+// ever being dragged below something else, so there's no exception left for that here.
+// Short of a fresh drag: urgent (due today/tomorrow/overdue) before anything else, then
+// by due date, then — only once dates actually tie — assignments before tests before
+// homework, then by duration (the quicker thing first). Date still outranks kind on its
+// own: a test due in two days never jumps ahead of homework due sooner just for being a
+// test.
 export function compareTaskPriority(a, b, todayISO) {
-  const ad = a.sortDate || a.date || null;
-  const bd = b.sortDate || b.date || null;
-  const aUrgent = isUrgentSoon(ad, todayISO);
-  const bUrgent = isUrgentSoon(bd, todayISO);
-  if (aUrgent !== bUrgent) return aUrgent ? -1 : 1;
-
   const aFresh = a.orderIndex != null && a.orderSetDate === todayISO;
   const bFresh = b.orderIndex != null && b.orderSetDate === todayISO;
   if (aFresh && bFresh) return a.orderIndex - b.orderIndex;
   if (aFresh) return -1;
   if (bFresh) return 1;
+
+  const ad = a.sortDate || a.date || null;
+  const bd = b.sortDate || b.date || null;
+  const aUrgent = isUrgentSoon(ad, todayISO);
+  const bUrgent = isUrgentSoon(bd, todayISO);
+  if (aUrgent !== bUrgent) return aUrgent ? -1 : 1;
 
   if (ad !== bd) {
     if (!ad) return 1;
