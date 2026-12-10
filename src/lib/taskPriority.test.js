@@ -1,9 +1,9 @@
 // Tests for the shared "what's on my plate" ordering every page sorts by (see the
-// file-level comment in taskPriority.js for the rule itself) — due date always wins
-// first (urgent tier, then soonest due date), and kind (assignment work, then studying,
-// then homework) only breaks a tie between two things due the exact same day, e.g. an
-// assignment due tomorrow outranking a test due tomorrow. A manual drag from earlier
-// today wins over all of it.
+// file-level comment in taskPriority.js for the rule itself) — urgency (due today/
+// tomorrow/overdue) always wins first, full stop; within the same urgency tier, a manual
+// drag from earlier today wins outright, then soonest due date, then kind (assignment
+// work, then studying, then homework) only breaks a tie between two things due the exact
+// same day, e.g. an assignment due tomorrow outranking a test due tomorrow.
 import { describe, it, expect } from "vitest";
 import { compareTaskPriority, isStalePlainTask, isUrgentSoon, taskKindRank } from "./taskPriority";
 
@@ -108,13 +108,31 @@ describe("compareTaskPriority", () => {
     expect(sorted.map((it) => it.id)).toEqual(["todayStudy", "farHw"]);
   });
 
-  it("a manual drag from earlier today wins outright over kind and urgency", () => {
+  it("urgency always beats a manual drag of something that isn't urgent", () => {
     const items = [
+      { id: "dragged", title: "Buy poster board", date: "2026-11-01", orderIndex: 0, orderSetDate: TODAY },
       { id: "urgent", title: "Study: Bio test", date: TODAY },
+    ];
+    const sorted = items.slice().sort((a, b) => compareTaskPriority(a, b, TODAY));
+    expect(sorted.map((it) => it.id)).toEqual(["urgent", "dragged"]);
+  });
+
+  it("a manual drag from earlier today wins outright over kind, among items that are equally not urgent", () => {
+    const items = [
+      { id: "farStudy", title: "Study: Bio test", date: "2026-11-01" },
       { id: "dragged", title: "Buy poster board", date: "2026-11-01", orderIndex: 0, orderSetDate: TODAY },
     ];
     const sorted = items.slice().sort((a, b) => compareTaskPriority(a, b, TODAY));
-    expect(sorted.map((it) => it.id)).toEqual(["dragged", "urgent"]);
+    expect(sorted.map((it) => it.id)).toEqual(["dragged", "farStudy"]);
+  });
+
+  it("a manual drag still wins outright when both items ARE urgent (reordering today's own urgent items)", () => {
+    const items = [
+      { id: "urgent1", title: "Study: Bio test", date: TODAY },
+      { id: "dragged", title: "Finish: Worksheet", date: TODAY, orderIndex: 0, orderSetDate: TODAY },
+    ];
+    const sorted = items.slice().sort((a, b) => compareTaskPriority(a, b, TODAY));
+    expect(sorted.map((it) => it.id)).toEqual(["dragged", "urgent1"]);
   });
 
   it("a stale drag from a previous day falls back to normal priority instead of staying pinned", () => {

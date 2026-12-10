@@ -36,26 +36,28 @@ export function isUrgentSoon(dateISO, todayISO) {
 // lands in the same place on the others. Expects each item to carry `date` (or
 // `sortDate`, when the day it's scheduled differs from the day it's actually due),
 // `duration`, and whatever taskKindRank above needs (`title`/`groupId`/`eduType`) — plus,
-// for a manually dragged item, `orderIndex`/`orderSetDate`. A fresh drag from earlier
-// today always wins outright; short of that: urgent (due today/tomorrow/overdue) before
-// anything else, then by due date, then — only once dates actually tie — assignments
-// before tests before homework, then by duration (the quicker thing first). Date outranks
-// kind: a test due in two days (not actually due tomorrow) never jumps ahead of homework
-// that's due sooner just for being a test, the same way homework due in two days doesn't
-// jump ahead of everything else either — kind only ever settles a tie between two things
-// due the exact same day, e.g. an assignment and a test both due tomorrow.
+// for a manually dragged item, `orderIndex`/`orderSetDate`. Urgent (due today/tomorrow/
+// overdue) always comes before anything that isn't, full stop — a manual drag can never
+// bury something that's actually about to be late. Within the SAME urgency tier (both
+// urgent, or both not), a fresh drag from earlier today wins outright; short of that: by
+// due date, then — only once dates actually tie — assignments before tests before
+// homework, then by duration (the quicker thing first). Date outranks kind: a test due in
+// two days (not actually due tomorrow) never jumps ahead of homework that's due sooner
+// just for being a test, the same way homework due in two days doesn't jump ahead of
+// everything else either — kind only ever settles a tie between two things due the exact
+// same day, e.g. an assignment and a test both due tomorrow.
 export function compareTaskPriority(a, b, todayISO) {
-  const aFresh = a.orderIndex != null && a.orderSetDate === todayISO;
-  const bFresh = b.orderIndex != null && b.orderSetDate === todayISO;
-  if (aFresh && bFresh) return a.orderIndex - b.orderIndex;
-  if (aFresh) return -1;
-  if (bFresh) return 1;
-
   const ad = a.sortDate || a.date || null;
   const bd = b.sortDate || b.date || null;
   const aUrgent = isUrgentSoon(ad, todayISO);
   const bUrgent = isUrgentSoon(bd, todayISO);
   if (aUrgent !== bUrgent) return aUrgent ? -1 : 1;
+
+  const aFresh = a.orderIndex != null && a.orderSetDate === todayISO;
+  const bFresh = b.orderIndex != null && b.orderSetDate === todayISO;
+  if (aFresh && bFresh) return a.orderIndex - b.orderIndex;
+  if (aFresh) return -1;
+  if (bFresh) return 1;
 
   if (ad !== bd) {
     if (!ad) return 1;
