@@ -19,6 +19,7 @@ import GettingStartedModal from "./GettingStartedModal";
 import WorkTitle from "../shared/WorkTitle";
 import StrikeThrough from "../shared/StrikeThrough";
 import StepNotes from "../shared/StepNotes";
+import { remainingNoteSteps } from "../../lib/stepNotes";
 import Confetti from "../shared/Confetti";
 import Skeleton from "../shared/Skeleton";
 
@@ -754,7 +755,19 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                                 // right away, same as always.
                                 <Checkbox
                                   checked={pendingDoneIds.has(t.id)}
-                                  onClick={() => completeWithWinAnimation(t.id, () => ((t.groupId || t.eduId) && onCheckOffStep ? onCheckOffStep(t.id) : onToggleDone(t.id, true)))}
+                                  onClick={() => {
+                                    // Several comma-joined micro-steps can share this one
+                                    // task row (see StepNotes/groupItemsByDate) — checking
+                                    // the row's own box only finishes the row's REAL task
+                                    // once the "Next: X" one is the only one left. Short of
+                                    // that, it just crosses off "Next: X" and lets the row's
+                                    // own StepNotes promote whatever's left, same as tapping
+                                    // one of ITS checkboxes — never silently finishes every
+                                    // other bundled step at once.
+                                    const remaining = remainingNoteSteps(t.notes, t.title, t.checkedSteps);
+                                    if (remaining.length > 1 && onCheckOffNoteStep) { onCheckOffNoteStep(t.id, remaining[0]); return; }
+                                    completeWithWinAnimation(t.id, () => ((t.groupId || t.eduId) && onCheckOffStep ? onCheckOffStep(t.id) : onToggleDone(t.id, true)));
+                                  }}
                                   color={isTop ? { border: PRIMARY_DARK } : col}
                                   size={isTop ? undefined : 16}
                                 />

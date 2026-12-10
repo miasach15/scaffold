@@ -5,6 +5,7 @@ import { decimalToTimeInput, decimalToTimeLabel, defaultLeadDays, formatShortDat
 import { deleteBtn, inputStyle, noTypeDateProps } from "../../lib/styles";
 import Checkbox from "../shared/Checkbox";
 import StepNotes from "../shared/StepNotes";
+import { remainingNoteSteps } from "../../lib/stepNotes";
 import UrgencyBadge from "../shared/UrgencyBadge";
 import { FIELD_TINT, INK } from "../../lib/constants";
 
@@ -36,7 +37,20 @@ export default function TaskRow({ t, onToggleDone, onRemove, showDate, onOpenDet
   return (
     <div className="hoverable" style={{ display: "flex", alignItems: "center", gap: 10, padding: "13px 16px", borderRadius: 14, background: FIELD_TINT, border: "none", flexWrap: "wrap", rowGap: 8 }}>
       <div style={{ width: 44, height: 44, margin: "-13px 0", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-        <Checkbox checked={t.done} onClick={() => onToggleDone(t.id, !t.done)} color={col} />
+        <Checkbox
+          checked={t.done}
+          onClick={() => {
+            // Several comma-joined micro-steps can share this one task's notes (see
+            // StepNotes/groupItemsByDate) — this box only finishes the task for real
+            // once "Next: X" is the only one left. Short of that, it just crosses off
+            // "Next: X", same as tapping one of StepNotes' own checkboxes — never
+            // silently finishes every other bundled step at once.
+            const remaining = remainingNoteSteps(t.notes, t.title, t.checkedSteps);
+            if (remaining.length > 1 && onCheckOffNoteStep) { onCheckOffNoteStep(t.id, remaining[0]); return; }
+            onToggleDone(t.id, !t.done);
+          }}
+          color={col}
+        />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <button

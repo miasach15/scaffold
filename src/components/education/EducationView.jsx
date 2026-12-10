@@ -9,6 +9,7 @@ import { AddRow, DatePickerButton, EmptyState, FilterPill, SectionHeader, SubHea
 import BreakdownPreviewModal from "../shared/BreakdownPreviewModal";
 import EduItemRow from "./EduItemRow";
 import WorkItemRow from "./WorkItemRow";
+import { remainingNoteSteps } from "../../lib/stepNotes";
 import { FIELD_TINT, SURFACE } from "../../lib/constants";
 
 const toggleBtn = {
@@ -301,6 +302,12 @@ export default function EducationView({
       // committing instantly. Unchecking one back off stays instant, nothing to protect there.
       onToggleDone: () => {
         if (t.done) { onSetSessionDone(t.id, false); return; }
+        // Several comma-joined micro-steps can share this one session's notes (see
+        // StepNotes/groupItemsByDate) — this only finishes the session for real once
+        // "Next: X" is the only one left. Short of that, it just crosses off "Next: X",
+        // same as tapping one of StepNotes' own checkboxes.
+        const remaining = remainingNoteSteps(t.notes, t.title, t.checkedSteps);
+        if (remaining.length > 1 && onCheckOffNoteStep) { onCheckOffNoteStep(t.id, remaining[0]); return; }
         if (onCheckOffStep) onCheckOffStep(t.id);
         else { markJustDone(t.id); onSetSessionDone(t.id, true); }
       },

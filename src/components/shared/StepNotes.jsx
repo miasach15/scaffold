@@ -1,4 +1,5 @@
 import { MUTED } from "../../lib/constants";
+import { remainingNoteSteps } from "../../lib/stepNotes";
 import Checkbox from "./Checkbox";
 
 // A session's notes can be several comma-joined micro-steps (see groupItemsByDate) when
@@ -8,20 +9,13 @@ import Checkbox from "./Checkbox";
 // along, which reads as the app hiding things rather than helping. Wherever a task's
 // steps show up (Dashboard, Education, Tasks, the focus timer), it's this same
 // component.
-const stepParts = (notes, title) => {
-  if (!notes) return [];
-  return notes.split(",").map((s) => s.trim()).filter(Boolean).filter((p) => p.toLowerCase() !== (title || "").toLowerCase());
-};
-
 export default function StepNotes({ notes, title, taskId, checkedSteps, onCheckOffStep, color, fontSize = 11.5, align }) {
-  const parts = stepParts(notes, title);
   // Crossing one off removes it from the list entirely rather than leaving it behind
   // struck through — once it's done, it's not part of "what's left" anymore. checkedSteps
   // is the task's own real, synced column (see App.jsx's requestNoteStepDone) — the same
   // immediate-commit-plus-undo treatment as every other mini-step check-off in the app, so
   // it follows the task to another device or reload instead of staying stuck there.
-  const checked = checkedSteps || [];
-  const remaining = parts.filter((p) => !checked.includes(p));
+  const remaining = remainingNoteSteps(notes, title, checkedSteps);
   if (remaining.length === 0) return null;
   const baseColor = color || MUTED;
 
