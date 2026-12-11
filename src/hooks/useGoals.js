@@ -70,13 +70,7 @@ function spaceMilestonesForActions(todayISO, orderedMilestones) {
   return dueDates;
 }
 
-// dashboardOrderIndex/dashboardOrderSetDate are a SEPARATE pair of columns from
-// order_index above — that one means "position within this milestone's own action list"
-// (what moveAction below reorders, and what the Goals page itself renders by). Dashboard
-// shows actions/milestones from DIFFERENT goals and milestones side by side, so reusing
-// order_index for a Dashboard-wide drag would have silently scrambled each milestone's
-// own internal sequence on the Goals page. See migration_goal_dashboard_order.sql.
-const actionFromRow = (row) => ({ id: row.id, title: row.title, dueDate: row.due_date, done: row.done, orderIndex: row.order_index, daysNeeded: row.days_needed, dashboardOrderIndex: row.dashboard_order_index, dashboardOrderSetDate: row.dashboard_order_set_date });
+const actionFromRow = (row) => ({ id: row.id, title: row.title, dueDate: row.due_date, done: row.done, orderIndex: row.order_index, daysNeeded: row.days_needed });
 const milestoneFromRow = (row) => ({
   id: row.id,
   title: row.title,
@@ -84,8 +78,6 @@ const milestoneFromRow = (row) => ({
   // Optional time-of-day the milestone is due, decimal hour like tasks.start (e.g. 14.5
   // = 2:30pm) — null means "just a day". See migration_goal_due_start.sql.
   dueStart: row.due_start == null ? null : Number(row.due_start),
-  dashboardOrderIndex: row.dashboard_order_index,
-  dashboardOrderSetDate: row.dashboard_order_set_date,
   actions: (row.goal_actions || [])
     .slice()
     .sort((a, b) => {
@@ -399,32 +391,6 @@ export function useGoals(userId, tasks, events) {
     if (firstError) fail("moveAction", firstError);
   }, [goals]);
 
-  // Dashboard's own free-form drag — unlike moveAction above, this spans actions AND
-  // milestones from DIFFERENT goals at once (whatever's currently showing as "Anytime
-  // today" there), so it writes the separate dashboard_order_index/dashboard_order_set_date
-  // columns instead of order_index. Only the ONE chip that actually got dragged gets a
-  // write — `orderIndex` is already computed by the caller (see taskPriority.js's
-  // pinnedRankBetween) to land it exactly between its two final neighbors, whichever
-  // those are. dashboardOrderSetDate === today is what lets a fresh drag win (same
-  // "today's own drag" rule tasks.orderIndex/orderSetDate already use) without a stale
-  // drag from last week staying pinned forever.
-  const setGoalChipOrder = useCallback(async (id, kind, orderIndex) => {
-    const today = toISO(new Date());
-    setGoals((gs) => gs.map((g) => ({
-      ...g,
-      milestones: g.milestones.map((m) => {
-        if (kind === "milestone" && m.id === id) return { ...m, dashboardOrderIndex: orderIndex, dashboardOrderSetDate: today };
-        if (kind !== "action") return m;
-        return { ...m, actions: m.actions.map((a) => (a.id === id ? { ...a, dashboardOrderIndex: orderIndex, dashboardOrderSetDate: today } : a)) };
-      }),
-    })));
-
-    const { error } = await supabase.from(kind === "milestone" ? "milestones" : "goal_actions")
-      .update({ dashboard_order_index: orderIndex, dashboard_order_set_date: today })
-      .eq("id", id);
-    if (error) fail("setGoalChipOrder", error);
-  }, []);
-
   const setActionDone = useCallback(async (goalId, milestoneId, actionId, done) => {
     setGoals((gs) => gs.map((g) => g.id !== goalId ? g : {
       ...g,
@@ -559,5 +525,5 @@ export function useGoals(userId, tasks, events) {
     if (error) fail("renameCategoryEverywhere", error);
   }, [userId]);
 
-  return { goals, loading, addGoal, removeGoal, renameGoal, setGoalCategory, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setGoalChipOrder, setActionDone, removeAction, renameAction, setActionDueDate, redistributeActionDates, renameCategoryEverywhere };
+  return { goals, loading, addGoal, removeGoal, renameGoal, setGoalCategory, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setActionDone, removeAction, renameAction, setActionDueDate, redistributeActionDates, renameCategoryEverywhere };
 }
