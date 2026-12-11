@@ -129,16 +129,19 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
   });
   const eduSessionItems = Object.values(bySessionEdu).flatMap((sessions) => {
     const due = sessions.filter((t) => t.date && t.date <= todayISO).sort((a, b) => a.date.localeCompare(b.date));
-    const next = due[due.length - 1];
-    if (!next) return [];
-    // Which SESSION is "next" is still picked by its own scheduled work day (due or
+    if (due.length === 0) return [];
+    // Which SESSION leads is still picked by its own scheduled work day (due or
     // overdue) — but the row itself sorts and shows a badge for the actual assignment's
     // due date, not that work day, so it lands and reads next to everything else by how
     // urgent the real deadline is. A flexible deadline (see Education's "This deadline
     // can move if it needs to") sorts as if it were a day later than it really is, so it
     // doesn't outrank an equally-close fixed deadline — same nudge Dashboard's own
     // "Anytime today" list already gives it, so the two pages agree on the order instead
-    // of only Dashboard getting it right.
+    // of only Dashboard getting it right. Any OTHER session for this same assignment
+    // that's also already due/overdue rides along as extraDueSteps (its own small
+    // checkable line under this one row) instead of a second identical-looking row, or —
+    // worse — silently dropping out of view the way an older missed session used to.
+    const [next, ...extraDueSteps] = due;
     const parentEdu = (eduItems || []).find((e) => e.id === next.eduId);
     const dueDate = parentEdu?.dueDate || next.date;
     const sortDate = parentEdu?.flexible ? toISO(addDays(new Date(dueDate + "T00:00:00"), 1)) : dueDate;
@@ -147,9 +150,16 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
       orderIndex: next.orderIndex, orderSetDate: next.orderSetDate,
       category: next.category || "Personal",
       col: CATEGORY_COLORS[next.category || "Personal"] || CATEGORY_COLORS.Personal,
-      // A session is a mini-step of the assignment it belongs to, same as a breakdown
-      // step below — checking it off gets the same undo window instead of committing
-      // the instant it's tapped (see App.jsx's requestStepDone).
+      extraDueSteps: extraDueSteps.map((s) => ({
+        id: s.id, title: s.title,
+        onToggle: () => {
+          if (onCheckOffStep) onCheckOffStep(s.id);
+          else { markJustDone(s.id); onToggleDone(s.id, true); }
+        },
+      })),
+      // A session is a mini-task underneath the assignment it belongs to, same as a
+      // breakdown step below — checking it off gets the same undo window instead of
+      // committing the instant it's tapped (see App.jsx's requestStepDone).
       onToggle: () => {
         if (next.done) { onToggleDone(next.id, false); return; }
         if (onCheckOffStep) onCheckOffStep(next.id);
@@ -196,16 +206,27 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
         onRemove: null,
       }];
     }
-    // Every step already due or overdue shows as its own row, not just the earliest one
-    // — postponing several steps onto today shouldn't hide the rest until the first is
-    // checked off. A step still days away stays invisible, same as always.
+    // Every step already due or overdue is still shown — postponing several onto today
+    // never hides the rest — but as ONE row, not a pile of identical-looking rows for
+    // the same project. The earliest-due one leads; any others ride along as
+    // extraDueSteps, their own small checkable lines under this one row.
     const dueSteps = remaining.filter((s) => s.date && s.date <= todayISO);
-    return dueSteps.map((step) => ({
+    if (dueSteps.length === 0) return [];
+    const [step, ...extraDue] = dueSteps;
+    return [{
       id: `group-${groupId}-${step.id}`, groupId, title: groupTitle, date: groupDueDate, leadDays: null, isGroup: true, focusId: step.id, done: false, duration: step.duration,
       orderIndex: step.orderIndex, orderSetDate: step.orderSetDate,
       subLabel: `${remaining.length} step${remaining.length === 1 ? "" : "s"} left${step.date ? ` · next: ${step.title}` : ""}`,
       category: step.category || "Personal",
       col: CATEGORY_COLORS[step.category || "Personal"] || CATEGORY_COLORS.Personal,
+      extraDueSteps: extraDue.map((s) => ({
+        id: s.id, title: s.title,
+        onToggle: () => {
+          setLastCompletedStepByGroup((m) => new Map(m).set(groupId, s.id));
+          if (onCheckOffStep) onCheckOffStep(s.id);
+          else onToggleDone(s.id, true);
+        },
+      })),
       onToggle: () => {
         markJustDone(`group-${groupId}`);
         setLastCompletedStepByGroup((m) => new Map(m).set(groupId, step.id));
@@ -217,7 +238,7 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
       // checkbox above already has, not "delete the whole project" from a collapsed
       // glance row.
       onRemove: onRemove ? () => onRemove(step.id) : null,
-    }));
+    }];
   });
 
   // An assignment with its own "Work on:"/"Study:"/"Finish:" sessions already has a row
@@ -442,6 +463,16 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
                     <WorkTitle title={it.title} mutedColor="#B4BCC5" />
                   </button>
                   {it.subLabel && <div style={{ fontSize: 11, color: "#B4BCC5", marginTop: 1 }}>{it.subLabel}</div>}
+                  {it.extraDueSteps && it.extraDueSteps.length > 0 && (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 4, paddingLeft: 15 }}>
+                      {it.extraDueSteps.map((s) => (
+                        <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                          <Checkbox checked={false} onClick={(e) => { e.stopPropagation(); s.onToggle(); }} color={it.col} size={12} />
+                          <span style={{ fontSize: 11, color: "#B4BCC5" }}>{s.title}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   {stuckOnThis && (
                     stuckIsActionable ? (
                       <button

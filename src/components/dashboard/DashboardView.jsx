@@ -258,19 +258,17 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
     (activeGroupSteps[t.groupId] ||= []).push(t);
   });
   const groupItems = Object.values(activeGroupSteps)
-    // Every step already due or overdue gets its own row, not just the earliest one —
-    // postponing several steps onto today shouldn't hide the rest until the first is
-    // checked off. A step still days away stays invisible, same as always.
-    .flatMap((steps) => steps.filter((s) => s.date && s.date <= todayISO))
-    // The row itself always sorts/shows a badge for the project's REAL due date
-    // (groupDueDate), same as eduSessionItems below, never a forced "today" even once
-    // that step's own work day has passed — showing "Due today" for something actually
-    // due Thursday was flat wrong, and it also meant a plain task or Education item due
-    // sooner than Thursday ranked below it.
-    .map((next) => {
-      const carriedOver = !!next.date && next.date < todayISO;
-      const dueDate = next.groupDueDate || next.date;
-      return { ...next, date: dueDate, dueDate, carriedOver };
+    .map((steps) => steps.filter((s) => s.date && s.date <= todayISO).sort((a, b) => (a.date || "").localeCompare(b.date || "")))
+    .filter((due) => due.length > 0)
+    // Every step already due or overdue is still shown — postponing several onto today
+    // never hides the rest — but as ONE row, not a pile of identical rows for the same
+    // assignment. The earliest-due one leads (checkbox, due badge, Start); any others
+    // ride along as extraDueSteps, rendered as their own small checkable lines under it
+    // (see the row renderer) instead of duplicating the whole row's chrome.
+    .map(([lead, ...extraDueSteps]) => {
+      const carriedOver = !!lead.date && lead.date < todayISO;
+      const dueDate = lead.groupDueDate || lead.date;
+      return { ...lead, date: dueDate, dueDate, carriedOver, extraDueSteps };
     });
   // Same idea for Education work sessions ("Work on X"/"Study X") — only the most
   // recent due-or-overdue, still-undone session per assignment shows, never a pile of
@@ -286,21 +284,22 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
     (activeEduSessions[t.eduId] ||= []).push(t);
   });
   const eduSessionItems = Object.values(activeEduSessions)
+    .map((sessions) => sessions.filter((t) => t.date && t.date <= todayISO).sort((a, b) => a.date.localeCompare(b.date)))
+    .filter((due) => due.length > 0)
     // Same reasoning as groupItems above — every session already due or overdue shows,
-    // not just the most recent one, so postponing several onto today doesn't hide the
-    // rest until the first is checked off.
-    .flatMap((sessions) => sessions.filter((t) => t.date && t.date <= todayISO))
-    // Same swap as groupItems above — the session's own work day picked it, but the
-    // assignment/test's real due date is what the row sorts and shows a badge by. A
-    // flexible deadline (see Education's "This deadline can move if it needs to") sorts
-    // as if it were a day later than it really is, so it doesn't outrank an equally-close
-    // fixed deadline — sortDate is separate from date so the badge itself still shows the
-    // real due date, not the nudged one.
-    .map((t) => {
-      const parent = (eduItems || []).find((e) => e.id === t.eduId);
-      const dueDate = parent?.dueDate || t.date;
+    // not just the earliest one, but as ONE row with the rest as extraDueSteps rather
+    // than a pile of rows for the same assignment.
+    .map(([lead, ...extraDueSteps]) => {
+      const parent = (eduItems || []).find((e) => e.id === lead.eduId);
+      // Same swap as groupItems above — the session's own work day picked it, but the
+      // assignment/test's real due date is what the row sorts and shows a badge by. A
+      // flexible deadline (see Education's "This deadline can move if it needs to") sorts
+      // as if it were a day later than it really is, so it doesn't outrank an equally-close
+      // fixed deadline — sortDate is separate from date so the badge itself still shows the
+      // real due date, not the nudged one.
+      const dueDate = parent?.dueDate || lead.date;
       const sortDate = parent?.flexible ? toISO(addDays(new Date(dueDate + "T00:00:00"), 1)) : dueDate;
-      return { ...t, date: dueDate, sortDate };
+      return { ...lead, date: dueDate, sortDate, extraDueSteps };
     });
   // A plain due-dated task (no AI breakdown, not from Education, not recurring)
   // doesn't just sit invisible until the exact day it's due — same mechanism a
@@ -785,6 +784,27 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                                   </StrikeThrough>
                                 </div>
                                 <StepNotes notes={t.notes} title={t.title} taskId={t.id} checkedSteps={t.checkedSteps} onCheckOffStep={onCheckOffNoteStep ? (step) => onCheckOffNoteStep(t.id, step) : undefined} color={isTop ? PRIMARY_TEXT_ON_TINT : undefined} />
+                                {/* Other steps of this SAME assignment/project that are also
+                                    already due or overdue (e.g. one got carried over onto a day
+                                    another was already scheduled for) — shown here as their own
+                                    checkable lines under the one row, instead of a second full
+                                    row repeating the title/due badge/Start button for the exact
+                                    same thing. */}
+                                {t.extraDueSteps && t.extraDueSteps.length > 0 && (
+                                  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 4, paddingLeft: 15 }}>
+                                    {t.extraDueSteps.map((s) => (
+                                      <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                                        <Checkbox
+                                          checked={pendingDoneIds.has(s.id)}
+                                          onClick={() => completeWithWinAnimation(s.id, () => ((s.groupId || s.eduId) && onCheckOffStep ? onCheckOffStep(s.id) : onToggleDone(s.id, true)))}
+                                          color={{ border: isTop ? PRIMARY_TEXT_ON_TINT : MUTED }}
+                                          size={12}
+                                        />
+                                        <span style={{ fontSize: 11, color: isTop ? PRIMARY_TEXT_ON_TINT : MUTED }}>{s.notes || s.title}</span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
                                 {stuckOnThis && (
                                   stuckIsActionable ? (
                                     <button
