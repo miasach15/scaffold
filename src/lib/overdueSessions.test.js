@@ -69,6 +69,67 @@ describe("planOverdueSessionReflow — ABSORB (no free day in the window)", () =
   });
 });
 
+// A "break it down" task's own steps carry groupId/groupDueDate directly instead of
+// having a separate parent table (there's no "group_items" the way Education items
+// exist) — same reflow algorithm, just keyed and due-dated differently.
+const groupSession = (id, date, { done = false, notes = null, groupId = "g1", groupDueDate = "2026-09-17" } = {}) => ({ id, groupId, groupDueDate, date, done, notes });
+
+describe("planOverdueSessionReflow — now covers \"break it down\" group steps too, not just Education sessions", () => {
+  it("shifts an overdue group step onto the next free day instead of doubling up with an already-scheduled one — the exact fix for two rows of the same project landing on the same day", () => {
+    const tasks = [
+      groupSession("research", "2026-12-10", { notes: "Research health problem data", groupDueDate: "2027-01-07" }), // overdue by one day
+      groupSession("roles", "2026-12-11", { notes: "Assign team roles", groupDueDate: "2027-01-07" }), // already scheduled for today
+    ];
+    const ops = planOverdueSessionReflow(tasks, [], "2026-12-11");
+    // The overdue step takes over today's slot and bumps whatever was already there
+    // (same oldest-first chain-shift as the plain Education SHIFT case above) — either
+    // way, both steps land on their own distinct day. Never an absorb: there's real
+    // room before the Jan 7 due date.
+    expect(ops).toEqual([
+      { type: "move", taskId: "roles", toDate: "2026-12-12" },
+      { type: "move", taskId: "research", toDate: "2026-12-11" },
+    ]);
+  });
+
+  it("absorbs into today instead when every day before the due date is already spoken for (worked on every single day)", () => {
+    const tasks = [
+      groupSession("mon", "2026-09-14", { notes: "finish outline", groupDueDate: "2026-09-17" }), // overdue
+      groupSession("tue", "2026-09-15", { notes: "read chapter 3", groupDueDate: "2026-09-17" }), // today, already taken
+      groupSession("wed", "2026-09-16", { groupDueDate: "2026-09-17" }), // tomorrow, already taken too — due the day after
+    ];
+    const ops = planOverdueSessionReflow(tasks, [], "2026-09-15");
+    expect(ops).toEqual([
+      { type: "absorb", overdueTaskId: "mon", targetTaskId: "tue", absorbedNotes: "finish outline" },
+    ]);
+  });
+
+  it("leaves a project alone once every one of its steps is already done — no separate done flag needed, unlike an Education item", () => {
+    const tasks = [groupSession("a", "2026-09-10", { done: true }), groupSession("b", "2026-09-12", { done: true })];
+    const ops = planOverdueSessionReflow(tasks, [], "2026-09-15");
+    expect(ops).toEqual([]);
+  });
+
+  it("Education sessions and group steps resolve independently in the same pass — one never interferes with the other", () => {
+    // Same "every day between now and due already taken" shape as the plain ABSORB
+    // test above (today, tomorrow, due the day after that), duplicated once for an
+    // Education series and once for a group series.
+    const tasks = [
+      session("edu-mon", "2026-09-14", { notes: "edu work", eduId: "e1" }),
+      session("edu-tue", "2026-09-15", { eduId: "e1" }),
+      session("edu-wed", "2026-09-16", { eduId: "e1" }),
+      groupSession("grp-mon", "2026-09-14", { notes: "group work", groupDueDate: "2026-09-17" }),
+      groupSession("grp-tue", "2026-09-15", { groupDueDate: "2026-09-17" }),
+      groupSession("grp-wed", "2026-09-16", { groupDueDate: "2026-09-17" }),
+    ];
+    const eduItems = [{ id: "e1", dueDate: "2026-09-17" }];
+    const ops = planOverdueSessionReflow(tasks, eduItems, "2026-09-15");
+    expect(ops).toEqual([
+      { type: "absorb", overdueTaskId: "edu-mon", targetTaskId: "edu-tue", absorbedNotes: "edu work" },
+      { type: "absorb", overdueTaskId: "grp-mon", targetTaskId: "grp-tue", absorbedNotes: "group work" },
+    ]);
+  });
+});
+
 describe("planOverdueSessionReflow — oldest overdue first, one task at a time", () => {
   it("two overdue sessions (Sun, Mon), today Tue, due Fri: Sun resolves before Mon, one session per day, no duplicates", () => {
     const tasks = [session("sun", "2026-09-13"), session("mon", "2026-09-14")];
