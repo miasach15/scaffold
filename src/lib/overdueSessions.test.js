@@ -407,6 +407,7 @@ describe("planPushTaskToNextDay — Dashboard's manual 'push to tomorrow' button
     const ops = planPushTaskToNextDay(tasks, "a");
     expect(ops).toEqual([{ type: "move", taskId: "a", toDate: "2026-10-01" }]);
   });
+
 });
 
 describe("planEarlyCompletionShift — finishing a breakdown step ahead of schedule", () => {

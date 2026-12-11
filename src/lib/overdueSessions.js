@@ -148,6 +148,13 @@ export function planOverdueSessionReflow(tasks, eduItems, todayISO = getLocalTod
 // is itself still in the past, which used to silently write an even-more-confusingly-
 // dated, still-overdue date instead of actually catching it up to the present.
 //
+// Only ever called with task.date <= todayISO — Dashboard hides this button entirely
+// for a plain task still only showing early via the lead-window rule (see
+// DashboardView.jsx), since there's nothing to "push forward" yet: it isn't due,
+// there's no separate work day distinct from its due date the way an Education session
+// or breakdown step has, and the only button here would otherwise silently push the due
+// date itself forward a day instead of meaning "I'll get to this tomorrow."
+//
 // Whatever subtask bullets (see StepNotes) were sitting on this session's notes carry
 // forward with it, same as the automatic overnight reflow below (mergeAbsorbedNotes) —
 // carrying something over is supposed to mean "I'll still get to this," not "throw away
