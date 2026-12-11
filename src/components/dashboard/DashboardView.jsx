@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Flame, GripVertical, NotebookPen, Play, SkipForward } from "lucide-react";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
-import { BORDER, CARD, CARD_SHADOW, CATEGORY_COLOR_SWATCHES, FIELD_TINT, INK, MUTED, PRIMARY_DARK, PRIMARY_ON_FILL, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
+import { BORDER, CARD, CARD_SHADOW, FIELD_TINT, INK, MUTED, PRIMARY_DARK, PRIMARY_ON_FILL, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
 import { ghostBtn, primaryBtn } from "../../lib/styles";
 
 // The page's own header (greeting/date) stays flat — no card, just sitting on the
@@ -974,24 +974,25 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
             );
           })()}
 
-          {/* Underneath the focus timer, not mixed into "Anytime today" — a lighter,
-              warmer-toned section on purpose (coral, Freehand icon) so switching to a
-              goal step reads as a change of pace from the grind above it, not just more
-              of the same list. */}
-          <div style={{ flexShrink: 0, background: CATEGORY_COLOR_SWATCHES.coral.bg, border: `1px solid ${CATEGORY_COLOR_SWATCHES.coral.border}`, borderRadius: 16, padding: 14 }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 10 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <FreehandIcon name="creativity-idea-bulb" size={18} color={CATEGORY_COLOR_SWATCHES.coral.text} />
-                <div style={{ fontSize: 12.5, fontWeight: 600, color: CATEGORY_COLOR_SWATCHES.coral.text }}>Goals — a change of pace</div>
+          {/* Underneath the focus timer, not mixed into "Anytime today" — flush with the
+              column, same as every other section here (no card/background — see the
+              focus session block above for why that matters). The only "lift" is a small
+              Freehand icon and the app's own existing accent color on the checkboxes,
+              not a new color or a box competing with Today's steps for attention. */}
+          <div style={{ flexShrink: 0 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 8 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                <FreehandIcon name="creativity-idea-bulb" size={14} color={PRIMARY_DARK} />
+                <div style={{ fontSize: 12.5, fontWeight: 600, color: MUTED }}>Goals</div>
               </div>
               {goalUntimedItems.length > 0 && (
-                <div style={{ fontSize: 11, color: CATEGORY_COLOR_SWATCHES.coral.text, opacity: 0.75, flexShrink: 0 }}>
+                <div style={{ fontSize: 11, color: MUTED, flexShrink: 0 }}>
                   {goalUntimedItems.filter((g) => pendingDoneIds.has(g.id)).length} of {goalUntimedItems.length}
                 </div>
               )}
             </div>
             {goalUntimedItems.length === 0 ? (
-              <div style={{ fontSize: 12.5, color: CATEGORY_COLOR_SWATCHES.coral.text, opacity: 0.75 }}>Nothing calling for a break right now.</div>
+              <EmptyState text="No goal steps due yet." />
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {goalUntimedItems.map((g) => {
@@ -1001,12 +1002,12 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                       <Checkbox
                         checked={g.goalKind === "milestone" ? false : done}
                         onClick={() => (g.goalKind === "milestone" ? setView("goals") : completeWithWinAnimation(g.id, () => onToggleGoalChip?.(g.goalChip)))}
-                        color={{ border: CATEGORY_COLOR_SWATCHES.coral.text }}
+                        color={{ border: PRIMARY_DARK }}
                         size={15}
                       />
                       <div style={{ flex: 1, minWidth: 0, cursor: "pointer" }} onClick={() => setView("goals")}>
                         <StrikeThrough done={done} fontSize={12.5} fontWeight={500} color={INK}>
-                          <WorkTitle title={g.title} mutedColor={CATEGORY_COLOR_SWATCHES.coral.text} />
+                          <WorkTitle title={g.title} mutedColor={MUTED} />
                         </StrikeThrough>
                       </div>
                       {g.date && <div style={{ flexShrink: 0 }}><UrgencyBadge iso={g.dueDate ?? g.date} done={false} leadDays={null} /></div>}
