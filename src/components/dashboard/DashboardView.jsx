@@ -9,7 +9,7 @@ import { ghostBtn, primaryBtn } from "../../lib/styles";
 // dv-hero) — the hierarchy reads as "this section is the point," everything else flat.
 const flatSection = { background: "transparent", border: "none", borderRadius: 0, boxShadow: "none" };
 import { addDays, currentStreak as habitStreak, decimalToTimeLabel, defaultLeadDays, formatDuration, formatShortDate, pad, toISO } from "../../lib/dateHelpers";
-import { compareTaskPriority, effectiveRank, isStalePlainTask, pinnedRankBetween, staleSessionCount, STALE_SESSION_THRESHOLD } from "../../lib/taskPriority";
+import { compareTaskPriority, effectiveRank, isStalePlainTask, isUrgentSoon, pinnedRankBetween, staleSessionCount, STALE_SESSION_THRESHOLD } from "../../lib/taskPriority";
 import UrgencyBadge from "../shared/UrgencyBadge";
 import Checkbox from "../shared/Checkbox";
 import { EmptyState } from "../shared/Misc";
@@ -825,10 +825,20 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                               {t.date && (
                                 <div style={{ flexShrink: 0 }}><UrgencyBadge iso={t.dueDate ?? t.date} done={t.done} leadDays={t.groupId || t.eduId ? null : defaultLeadDays(t)} /></div>
                               )}
-                              {onPushTomorrow && (
-                                // padding+negative-margin enlarges the tap target well past the
-                                // visible icon (same trick the drag handle above uses) — at 14px
-                                // + 2px padding this was an 18x18 hit box, easy to miss on a phone.
+                              {onPushTomorrow && (t.groupId || t.eduId || isUrgentSoon(t.date, todayISO)) && (
+                                // An assignment/group row's own id always points at a
+                                // step that's already due or overdue (see groupItems/
+                                // eduSessionItems above), so it always gets the button.
+                                // A plain task only gets it once it's genuinely urgent
+                                // soon (due today/tomorrow/overdue) — any earlier than
+                                // that (just showing via the generous lead-window rule)
+                                // and pushing it forward would land on a day that still
+                                // reads as "the deadline moved," not "I'll get to this
+                                // tomorrow," since a plain task has no separate work day
+                                // distinct from its own due date. padding+negative-margin
+                                // enlarges the tap target well past the visible icon
+                                // (same trick the drag handle above uses) — at 14px + 2px
+                                // padding this was an 18x18 hit box, easy to miss on a phone.
                                 <button
                                   onClick={() => onPushTomorrow(t.id)}
                                   title="Not getting to this tonight? Push it to tomorrow."

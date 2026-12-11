@@ -444,19 +444,21 @@ describe("planPushTaskToNextDay — Dashboard's manual 'push to tomorrow' button
     expect(ops).toEqual([{ type: "move", taskId: "a", toDate: "2026-10-02" }]);
   });
 
+  it("a plain task already due tomorrow genuinely advances to the day after, never a silent no-op", () => {
+    // This is the one case a same-day anchor would have broken: today+1 already EQUALS
+    // the task's own date, so anchoring "tomorrow" off today instead of off the task's
+    // own date would have computed the exact same date it's already on — the button
+    // would have looked like it did nothing at all.
+    const tasks = [{ id: "a", date: "2026-10-02", duration: 30, done: false }];
+    const ops = planPushTaskToNextDay(tasks, "a");
+    expect(ops).toEqual([{ type: "move", taskId: "a", toDate: "2026-10-03" }]);
+  });
+
   it("a plain task never absorbs into another plain task on the same day — no assignment to match on", () => {
     const tasks = [
       { id: "a", date: "2026-10-01", duration: 30, done: false },
       { id: "b", date: "2026-10-02", duration: 45, done: false },
     ];
-    const ops = planPushTaskToNextDay(tasks, "a");
-    expect(ops).toEqual([{ type: "move", taskId: "a", toDate: "2026-10-02" }]);
-  });
-
-  it("a plain task shown early (not actually due yet) still only advances to tomorrow-from-today, never from its own far-future date", () => {
-    // This task isn't due until the 15th but can already be showing (the lead-window
-    // rule) — pushing it must never read as "the deadline moved to the 16th."
-    const tasks = [{ id: "a", date: "2026-10-15", duration: 30, done: false }];
     const ops = planPushTaskToNextDay(tasks, "a");
     expect(ops).toEqual([{ type: "move", taskId: "a", toDate: "2026-10-02" }]);
   });
