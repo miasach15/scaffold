@@ -400,25 +400,28 @@ describe("planPushTaskToNextDay — Dashboard's manual 'push to tomorrow' button
 
   it("moves an assignment's session straight to tomorrow, keeping whatever subtask bullets were on it", () => {
     // No absorb target sitting on tomorrow, so this is a plain move — its notes carry
-    // forward untouched, same as a plain task's would.
-    const tasks = [{ id: "a", date: "2026-10-15", duration: 30, eduId: "edu1", done: false, notes: "step A" }];
+    // forward untouched, same as a plain task's would. "Tomorrow" is always relative
+    // to TODAY (2026-10-01) — a session shown on Dashboard is always due or overdue by
+    // the time this button exists, so its own date is always today or earlier in
+    // practice; this reflects that rather than a session scheduled weeks out.
+    const tasks = [{ id: "a", date: "2026-10-01", duration: 30, eduId: "edu1", done: false, notes: "step A" }];
     const ops = planPushTaskToNextDay(tasks, "a");
-    expect(ops).toEqual([{ type: "move", taskId: "a", toDate: "2026-10-16" }]);
+    expect(ops).toEqual([{ type: "move", taskId: "a", toDate: "2026-10-02" }]);
   });
 
   it("lands on tomorrow no matter how full it already is — no capacity check anymore", () => {
     const tasks = [
-      { id: "a", date: "2026-10-15", duration: 30, eduId: "edu2", done: false },
-      { id: "busy", date: "2026-10-16", duration: 600, done: false }, // used to push "a" past a full day; no longer matters
+      { id: "a", date: "2026-10-01", duration: 30, eduId: "edu2", done: false },
+      { id: "busy", date: "2026-10-02", duration: 600, done: false }, // used to push "a" past a full day; no longer matters
     ];
     const ops = planPushTaskToNextDay(tasks, "a");
-    expect(ops).toEqual([{ type: "move", taskId: "a", toDate: "2026-10-16" }]);
+    expect(ops).toEqual([{ type: "move", taskId: "a", toDate: "2026-10-02" }]);
   });
 
   it("absorbs into an existing same-eduId session already on tomorrow, merging the overdue one's own bullets onto it", () => {
     const tasks = [
-      { id: "a", date: "2026-10-15", duration: 30, eduId: "edu1", done: false, notes: "step A", checkedSteps: ["step A"] },
-      { id: "b", date: "2026-10-16", duration: 45, eduId: "edu1", done: false, notes: "step B" },
+      { id: "a", date: "2026-10-01", duration: 30, eduId: "edu1", done: false, notes: "step A", checkedSteps: ["step A"] },
+      { id: "b", date: "2026-10-02", duration: 45, eduId: "edu1", done: false, notes: "step B" },
     ];
     const ops = planPushTaskToNextDay(tasks, "a");
     // Same shape as the automatic overnight reflow's own absorb ops (see
@@ -428,26 +431,34 @@ describe("planPushTaskToNextDay — Dashboard's manual 'push to tomorrow' button
 
   it("absorbs into an existing same-groupId step already on tomorrow the same way", () => {
     const tasks = [
-      { id: "a", date: "2026-10-15", duration: 30, groupId: "g1", done: false, notes: "step A", checkedSteps: null },
-      { id: "b", date: "2026-10-16", duration: 45, groupId: "g1", done: false },
+      { id: "a", date: "2026-10-01", duration: 30, groupId: "g1", done: false, notes: "step A", checkedSteps: null },
+      { id: "b", date: "2026-10-02", duration: 45, groupId: "g1", done: false },
     ];
     const ops = planPushTaskToNextDay(tasks, "a");
     expect(ops).toEqual([{ type: "absorb", overdueTaskId: "a", targetTaskId: "b", absorbedNotes: "step A", absorbedCheckedSteps: null }]);
   });
 
   it("a plain task (no eduId/groupId) just moves to the next day, notes left untouched", () => {
-    const tasks = [{ id: "a", date: "2026-10-15", duration: 30, done: false, notes: "a personal note" }];
+    const tasks = [{ id: "a", date: "2026-10-01", duration: 30, done: false, notes: "a personal note" }];
     const ops = planPushTaskToNextDay(tasks, "a");
-    expect(ops).toEqual([{ type: "move", taskId: "a", toDate: "2026-10-16" }]);
+    expect(ops).toEqual([{ type: "move", taskId: "a", toDate: "2026-10-02" }]);
   });
 
   it("a plain task never absorbs into another plain task on the same day — no assignment to match on", () => {
     const tasks = [
-      { id: "a", date: "2026-10-15", duration: 30, done: false },
-      { id: "b", date: "2026-10-16", duration: 45, done: false },
+      { id: "a", date: "2026-10-01", duration: 30, done: false },
+      { id: "b", date: "2026-10-02", duration: 45, done: false },
     ];
     const ops = planPushTaskToNextDay(tasks, "a");
-    expect(ops).toEqual([{ type: "move", taskId: "a", toDate: "2026-10-16" }]);
+    expect(ops).toEqual([{ type: "move", taskId: "a", toDate: "2026-10-02" }]);
+  });
+
+  it("a plain task shown early (not actually due yet) still only advances to tomorrow-from-today, never from its own far-future date", () => {
+    // This task isn't due until the 15th but can already be showing (the lead-window
+    // rule) — pushing it must never read as "the deadline moved to the 16th."
+    const tasks = [{ id: "a", date: "2026-10-15", duration: 30, done: false }];
+    const ops = planPushTaskToNextDay(tasks, "a");
+    expect(ops).toEqual([{ type: "move", taskId: "a", toDate: "2026-10-02" }]);
   });
 
   it("lands an already-overdue task on TODAY, not a day still in the past or straight on tomorrow", () => {

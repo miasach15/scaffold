@@ -825,17 +825,10 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                               {t.date && (
                                 <div style={{ flexShrink: 0 }}><UrgencyBadge iso={t.dueDate ?? t.date} done={t.done} leadDays={t.groupId || t.eduId ? null : defaultLeadDays(t)} /></div>
                               )}
-                              {onPushTomorrow && t.date && t.date <= todayISO && (
-                                // Hidden for a plain task still only showing early via the
-                                // lead-window rule (see planPushTaskToNextDay) — there's
-                                // nothing to "push forward" yet, since it isn't actually due
-                                // and has no separate work day distinct from its due date;
-                                // showing the button there would silently push the due date
-                                // itself forward a day instead of meaning "I'll get to this
-                                // tomorrow." padding+negative-margin enlarges the tap target
-                                // well past the visible icon (same trick the drag handle
-                                // above uses) — at 14px + 2px padding this was an 18x18 hit
-                                // box, easy to miss on a phone.
+                              {onPushTomorrow && (
+                                // padding+negative-margin enlarges the tap target well past the
+                                // visible icon (same trick the drag handle above uses) — at 14px
+                                // + 2px padding this was an 18x18 hit box, easy to miss on a phone.
                                 <button
                                   onClick={() => onPushTomorrow(t.id)}
                                   title="Not getting to this tonight? Push it to tomorrow."

@@ -168,21 +168,25 @@ export function planOverdueSessionReflow(tasks, eduItems, todayISO = getLocalTod
 
 // Plans what happens when the student explicitly pushes ONE task forward by a day (the
 // Dashboard "push to tomorrow" button) — for something she already knows she's not
-// getting to tonight. Always lands on the very next day, no matter how full that day
-// already is or whether anything else is scheduled there — the one exception is another
-// not-done session for the exact same assignment/breakdown (matching eduId or groupId)
-// already sitting on that day, which this absorbs into rather than stacking a second row
-// for the same assignment on the same day. An already-overdue task lands back on TODAY
-// first, not straight on tomorrow — nextDayISO of a date that's already days in the past
-// is itself still in the past, which used to silently write an even-more-confusingly-
-// dated, still-overdue date instead of actually catching it up to the present.
+// getting to tonight. This always means "work on it the next day," relative to TODAY —
+// never the task's own date, and never its due date. Always lands on the very next day,
+// no matter how full that day already is or whether anything else is scheduled there —
+// the one exception is another not-done session for the exact same assignment/breakdown
+// (matching eduId or groupId) already sitting on that day, which this absorbs into
+// rather than stacking a second row for the same assignment on the same day. An
+// already-overdue task lands back on TODAY first, not straight on tomorrow — nextDayISO
+// of a date that's already days in the past is itself still in the past, which used to
+// silently write an even-more-confusingly-dated, still-overdue date instead of actually
+// catching it up to the present.
 //
-// Only ever called with task.date <= todayISO — Dashboard hides this button entirely
-// for a plain task still only showing early via the lead-window rule (see
-// DashboardView.jsx), since there's nothing to "push forward" yet: it isn't due,
-// there's no separate work day distinct from its due date the way an Education session
-// or breakdown step has, and the only button here would otherwise silently push the due
-// date itself forward a day instead of meaning "I'll get to this tomorrow."
+// `task` here is always the real underlying row (looked up by id), never a display-level
+// override — an Education session or breakdown step's row on Dashboard always shows its
+// OWN work day as `date` (already due or overdue by the time this button appears; see
+// groupItems/eduSessionItems in DashboardView.jsx), so anchoring off TODAY instead of
+// off `task.date` changes nothing for those in practice. What it does fix: a plain task
+// only showing EARLY via the lead-window rule (not actually due yet) used to advance
+// from its own future date instead, which silently pushed the due date itself forward a
+// day — reading as "the deadline moved," not "I'll get to this tomorrow."
 //
 // Whatever subtask bullets (see StepNotes) were sitting on this session's notes carry
 // forward with it, same as the automatic overnight reflow below (mergeAbsorbedNotes) —
@@ -200,7 +204,7 @@ export function planPushTaskToNextDay(tasks, taskId) {
     ((task.eduId && other.eduId === task.eduId) || (task.groupId && other.groupId === task.groupId));
 
   const todayISO = getLocalToday();
-  const toDate = task.date < todayISO ? todayISO : nextDayISO(task.date);
+  const toDate = task.date < todayISO ? todayISO : nextDayISO(todayISO);
 
   const existing = isAssignmentWork ? tasks.find((t) => t.date === toDate && sameAssignment(t)) : null;
   if (existing) return [{ type: "absorb", overdueTaskId: task.id, targetTaskId: existing.id, absorbedNotes: task.notes, absorbedCheckedSteps: task.checkedSteps }];
