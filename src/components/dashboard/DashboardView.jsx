@@ -1,14 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Flame, GripVertical, NotebookPen, Play, SkipForward } from "lucide-react";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
-import { BORDER, CARD, CARD_SHADOW, FIELD_TINT, INK, MUTED, PRIMARY_DARK, PRIMARY_ON_FILL, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
+import { BORDER, CARD, CARD_SHADOW, CATEGORY_COLOR_SWATCHES, FIELD_TINT, INK, MUTED, PRIMARY_DARK, PRIMARY_ON_FILL, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, TONE, serifFont } from "../../lib/constants";
 import { ghostBtn, primaryBtn } from "../../lib/styles";
 
 // The page's own header (greeting/date) stays flat — no card, just sitting on the
 // page's background. "Today's steps" below it is the one real card on the page (see
 // dv-hero) — the hierarchy reads as "this section is the point," everything else flat.
 const flatSection = { background: "transparent", border: "none", borderRadius: 0, boxShadow: "none" };
-import { addDays, currentStreak as habitStreak, decimalToTimeLabel, defaultLeadDays, formatDuration, formatShortDate, toISO } from "../../lib/dateHelpers";
+import { addDays, currentStreak as habitStreak, decimalToTimeLabel, defaultLeadDays, formatDuration, formatShortDate, pad, toISO } from "../../lib/dateHelpers";
 import { compareTaskPriority, effectiveRank, isStalePlainTask, pinnedRankBetween, staleSessionCount, STALE_SESSION_THRESHOLD } from "../../lib/taskPriority";
 import UrgencyBadge from "../shared/UrgencyBadge";
 import Checkbox from "../shared/Checkbox";
@@ -918,38 +918,95 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
             />
           )}
 
-          {/* Replaces the idle "Start to focus" picker that used to sit here — starting
-              a session is still one tap away on the hero row's own Start button, so
-              nothing is actually lost by not duplicating that entry point here. Goal
-              actions/milestones get their own section instead of being mixed into
-              "Anytime today," same visual pattern as Habits right below it. */}
-          <div style={{ flexShrink: 0 }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 8 }}>
-              <div style={{ fontSize: 12.5, fontWeight: 600, color: MUTED }}>Goals</div>
+          {/* No card at all — border+background were still reading as an equal peer to
+              Today's steps no matter how much the content inside shrank, since two
+              same-shaped boxes side by side register as "two cards of comparable
+              importance" regardless of their internal sizing. Sitting flush in the
+              column, same as every other section on this page (everything but Today's
+              steps itself, which is the one deliberate card — see dv-hero above), is
+              what actually settles that. The bound task's own category color is still the
+              one accent used throughout. No duration
+              picker here anymore — every round is a fixed 20 minutes (see
+              FocusTimerModal's BLOCK_MIN), auto-chained up to a budget that scales with
+              the task's own estimate, so there's nothing to choose up front. Pressing
+              Start calls the exact same onStartFocus the row's own Start button does —
+              this is just a second way in. */}
+          {!hasActiveFocusSession && (() => {
+            const col = heroTask ? CATEGORY_COLORS[heroTask.category] || CATEGORY_COLORS.Personal : null;
+            const accent = col ? col.accent : MUTED;
+            return (
+              <div style={{ flexShrink: 0 }}>
+                <div style={{ fontSize: 10.5, fontWeight: 600, color: MUTED, textTransform: "uppercase", letterSpacing: 0.3, marginBottom: 4 }}>Focus session</div>
+                {heroTask ? (
+                  <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
+                    <div style={{ fontSize: 14.5, fontWeight: 600, color: INK, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{heroTask.title}</div>
+                    <div style={{ fontSize: 11, fontWeight: 600, color: MUTED, whiteSpace: "nowrap", flexShrink: 0 }}>
+                      {heroTask.category}
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ fontSize: 13, color: MUTED }}>Nothing to start yet.</div>
+                )}
+
+                <div style={{ position: "relative", width: 106, height: 106, margin: "10px auto 9px" }}>
+                  <svg width="106" height="106" viewBox="0 0 106 106">
+                    <circle cx="53" cy="53" r="44" fill="none" stroke={accent} strokeWidth="6" opacity={0.85} />
+                  </svg>
+                  <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <div style={{ fontFamily: serifFont, fontSize: 22, color: INK }}>{pad(20)}:00</div>
+                  </div>
+                </div>
+
+                {heroTask && (
+                  <button
+                    onClick={() => onStartFocus(heroTask.id, heroTask.title)}
+                    className="hoverable"
+                    style={{
+                      display: "flex", alignItems: "center", justifyContent: "center", gap: 5, width: "100%",
+                      padding: "7px", borderRadius: 14, border: "none", background: FIELD_TINT, color: MUTED,
+                      fontSize: 12.5, fontWeight: 500, cursor: "pointer",
+                    }}
+                  >
+                    <Play size={11} color={MUTED} /> Start to focus
+                  </button>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* Underneath the focus timer, not mixed into "Anytime today" — a lighter,
+              warmer-toned section on purpose (coral, Freehand icon) so switching to a
+              goal step reads as a change of pace from the grind above it, not just more
+              of the same list. */}
+          <div style={{ flexShrink: 0, background: CATEGORY_COLOR_SWATCHES.coral.bg, border: `1px solid ${CATEGORY_COLOR_SWATCHES.coral.border}`, borderRadius: 16, padding: 14 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 10 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <FreehandIcon name="creativity-idea-bulb" size={18} color={CATEGORY_COLOR_SWATCHES.coral.text} />
+                <div style={{ fontSize: 12.5, fontWeight: 600, color: CATEGORY_COLOR_SWATCHES.coral.text }}>Goals — a change of pace</div>
+              </div>
               {goalUntimedItems.length > 0 && (
-                <div style={{ fontSize: 11, color: MUTED, flexShrink: 0 }}>
+                <div style={{ fontSize: 11, color: CATEGORY_COLOR_SWATCHES.coral.text, opacity: 0.75, flexShrink: 0 }}>
                   {goalUntimedItems.filter((g) => pendingDoneIds.has(g.id)).length} of {goalUntimedItems.length}
                 </div>
               )}
             </div>
             {goalUntimedItems.length === 0 ? (
-              <EmptyState text="No goal steps due yet." />
+              <div style={{ fontSize: 12.5, color: CATEGORY_COLOR_SWATCHES.coral.text, opacity: 0.75 }}>Nothing calling for a break right now.</div>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {goalUntimedItems.map((g) => {
-                  const col = CATEGORY_COLORS[g.category] || CATEGORY_COLORS.Personal;
                   const done = pendingDoneIds.has(g.id);
                   return (
                     <div key={g.id} style={{ display: "flex", alignItems: "center", gap: 10 }}>
                       <Checkbox
                         checked={g.goalKind === "milestone" ? false : done}
                         onClick={() => (g.goalKind === "milestone" ? setView("goals") : completeWithWinAnimation(g.id, () => onToggleGoalChip?.(g.goalChip)))}
-                        color={{ border: col.accent }}
+                        color={{ border: CATEGORY_COLOR_SWATCHES.coral.text }}
                         size={15}
                       />
                       <div style={{ flex: 1, minWidth: 0, cursor: "pointer" }} onClick={() => setView("goals")}>
                         <StrikeThrough done={done} fontSize={12.5} fontWeight={500} color={INK}>
-                          <WorkTitle title={g.title} mutedColor={MUTED} />
+                          <WorkTitle title={g.title} mutedColor={CATEGORY_COLOR_SWATCHES.coral.text} />
                         </StrikeThrough>
                       </div>
                       {g.date && <div style={{ flexShrink: 0 }}><UrgencyBadge iso={g.dueDate ?? g.date} done={false} leadDays={null} /></div>}
@@ -960,7 +1017,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
             )}
           </div>
 
-          <div style={{ borderTop: hasActiveFocusSession ? "none" : `1px solid ${BORDER}`, paddingTop: hasActiveFocusSession ? 0 : 16, flexShrink: 0 }}>
+          <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 16, flexShrink: 0 }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 8 }}>
               <div style={{ fontSize: 12.5, fontWeight: 600, color: MUTED }}>Habits</div>
               {habits.length > 0 && (
