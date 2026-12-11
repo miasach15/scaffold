@@ -88,8 +88,8 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   const profileEverLoadedRef = useRef(false);
   const { profile, loading: profileLoading, updateProfile } = useProfile(userId);
   const { events, loading: eventsLoading, addEvents, updateEvent, removeEvent, renameCategoryEverywhere: renameCategoryInEvents } = useEvents(userId);
-  const { tasks, loading: tasksLoading, addTask, setTaskDone: setTaskDoneRaw, setTaskCategory, renameTask, setTaskDate, setTaskStart, setTaskDuration, setTaskNotes, toggleCheckedStep, setTaskCheckedSteps, removeTask, restoreTasks, removeTasksByEduId, rescheduleTask, reorderTasks, renameCategoryEverywhere: renameCategoryInTasks, setGroupDueDate } = useTasks(userId);
-  const { goals, loading: goalsLoading, addGoal, removeGoal, renameGoal, setGoalCategory, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, reorderGoalChips, setActionDone, removeAction, renameAction, setActionDueDate, renameCategoryEverywhere: renameCategoryInGoals } = useGoals(userId, tasks, events);
+  const { tasks, loading: tasksLoading, addTask, setTaskDone: setTaskDoneRaw, setTaskCategory, renameTask, setTaskDate, setTaskStart, setTaskDuration, setTaskNotes, toggleCheckedStep, setTaskCheckedSteps, removeTask, restoreTasks, removeTasksByEduId, rescheduleTask, setTaskOrder, renameCategoryEverywhere: renameCategoryInTasks, setGroupDueDate } = useTasks(userId);
+  const { goals, loading: goalsLoading, addGoal, removeGoal, renameGoal, setGoalCategory, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setGoalChipOrder, setActionDone, removeAction, renameAction, setActionDueDate, renameCategoryEverywhere: renameCategoryInGoals } = useGoals(userId, tasks, events);
   const { habits, loading: habitsLoading, addHabit, addHabitsBulk, removeHabit, setDone: setHabitDone } = useHabits(userId);
   const { lists, addList, removeList, renameList, addItem: addListItem, setItemDone: setListItemDone, removeItem: removeListItem, renameItem: renameListItem } = useLists(userId);
   const { eduItems, loading: eduItemsLoading, addEduItems, setDone: setEduDoneRaw, removeItem: removeEduItemRaw, restoreItems: restoreEduItems, setScore: setEduScore, setGradeCategory: setEduGradeCategory, setItemWeight: setEduItemWeight, setDeadline: setEduDeadlineRaw, setFlexible: setEduFlexible, setSubject: setEduSubject } = useEduItems(userId);
@@ -766,20 +766,15 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   const goalActionChips = useMemo(() => dueChips.filter((c) => c.kind === "goal"), [dueChips]);
   const goalMilestoneChips = useMemo(() => dueChips.filter((c) => c.kind === "goal-milestone"), [dueChips]);
 
-  // Dashboard's drag persists real tasks via reorderTasks and goal chips via this —
-  // separate calls since they're different tables. `goalRowIds` are the "goal-<id>"
-  // synthetic ids DashboardView's own drag already tracks; this just strips the prefix
-  // and looks up which real table each one belongs to (an action vs. a milestone) before
-  // handing the plain {id, kind} list to reorderGoalChips.
-  const reorderDashboardGoalChips = (goalRowIds) => {
-    const items = goalRowIds
-      .map((rowId) => {
-        const realId = rowId.slice("goal-".length);
-        const chip = dueChips.find((c) => c.id === realId && (c.kind === "goal" || c.kind === "goal-milestone"));
-        return chip ? { id: realId, kind: chip.kind === "goal-milestone" ? "milestone" : "action" } : null;
-      })
-      .filter(Boolean);
-    if (items.length > 0) reorderGoalChips(items);
+  // Dashboard's drag persists a real task via setTaskOrder and a goal chip via this —
+  // separate calls since they're different tables. `rowId` is the "goal-<id>" synthetic
+  // id DashboardView's own drag already tracks; this just strips the prefix and looks up
+  // which real table it belongs to (an action vs. a milestone) before handing the plain
+  // id/kind to setGoalChipOrder.
+  const setDashboardGoalChipOrder = (rowId, orderIndex) => {
+    const realId = rowId.slice("goal-".length);
+    const chip = dueChips.find((c) => c.id === realId && (c.kind === "goal" || c.kind === "goal-milestone"));
+    if (chip) setGoalChipOrder(realId, chip.kind === "goal-milestone" ? "milestone" : "action", orderIndex);
   };
 
   const onChipClick = (chip) => {
@@ -1381,8 +1376,8 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             onStartFocus={openFocus}
             onAddTask={addTask}
             onPushTomorrow={pushTaskForward}
-            onReorderTasks={reorderTasks}
-            onReorderGoalChips={reorderDashboardGoalChips}
+            onReorderTasks={setTaskOrder}
+            onReorderGoalChips={setDashboardGoalChipOrder}
             onCheckOffStep={requestStepDone}
             onCheckOffNoteStep={requestNoteStepDone}
             autoOpenBrainDump={autoOpenBrainDump}

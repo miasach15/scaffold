@@ -5,7 +5,7 @@
 // (assignment work, then studying, then homework) only breaks a tie between two things
 // due the exact same day.
 import { describe, it, expect } from "vitest";
-import { compareTaskPriority, isStalePlainTask, isUrgentSoon, taskKindRank } from "./taskPriority";
+import { autoRank, compareTaskPriority, effectiveRank, isStalePlainTask, isUrgentSoon, pinnedRankBetween, taskKindRank } from "./taskPriority";
 
 const TODAY = "2026-10-16";
 
@@ -169,6 +169,67 @@ describe("compareTaskPriority", () => {
     ];
     const sorted = items.slice().sort((a, b) => compareTaskPriority(a, b, TODAY));
     expect(sorted.map((it) => it.id)).toEqual(["short", "long"]);
+  });
+
+  it("a goal action/milestone always trails a real task, even one due later — isGoalItem forces lowest kind, never urgent", () => {
+    const items = [
+      { id: "goal", title: "Tighten curriculum outline", date: TODAY, isGoalItem: true },
+      { id: "task", title: "Finish: Worksheet", date: "2026-11-01" },
+    ];
+    const sorted = items.slice().sort((a, b) => compareTaskPriority(a, b, TODAY));
+    expect(sorted.map((it) => it.id)).toEqual(["task", "goal"]);
+  });
+
+  it("a manually dragged goal action interleaves with real tasks on the same number line, same as a dragged task would", () => {
+    const items = [
+      { id: "draggedGoal", title: "make first five posts", date: "2026-11-01", isGoalItem: true, orderIndex: autoRank({ title: "Finish: math hw", date: "2026-10-17" }, TODAY) - 1, orderSetDate: TODAY },
+      { id: "urgentTask", title: "Finish: math hw", date: "2026-10-17" },
+    ];
+    const sorted = items.slice().sort((a, b) => compareTaskPriority(a, b, TODAY));
+    expect(sorted.map((it) => it.id)).toEqual(["draggedGoal", "urgentTask"]);
+  });
+});
+
+describe("pinnedRankBetween/effectiveRank — a single dragged item slots in without touching its neighbors", () => {
+  it("lands exactly between two existing ranks", () => {
+    expect(pinnedRankBetween(100, 200)).toBe(150);
+  });
+
+  it("lands before everything when dropped at the very top (no previous neighbor)", () => {
+    expect(pinnedRankBetween(null, 100)).toBeLessThan(100);
+  });
+
+  it("lands after everything when dropped at the very bottom (no next neighbor)", () => {
+    expect(pinnedRankBetween(100, null)).toBeGreaterThan(100);
+  });
+
+  it("never collides with either neighbor, even when they're adjacent integers with no room to bisect", () => {
+    const rank = pinnedRankBetween(100, 101);
+    expect(rank).not.toBe(100);
+    expect(rank).not.toBe(101);
+  });
+
+  it("a brand-new, never-dragged item always reads its plain autoRank", () => {
+    const item = { title: "Finish: math hw", date: "2026-10-17" };
+    expect(effectiveRank(item, TODAY)).toBe(autoRank(item, TODAY));
+  });
+
+  it("a fresh drag reads its pinned orderIndex instead of autoRank", () => {
+    const item = { title: "Finish: math hw", date: "2026-10-17", orderIndex: 42, orderSetDate: TODAY };
+    expect(effectiveRank(item, TODAY)).toBe(42);
+  });
+
+  it("a brand-new item inserted next to an already-pinned one lands exactly where it should by due date — the whole point of sharing one number line", () => {
+    // Earlier today, something got dragged to sit between two real, date-sorted
+    // neighbors (its pinned rank computed the exact same way the app itself would).
+    const before = { title: "Study: Bio test", date: "2026-10-20" };
+    const after = { title: "Finish: Worksheet", date: "2026-11-10" };
+    const dragged = { id: "dragged", title: "Buy poster board", date: "2026-12-01", orderIndex: pinnedRankBetween(autoRank(before, TODAY), autoRank(after, TODAY)), orderSetDate: TODAY };
+    // A brand-new item due squarely before that pinned spot, never touched by any drag,
+    // should still land ahead of it — purely because both live on the same number line.
+    const brandNew = { id: "new", title: "Study: Chem test", date: "2026-10-25" };
+    const sorted = [dragged, brandNew].sort((x, y) => compareTaskPriority(x, y, TODAY));
+    expect(sorted.map((it) => it.id)).toEqual(["new", "dragged"]);
   });
 });
 

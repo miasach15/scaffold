@@ -31,43 +31,78 @@ export function isUrgentSoon(dateISO, todayISO) {
   return dateISO <= toISO(addDays(new Date(todayISO + "T00:00:00"), 1));
 }
 
+// Packs the automatic sort order (goal-vs-task tier, then urgent-tier, then due date,
+// then kind, then duration) into ONE integer, so a manually-dragged item's pinned
+// position (see pinnedRankBetween below) lives on the exact same number line as
+// everything that's still auto-sorted — that's what lets a brand-new item (never
+// dragged) slot in correctly relative to old pinned ones, and what lets a drag
+// interleave with auto-sorted items instead of only ever floating above or below ALL of
+// them as a block. Goal actions/milestones always trail every real task (same as before
+// — they're real work, but less urgent than today's actual to-do list by nature,
+// regardless of how soon they're due), encoded as the OUTERMOST, most dominant tier so
+// nothing below it (urgency, date, kind) can ever let a goal item outrank a real task.
+const GOAL_MULT = 1000000000;
+const URGENT_MULT = 500000000;
+const DAY_MULT = 20000;
+const KIND_MULT = 2500;
+const DAY_OFFSET = 4000; // keeps the (today-relative, possibly negative) day count non-negative before multiplying
+const NO_DATE_DAYS = 9999; // sentinel: sorts after any realistic real date
+
+function daysFromToday(dateISO, todayISO) {
+  if (!dateISO) return NO_DATE_DAYS;
+  return Math.round((new Date(`${dateISO}T00:00:00`) - new Date(`${todayISO}T00:00:00`)) / 86400000);
+}
+
+export function autoRank(item, todayISO) {
+  const d = item.sortDate || item.date || null;
+  const goalTier = item.isGoalItem ? 1 : 0;
+  const urgent = isUrgentSoon(d, todayISO) ? 0 : 1;
+  const days = Math.max(0, daysFromToday(d, todayISO) + DAY_OFFSET);
+  const kind = taskKindRank(item);
+  const duration = Math.min(2000, Math.max(0, item.duration ?? 30));
+  return goalTier * GOAL_MULT + urgent * URGENT_MULT + days * DAY_MULT + kind * KIND_MULT + duration;
+}
+
+// A dragged item's position only ever comes from THIS — called once, at drop time, with
+// the effective ranks (see effectiveRank below) of whichever two items it landed between
+// — never recomputed from a whole-list stamp. That's deliberate: only the ONE item that
+// actually got dragged needs a persisted position; its neighbors' own relative order
+// never changed, so they're left exactly as they were (nothing else to write, and
+// nothing else gets "frozen" by someone else's drag).
+export function pinnedRankBetween(prevRank, nextRank) {
+  if (prevRank == null && nextRank == null) return 0;
+  if (prevRank == null) return nextRank - 1000;
+  if (nextRank == null) return prevRank + 1000;
+  const mid = Math.round((prevRank + nextRank) / 2);
+  if (mid > prevRank && mid < nextRank) return mid;
+  // Neighbors are adjacent (or equal) integers — no room to land strictly between them.
+  // Nudging backward never collides with either (prevRank - 1 can never equal nextRank,
+  // which sits at or past prevRank + 1), which matters more here than landing on a
+  // mathematically perfect midpoint that doesn't exist.
+  return prevRank - 1;
+}
+
+// A fresh drag from earlier today (orderSetDate === todayISO) always reads as its own
+// pinned orderIndex; anything else — never dragged, or a stale drag from a previous day
+// — falls back to autoRank. Exported so callers that need to compute a NEW pin (the
+// dragged item's two final neighbors, at drop time) can read each neighbor's current
+// effective position the exact same way the sort itself does.
+export function effectiveRank(item, todayISO) {
+  const fresh = item.orderIndex != null && item.orderSetDate === todayISO;
+  return fresh ? item.orderIndex : autoRank(item, todayISO);
+}
+
 // The one shared ordering every "what's on my plate" list (Dashboard's Anytime today,
 // Tasks' Today glance, Tasks' Upcoming list) sorts by, so a manual drag read on one page
 // lands in the same place on the others. Expects each item to carry `date` (or
 // `sortDate`, when the day it's scheduled differs from the day it's actually due),
 // `duration`, and whatever taskKindRank above needs (`title`/`groupId`/`eduType`) — plus,
-// for a manually dragged item, `orderIndex`/`orderSetDate`. A fresh drag from earlier
-// today wins outright over everything else, including urgency — full manual control was
-// an explicit, deliberate choice (confirmed directly) over protecting urgent items from
-// ever being dragged below something else, so there's no exception left for that here.
-// Short of a fresh drag: urgent (due today/tomorrow/overdue) before anything else, then
-// by due date, then — only once dates actually tie — assignments before tests before
-// homework, then by duration (the quicker thing first). Date still outranks kind on its
-// own: a test due in two days never jumps ahead of homework due sooner just for being a
-// test.
+// for a manually dragged item, `orderIndex`/`orderSetDate`. Just a plain numeric
+// comparison now — all the actual ordering logic (urgency, date, kind, duration, and
+// where a drag fits among all of that) lives in effectiveRank/autoRank/
+// pinnedRankBetween above, on one shared number line.
 export function compareTaskPriority(a, b, todayISO) {
-  const aFresh = a.orderIndex != null && a.orderSetDate === todayISO;
-  const bFresh = b.orderIndex != null && b.orderSetDate === todayISO;
-  if (aFresh && bFresh) return a.orderIndex - b.orderIndex;
-  if (aFresh) return -1;
-  if (bFresh) return 1;
-
-  const ad = a.sortDate || a.date || null;
-  const bd = b.sortDate || b.date || null;
-  const aUrgent = isUrgentSoon(ad, todayISO);
-  const bUrgent = isUrgentSoon(bd, todayISO);
-  if (aUrgent !== bUrgent) return aUrgent ? -1 : 1;
-
-  if (ad !== bd) {
-    if (!ad) return 1;
-    if (!bd) return -1;
-    return ad.localeCompare(bd);
-  }
-
-  const rankDiff = taskKindRank(a) - taskKindRank(b);
-  if (rankDiff !== 0) return rankDiff;
-
-  return (a.duration ?? 30) - (b.duration ?? 30);
+  return effectiveRank(a, todayISO) - effectiveRank(b, todayISO);
 }
 
 // How many of this specific assignment's/project's own work sessions have already come

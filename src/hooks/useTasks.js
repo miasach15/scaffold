@@ -78,7 +78,7 @@ export function useTasks(userId) {
   // a task gets checked off (nothing real to record), so it's never overwritten with a
   // guess.
   // Finishing a task drops it out of Dashboard's drag-orderable "Anytime today" list —
-  // its old orderIndex/orderSetDate (see reorderTasks below) only ever described its spot
+  // its old orderIndex/orderSetDate (see setTaskOrder below) only ever described its spot
   // among THAT day's visible set. Leaving it in place meant un-checking a task later
   // brought back a now-meaningless index that could collide with whatever the remaining
   // tasks had since been reordered to, scrambling the whole list's order the instant one
@@ -194,19 +194,17 @@ export function useTasks(userId) {
     if (error) reportSaveError();
   }, []);
 
-  // Persists a manual order for whatever set of tasks is currently on screen (e.g.
-  // Dashboard's "Anytime today" list) — same order_index pattern goal_actions already
-  // uses. Takes the FULL list of ids in their new order (not a single move + direction)
-  // since the "scope" to reorder within is computed client-side (today's visible tasks),
-  // not a stored grouping like a milestone_id — simplest to just write sequential indexes
-  // for the whole visible set on every move, same as moveAction's own reindex-everything
-  // behavior after a single swap.
-  const reorderTasks = useCallback(async (orderedIds) => {
+  // Persists a manual position for the ONE task that actually got dragged on
+  // Dashboard's "Anytime today" — `orderIndex` is already computed by the caller (see
+  // taskPriority.js's pinnedRankBetween) as a value that lands it exactly between its
+  // two final neighbors, whatever those happen to be (another pinned item, or just an
+  // ordinary due-date-sorted one). Nothing else gets touched — the neighbors' own
+  // relative order never changed, so there's nothing else worth writing.
+  const setTaskOrder = useCallback(async (id, orderIndex) => {
     const today = toISO(new Date());
-    const orderMap = new Map(orderedIds.map((id, i) => [id, i]));
-    setTasks((ts) => ts.map((t) => (orderMap.has(t.id) ? { ...t, orderIndex: orderMap.get(t.id), orderSetDate: today } : t)));
-    const results = await Promise.all(orderedIds.map((id, i) => supabase.from("tasks").update({ order_index: i, order_set_date: today }).eq("id", id)));
-    if (results.some((r) => r.error)) reportSaveError();
+    setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, orderIndex, orderSetDate: today } : t)));
+    const { error } = await supabase.from("tasks").update({ order_index: orderIndex, order_set_date: today }).eq("id", id);
+    if (error) reportSaveError();
   }, []);
 
   const removeTask = useCallback(async (id) => {
@@ -275,5 +273,5 @@ export function useTasks(userId) {
     if (error) reportSaveError();
   }, [userId]);
 
-  return { tasks, loading, addTask, setTaskDone, setTaskCategory, renameTask, setTaskDate, setTaskStart, setTaskDuration, setTaskNotes, toggleCheckedStep, setTaskCheckedSteps, removeTask, restoreTasks, removeTasksByEduId, rescheduleTask, reorderTasks, renameCategoryEverywhere, setGroupDueDate };
+  return { tasks, loading, addTask, setTaskDone, setTaskCategory, renameTask, setTaskDate, setTaskStart, setTaskDuration, setTaskNotes, toggleCheckedStep, setTaskCheckedSteps, removeTask, restoreTasks, removeTasksByEduId, rescheduleTask, setTaskOrder, renameCategoryEverywhere, setGroupDueDate };
 }

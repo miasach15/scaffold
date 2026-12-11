@@ -9,7 +9,7 @@ import { ghostBtn, primaryBtn } from "../../lib/styles";
 // dv-hero) — the hierarchy reads as "this section is the point," everything else flat.
 const flatSection = { background: "transparent", border: "none", borderRadius: 0, boxShadow: "none" };
 import { addDays, currentStreak as habitStreak, decimalToTimeLabel, defaultLeadDays, formatDuration, formatShortDate, pad, toISO } from "../../lib/dateHelpers";
-import { compareTaskPriority, isStalePlainTask, staleSessionCount, STALE_SESSION_THRESHOLD } from "../../lib/taskPriority";
+import { compareTaskPriority, effectiveRank, isStalePlainTask, pinnedRankBetween, staleSessionCount, STALE_SESSION_THRESHOLD } from "../../lib/taskPriority";
 import UrgencyBadge from "../shared/UrgencyBadge";
 import Checkbox from "../shared/Checkbox";
 import { EmptyState } from "../shared/Misc";
@@ -99,6 +99,11 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   onReorderTasksRef.current = onReorderTasks;
   const onReorderGoalChipsRef = useRef(onReorderGoalChips);
   onReorderGoalChipsRef.current = onReorderGoalChips;
+  // handleUp (set up once, below) needs each item's full data and today's date to
+  // compute the dropped item's new pinned rank — refs so it always reads the latest
+  // render's values instead of whatever was captured when the effect first ran.
+  const untimedByIdRef = useRef(new Map());
+  const todayISORef = useRef(null);
 
   useEffect(() => {
     const handleMove = (e) => {
@@ -145,14 +150,25 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
       dragRef.current = null;
       setDraggingId(null);
       setLiveOrder(null);
+      if (!cur) return;
+      // Only the ONE item that actually got dragged needs a persisted position — its
+      // neighbors' own relative order never changed, so nothing else gets touched (see
+      // pinnedRankBetween in taskPriority.js). Its new rank is computed from whichever
+      // two items it landed between in THIS gesture's final order, whatever those
+      // happen to be (auto-sorted, or pinned from an earlier drag of their own).
+      const idx = cur.order.indexOf(cur.id);
+      const byId = untimedByIdRef.current;
+      const prevItem = idx > 0 ? byId.get(cur.order[idx - 1]) : null;
+      const nextItem = idx < cur.order.length - 1 ? byId.get(cur.order[idx + 1]) : null;
+      const today = todayISORef.current;
+      const prevRank = prevItem ? effectiveRank(prevItem, today) : null;
+      const nextRank = nextItem ? effectiveRank(nextItem, today) : null;
+      const newRank = pinnedRankBetween(prevRank, nextRank);
       // Goal rows (synthetic "goal-" ids) ride along in the SAME drag for visual
       // positioning, but they aren't real tasks — they persist through a separate call
-      // (different underlying tables; see App.jsx's reorderDashboardGoalChips), so the
-      // one combined drag order gets split back into its two halves here.
-      if (cur) {
-        onReorderTasksRef.current?.(cur.order.filter((id) => !String(id).startsWith("goal-")));
-        onReorderGoalChipsRef.current?.(cur.order.filter((id) => String(id).startsWith("goal-")));
-      }
+      // (a different underlying table; see App.jsx's setDashboardGoalChipOrder).
+      if (String(cur.id).startsWith("goal-")) onReorderGoalChipsRef.current?.(cur.id, newRank);
+      else onReorderTasksRef.current?.(cur.id, newRank);
     };
     window.addEventListener("pointermove", handleMove);
     window.addEventListener("pointerup", handleUp);
@@ -219,12 +235,11 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   // Folded into "Anytime today" as plain rows (not a separate labeled section) — same
   // synthetic-item trick TodaySection already uses to merge goal chips into its own
   // unified list. `goalKind` distinguishes the two for the checkbox handler below; a
-  // "goal-" id prefix is also how the drag-persist split (see handleUp) knows to route
-  // these through onReorderGoalChips instead of onReorderTasks. Sorted the same way the
-  // main task list is (compareTaskPriority) — milestones and actions from different goals
-  // can freely mix order with each other this way, including via a manual drag, since
-  // each chip carries its own dashboardOrderIndex/dashboardOrderSetDate as orderIndex/
-  // orderSetDate (a separate column from moveAction's own order_index — see useGoals.js).
+  // "goal-" id prefix is also how handleUp knows which table a drag on one of these
+  // needs to write to. `isGoalItem` is what autoRank reads to keep these trailing every
+  // real task regardless of due date; orderIndex/orderSetDate is a dashboard-only pin
+  // (a separate column from moveAction's own order_index — see useGoals.js), on the
+  // exact same number line as every task's own pin.
   const goalUntimedItems = [
     ...dueGoalMilestones.map((c) => ({ id: `goal-${c.id}`, title: c.title, date: c.date, duration: null, notes: null, category: c.category, isGoalItem: true, goalKind: "milestone", goalChip: c, orderIndex: c.dashboardOrderIndex, orderSetDate: c.dashboardOrderSetDate })),
     // `c.date` is the work-window-open day (can be earlier than the real due date for
@@ -232,7 +247,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
     // App.jsx's dueChips), so it never claims "Carried over"/"Due X" against a day that
     // isn't actually the action's deadline.
     ...dueGoalActions.map((c) => ({ id: `goal-${c.id}`, title: c.title, date: c.date, dueDate: c.dueDate, duration: null, notes: null, category: c.category, isGoalItem: true, goalKind: "action", goalChip: c, orderIndex: c.dashboardOrderIndex, orderSetDate: c.dashboardOrderSetDate })),
-  ].sort((a, b) => compareTaskPriority(a, b, todayISO));
+  ];
 
   // Tasks always come first and are ordered by how urgent they are — a timed task is
   // more pressing the sooner today it's due, so those sort by start time ascending;
@@ -309,22 +324,16 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
     ...tasks.filter((t) => !t.done && !t.groupId && !t.eduId && !t.isRecurring && t.date && t.date !== todayISO),
     ...groupItems,
     ...eduSessionItems,
-    // A manually dragged order wins outright, regardless of which of these is due
-    // sooner — dragging is how you say "I want to do this one first," not just a way
-    // to break ties between two things due the same day. But that override only holds
-    // for TODAY's own drag (orderSetDate === todayISO) — otherwise a single drag from a
-    // week ago would keep outranking everything by due date forever, including a
-    // brand-new task that's due today and has never been touched. Short of a drag,
-    // compareTaskPriority (src/lib/taskPriority.js) is the same ordering Tasks' Today
-    // glance and Upcoming list also sort by — due date always wins first (urgent tier,
-    // then soonest due date), with kind (assignment work, then studying, then homework)
-    // only breaking a tie between two things due the exact same day.
+    // Goal items are folded in here too, not appended after a separate sort — autoRank
+    // (src/lib/taskPriority.js) already encodes "goal items always trail every real
+    // task, regardless of how soon they're due" as its own dominant tier, so one shared
+    // sort handles everything: a manually dragged item (today's own drag only — see
+    // pinnedRankBetween) lands exactly where it was dropped, interleaved with whatever
+    // wasn't dragged; short of that, due date always wins first (urgent tier, then
+    // soonest due date), with kind (assignment work, then studying, then homework) only
+    // breaking a tie between two things due the exact same day.
+    ...goalUntimedItems,
   ].sort((a, b) => compareTaskPriority(a, b, todayISO));
-  // Goal items always trail behind every real task, regardless of how soon they're due —
-  // they're real work, but less urgent than today's actual to-do list by nature, so they
-  // never jump ahead of a task due later just because the goal action happens to be due
-  // today. Appended after the sort rather than folded into it.
-  todaysUntimed.push(...goalUntimedItems);
   const todaysEvents = events.filter((e) => e.date === todayISO && e.start != null).sort((a, b) => a.start - b.start);
 
   // "Do you have enough time today?" — free time left before the day's over, minus
@@ -377,6 +386,8 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   // still how you change what starts right now.
   const baseUntimedOrder = todaysUntimed;
   const untimedById = new Map(todaysUntimed.map((t) => [t.id, t]));
+  untimedByIdRef.current = untimedById;
+  todayISORef.current = todayISO;
   const displayUntimed = liveOrder ? liveOrder.map((id) => untimedById.get(id)).filter(Boolean) : baseUntimedOrder;
   // The same task the top "Anytime today" row highlights — the Focus Session widget
   // below is tied to this one task, same as that row's own Start button. A goal item

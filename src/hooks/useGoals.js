@@ -402,32 +402,27 @@ export function useGoals(userId, tasks, events) {
   // Dashboard's own free-form drag — unlike moveAction above, this spans actions AND
   // milestones from DIFFERENT goals at once (whatever's currently showing as "Anytime
   // today" there), so it writes the separate dashboard_order_index/dashboard_order_set_date
-  // columns instead of order_index. `items` is every dragged chip's {id, kind} in its
-  // final order; dashboardOrderSetDate === today is what lets a fresh drag win outright
-  // for the day (same "today's own drag" rule tasks.orderIndex/orderSetDate already use —
-  // see taskPriority.js) without a stale drag from last week staying pinned forever.
-  const reorderGoalChips = useCallback(async (items) => {
-    if (!items || items.length === 0) return;
+  // columns instead of order_index. Only the ONE chip that actually got dragged gets a
+  // write — `orderIndex` is already computed by the caller (see taskPriority.js's
+  // pinnedRankBetween) to land it exactly between its two final neighbors, whichever
+  // those are. dashboardOrderSetDate === today is what lets a fresh drag win (same
+  // "today's own drag" rule tasks.orderIndex/orderSetDate already use) without a stale
+  // drag from last week staying pinned forever.
+  const setGoalChipOrder = useCallback(async (id, kind, orderIndex) => {
     const today = toISO(new Date());
-    const orderByKind = { action: new Map(), milestone: new Map() };
-    items.forEach((it, i) => orderByKind[it.kind]?.set(it.id, i));
-
     setGoals((gs) => gs.map((g) => ({
       ...g,
-      milestones: g.milestones.map((m) => ({
-        ...m,
-        ...(orderByKind.milestone.has(m.id) ? { dashboardOrderIndex: orderByKind.milestone.get(m.id), dashboardOrderSetDate: today } : {}),
-        actions: m.actions.map((a) => (orderByKind.action.has(a.id) ? { ...a, dashboardOrderIndex: orderByKind.action.get(a.id), dashboardOrderSetDate: today } : a)),
-      })),
+      milestones: g.milestones.map((m) => {
+        if (kind === "milestone" && m.id === id) return { ...m, dashboardOrderIndex: orderIndex, dashboardOrderSetDate: today };
+        if (kind !== "action") return m;
+        return { ...m, actions: m.actions.map((a) => (a.id === id ? { ...a, dashboardOrderIndex: orderIndex, dashboardOrderSetDate: today } : a)) };
+      }),
     })));
 
-    const results = await Promise.all(items.map((it, i) =>
-      supabase.from(it.kind === "milestone" ? "milestones" : "goal_actions")
-        .update({ dashboard_order_index: i, dashboard_order_set_date: today })
-        .eq("id", it.id)
-    ));
-    const firstError = results.find((r) => r.error)?.error;
-    if (firstError) fail("reorderGoalChips", firstError);
+    const { error } = await supabase.from(kind === "milestone" ? "milestones" : "goal_actions")
+      .update({ dashboard_order_index: orderIndex, dashboard_order_set_date: today })
+      .eq("id", id);
+    if (error) fail("setGoalChipOrder", error);
   }, []);
 
   const setActionDone = useCallback(async (goalId, milestoneId, actionId, done) => {
@@ -564,5 +559,5 @@ export function useGoals(userId, tasks, events) {
     if (error) fail("renameCategoryEverywhere", error);
   }, [userId]);
 
-  return { goals, loading, addGoal, removeGoal, renameGoal, setGoalCategory, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, reorderGoalChips, setActionDone, removeAction, renameAction, setActionDueDate, redistributeActionDates, renameCategoryEverywhere };
+  return { goals, loading, addGoal, removeGoal, renameGoal, setGoalCategory, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setGoalChipOrder, setActionDone, removeAction, renameAction, setActionDueDate, redistributeActionDates, renameCategoryEverywhere };
 }
