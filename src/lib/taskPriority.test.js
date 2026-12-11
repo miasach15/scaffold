@@ -110,7 +110,7 @@ describe("compareTaskPriority", () => {
 
   it("a manual drag wins outright even over something urgent — full manual control, no exceptions", () => {
     const items = [
-      { id: "dragged", title: "Buy poster board", date: "2026-11-01", orderIndex: 0, orderSetDate: TODAY },
+      { id: "dragged", title: "Buy poster board", date: "2026-11-01", orderIndex: 50000, orderSetDate: TODAY },
       { id: "urgent", title: "Study: Bio test", date: TODAY },
     ];
     const sorted = items.slice().sort((a, b) => compareTaskPriority(a, b, TODAY));
@@ -120,7 +120,7 @@ describe("compareTaskPriority", () => {
   it("a manual drag from earlier today wins outright over kind, among items that are equally not urgent", () => {
     const items = [
       { id: "farStudy", title: "Study: Bio test", date: "2026-11-01" },
-      { id: "dragged", title: "Buy poster board", date: "2026-11-01", orderIndex: 0, orderSetDate: TODAY },
+      { id: "dragged", title: "Buy poster board", date: "2026-11-01", orderIndex: 50000, orderSetDate: TODAY },
     ];
     const sorted = items.slice().sort((a, b) => compareTaskPriority(a, b, TODAY));
     expect(sorted.map((it) => it.id)).toEqual(["dragged", "farStudy"]);
@@ -129,7 +129,7 @@ describe("compareTaskPriority", () => {
   it("a manual drag still wins outright when both items ARE urgent (reordering today's own urgent items)", () => {
     const items = [
       { id: "urgent1", title: "Study: Bio test", date: TODAY },
-      { id: "dragged", title: "Finish: Worksheet", date: TODAY, orderIndex: 0, orderSetDate: TODAY },
+      { id: "dragged", title: "Finish: Worksheet", date: TODAY, orderIndex: 50000, orderSetDate: TODAY },
     ];
     const sorted = items.slice().sort((a, b) => compareTaskPriority(a, b, TODAY));
     expect(sorted.map((it) => it.id)).toEqual(["dragged", "urgent1"]);
@@ -138,7 +138,7 @@ describe("compareTaskPriority", () => {
   it("a manual drag wins across different due dates and urgency tiers alike — reordering today's list is a real feature, not just a same-day tiebreaker", () => {
     const items = [
       { id: "dueToday", title: "Study: Bio test", date: TODAY },
-      { id: "draggedDueTomorrow", title: "Finish: Worksheet", date: "2026-10-17", orderIndex: 0, orderSetDate: TODAY },
+      { id: "draggedDueTomorrow", title: "Finish: Worksheet", date: "2026-10-17", orderIndex: 50000, orderSetDate: TODAY },
     ];
     const sorted = items.slice().sort((a, b) => compareTaskPriority(a, b, TODAY));
     expect(sorted.map((it) => it.id)).toEqual(["draggedDueTomorrow", "dueToday"]);
@@ -146,7 +146,7 @@ describe("compareTaskPriority", () => {
 
   it("a manual drag wins even when one item is urgent and the other is due weeks out", () => {
     const items = [
-      { id: "notUrgentButDragged", title: "Study: in class english", date: "2026-11-01", orderIndex: 0, orderSetDate: TODAY },
+      { id: "notUrgentButDragged", title: "Study: in class english", date: "2026-11-01", orderIndex: 50000, orderSetDate: TODAY },
       { id: "urgentDueTomorrow", title: "Finish: math hw", date: "2026-10-17" },
     ];
     const sorted = items.slice().sort((a, b) => compareTaskPriority(a, b, TODAY));
@@ -215,8 +215,13 @@ describe("pinnedRankBetween/effectiveRank — a single dragged item slots in wit
   });
 
   it("a fresh drag reads its pinned orderIndex instead of autoRank", () => {
-    const item = { title: "Finish: math hw", date: "2026-10-17", orderIndex: 42, orderSetDate: TODAY };
-    expect(effectiveRank(item, TODAY)).toBe(42);
+    const item = { title: "Finish: math hw", date: "2026-10-17", orderIndex: 123456789, orderSetDate: TODAY };
+    expect(effectiveRank(item, TODAY)).toBe(123456789);
+  });
+
+  it("ignores a suspiciously small orderIndex even on today's date — leftover data from before pinned ranks existed, not a real pin", () => {
+    const item = { title: "Finish: math hw", date: "2026-10-17", orderIndex: 3, orderSetDate: TODAY };
+    expect(effectiveRank(item, TODAY)).toBe(autoRank(item, TODAY));
   });
 
   it("a brand-new item inserted next to an already-pinned one lands exactly where it should by due date — the whole point of sharing one number line", () => {

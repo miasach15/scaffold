@@ -82,13 +82,25 @@ export function pinnedRankBetween(prevRank, nextRank) {
   return prevRank - 1;
 }
 
-// A fresh drag from earlier today (orderSetDate === todayISO) always reads as its own
-// pinned orderIndex; anything else — never dragged, or a stale drag from a previous day
-// — falls back to autoRank. Exported so callers that need to compute a NEW pin (the
-// dragged item's two final neighbors, at drop time) can read each neighbor's current
-// effective position the exact same way the sort itself does.
+// The OLD ordering scheme (before pinnedRankBetween existed) stamped a sequential 0, 1,
+// 2... onto every visible row on a single drag. Any orderIndex this small could only be
+// leftover data from that scheme — a REAL pin is always derived from autoRank (minimum
+// realistic value in the tens of millions), so it's never this small in practice. Without
+// this floor, old leftover stamps read as valid "today" pins forever (they'll never
+// naturally expire, since whoever last touched them may well have done it today),
+// completely overriding due-date order with whatever arbitrary sequence they were
+// stamped in — exactly what a leftover stamp from one of this feature's own earlier,
+// now-replaced implementations looked like in practice.
+const MIN_VALID_PIN = 10000;
+
+// A fresh drag from earlier today (orderSetDate === todayISO, orderIndex a real pin —
+// see MIN_VALID_PIN above) always reads as its own pinned orderIndex; anything else —
+// never dragged, a stale drag from a previous day, or leftover data from before this
+// scheme existed — falls back to autoRank. Exported so callers that need to compute a
+// NEW pin (the dragged item's two final neighbors, at drop time) can read each
+// neighbor's current effective position the exact same way the sort itself does.
 export function effectiveRank(item, todayISO) {
-  const fresh = item.orderIndex != null && item.orderSetDate === todayISO;
+  const fresh = item.orderIndex != null && Math.abs(item.orderIndex) >= MIN_VALID_PIN && item.orderSetDate === todayISO;
   return fresh ? item.orderIndex : autoRank(item, todayISO);
 }
 
