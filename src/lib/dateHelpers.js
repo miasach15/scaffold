@@ -404,7 +404,32 @@ export const distributeDatesByLoad = (startISO, endISO, count, existingTasks, ex
     offsets[busiestIdx] = bestOffset;
   }
 
-  // Order is preserved by construction now (the loop above never lets a swap cross a
+  // The loop above only ever moves something OFF a day that's busier than somewhere else
+  // — a day that's already quiet (load 0) never gets a second look, so on a wide-open
+  // calendar every item just sat wherever the even baseline spread first put it, which
+  // skews toward the END of the window (e.g. a single item's baseline IS the very last
+  // day). Finish with one pass pulling each item as early as it can go without landing on
+  // a day genuinely worse than the one it's already on, or passing the item before it —
+  // get it done sooner rather than later whenever an equally (or more) open day is free.
+  const poolSet = new Set(pool);
+  for (let i = 0; i < offsets.length; i++) {
+    const lowerBound = i > 0 ? offsets[i - 1] : -1;
+    const ownLoad = loadOf(offsets[i]);
+    let bestOffset = offsets[i];
+    let bestLoad = Infinity;
+    for (let o = lowerBound + 1; o < offsets[i]; o++) {
+      if (chosen.has(o) || !poolSet.has(o)) continue;
+      const l = loadOf(o);
+      if (l <= ownLoad && l < bestLoad) { bestLoad = l; bestOffset = o; }
+    }
+    if (bestOffset !== offsets[i]) {
+      chosen.delete(offsets[i]);
+      chosen.add(bestOffset);
+      offsets[i] = bestOffset;
+    }
+  }
+
+  // Order is preserved by construction now (neither loop above ever lets a swap cross a
   // neighbor), so this sort is a no-op in practice — kept only as a defensive guarantee.
   return offsets.slice().sort((a, b) => a - b).map((o) => toISO(addDays(start, o)));
 };
