@@ -9,6 +9,11 @@ const fromRow = (row) => ({
   id: row.id,
   title: row.title,
   date: row.date,
+  // A plain task's real deadline, separate from `date` (the day it's currently
+  // scheduled/shown on) — same split groupId tasks have via groupDueDate. Carrying a
+  // task forward (push-to-tomorrow, the automatic rebalancer) only ever moves `date`;
+  // this stays put so the due-date badge never silently drifts along with it.
+  dueDate: row.due_date || null,
   start: row.start === null ? null : Number(row.start),
   duration: row.duration === null ? null : Number(row.duration),
   done: row.done,
@@ -53,6 +58,9 @@ export function useTasks(userId) {
         user_id: userId,
         title,
         date,
+        // See fromRow above — a brand-new task's due date starts out equal to the day
+        // it's scheduled on; only carrying it forward later lets the two diverge.
+        due_date: date,
         start,
         duration,
         done: false,
@@ -110,9 +118,23 @@ export function useTasks(userId) {
     if (error) reportSaveError();
   }, []);
 
+  // Only ever moves which day a task is scheduled/shown on — never its due date. Used
+  // by carry-forward paths (Dashboard's push-to-tomorrow arrow, the automatic overload
+  // rebalancer): those mean "I'll get to this a different day," not "the deadline moved."
   const setTaskDate = useCallback(async (id, date) => {
     setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, date: date || null } : t)));
     const { error } = await supabase.from("tasks").update({ date: date || null }).eq("id", id);
+    if (error) reportSaveError();
+  }, []);
+
+  // A genuine re-date — the student themselves picking a new date (Tasks' own date
+  // editor, or "Move to today" on an overdue task) — moves BOTH the scheduled day and
+  // the due date together, unlike setTaskDate above. This is a deliberate "this is due
+  // this day now" decision, not a carry-forward nudge, so there's no old due date left
+  // worth preserving once they've actively chosen a new one.
+  const setTaskDueDate = useCallback(async (id, date) => {
+    setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, date: date || null, dueDate: date || null } : t)));
+    const { error } = await supabase.from("tasks").update({ date: date || null, due_date: date || null }).eq("id", id);
     if (error) reportSaveError();
   }, []);
 
@@ -273,5 +295,5 @@ export function useTasks(userId) {
     if (error) reportSaveError();
   }, [userId]);
 
-  return { tasks, loading, addTask, setTaskDone, setTaskCategory, renameTask, setTaskDate, setTaskStart, setTaskDuration, setTaskNotes, toggleCheckedStep, setTaskCheckedSteps, removeTask, restoreTasks, removeTasksByEduId, rescheduleTask, setTaskOrder, renameCategoryEverywhere, setGroupDueDate };
+  return { tasks, loading, addTask, setTaskDone, setTaskCategory, renameTask, setTaskDate, setTaskDueDate, setTaskStart, setTaskDuration, setTaskNotes, toggleCheckedStep, setTaskCheckedSteps, removeTask, restoreTasks, removeTasksByEduId, rescheduleTask, setTaskOrder, renameCategoryEverywhere, setGroupDueDate };
 }

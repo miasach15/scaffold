@@ -133,13 +133,13 @@ export default function TaskRow({ t, onToggleDone, onRemove, showDate, onOpenDet
         // row suddenly has an oversized date pill.
         <button
           onClick={() => setEditingDate(true)}
-          title={`${formatShortDate(t.date)}${t.start != null ? ` · ${decimalToTimeLabel(t.start)}` : ""} (click to change)`}
+          title={`${formatShortDate(t.dueDate ?? t.date)}${t.start != null ? ` · ${decimalToTimeLabel(t.start)}` : ""} (click to change)`}
           style={{ background: "none", border: "none", padding: "0 4px", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: 44, minWidth: 44 }}
         >
           {t.done || overdue ? (
-            <span style={{ fontSize: 12, color: "#93A0AD" }}>{formatShortDate(t.date)}</span>
+            <span style={{ fontSize: 12, color: "#93A0AD" }}>{formatShortDate(t.dueDate ?? t.date)}</span>
           ) : (
-            <UrgencyBadge iso={t.date} done={t.done} leadDays={defaultLeadDays(t)} />
+            <UrgencyBadge iso={t.dueDate ?? t.date} done={t.done} leadDays={defaultLeadDays(t)} />
           )}
         </button>
       ) : showDate ? (

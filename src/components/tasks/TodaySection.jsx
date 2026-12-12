@@ -77,7 +77,7 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
   const taskItems = tasks
     .filter((t) => (!t.done || justDone.has(t.id)) && !t.groupId && !t.eduId && !isOverdueTask(t, todayISO) && (!t.date || defaultLeadDays(t) || t.date <= todayISO))
     .map((t) => ({
-      id: t.id, title: t.title, date: t.date, leadDays: defaultLeadDays(t), isGroup: false, focusId: t.id, done: t.done, duration: t.duration,
+      id: t.id, title: t.title, date: t.date, dueDate: t.dueDate, leadDays: defaultLeadDays(t), isGroup: false, focusId: t.id, done: t.done, duration: t.duration,
       orderIndex: t.orderIndex, orderSetDate: t.orderSetDate, createdAt: t.createdAt,
       category: t.category || "Personal",
       col: CATEGORY_COLORS[t.category || "Personal"] || CATEGORY_COLORS.Personal,
@@ -408,11 +408,11 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           {relevant.map((it) => {
-            // A goal action's `date` is the work-window-open day (can be earlier than
-            // its real due date for a multi-day action) — `dueDate` is the actual
-            // deadline, so every urgency/badge check below reads against that instead,
-            // the same fix Dashboard's own goal rows already got. Every other item kind
-            // has no separate dueDate, so this is just `it.date` for them, unchanged.
+            // A goal action's/plain task's `date` is the day it's currently scheduled/
+            // shown on (can drift from its real due date — a multi-day action's work
+            // window, or a task that's been carried forward) — `dueDate` is the actual
+            // deadline, so every urgency/badge check below reads against that instead.
+            // An item kind with no separate due-date concept just falls back to `it.date`.
             const badgeDate = it.dueDate ?? it.date;
             const overdue = badgeDate && badgeDate < todayISO;
             const dueToday = badgeDate === todayISO;

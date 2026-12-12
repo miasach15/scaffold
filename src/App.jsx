@@ -88,7 +88,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   const profileEverLoadedRef = useRef(false);
   const { profile, loading: profileLoading, updateProfile } = useProfile(userId);
   const { events, loading: eventsLoading, addEvents, updateEvent, removeEvent, renameCategoryEverywhere: renameCategoryInEvents } = useEvents(userId);
-  const { tasks, loading: tasksLoading, addTask, setTaskDone: setTaskDoneRaw, setTaskCategory, renameTask, setTaskDate, setTaskStart, setTaskDuration, setTaskNotes, toggleCheckedStep, setTaskCheckedSteps, removeTask, restoreTasks, removeTasksByEduId, rescheduleTask, setTaskOrder, renameCategoryEverywhere: renameCategoryInTasks, setGroupDueDate } = useTasks(userId);
+  const { tasks, loading: tasksLoading, addTask, setTaskDone: setTaskDoneRaw, setTaskCategory, renameTask, setTaskDate, setTaskDueDate, setTaskStart, setTaskDuration, setTaskNotes, toggleCheckedStep, setTaskCheckedSteps, removeTask, restoreTasks, removeTasksByEduId, rescheduleTask, setTaskOrder, renameCategoryEverywhere: renameCategoryInTasks, setGroupDueDate } = useTasks(userId);
   const { goals, loading: goalsLoading, addGoal, removeGoal, renameGoal, setGoalCategory, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setActionDone, removeAction, renameAction, setActionDueDate, renameCategoryEverywhere: renameCategoryInGoals } = useGoals(userId, tasks, events);
   const { habits, loading: habitsLoading, addHabit, addHabitsBulk, removeHabit, setDone: setHabitDone } = useHabits(userId);
   const { lists, addList, removeList, renameList, addItem: addListItem, setItemDone: setListItemDone, removeItem: removeListItem, renameItem: renameListItem } = useLists(userId);
@@ -284,8 +284,8 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   const manualTaskDatePins = useRef(new Map());
   const setTaskDateManual = useCallback((id, date) => {
     manualTaskDatePins.current.set(id, date);
-    return setTaskDate(id, date);
-  }, [setTaskDate]);
+    return setTaskDueDate(id, date);
+  }, [setTaskDueDate]);
   const runOverloadRebalance = useCallback(async () => {
     if (!profile) return;
     const dayHours = Math.max(0, (profile.whatnowWindowEnd ?? 21) - (profile.whatnowWindowStart ?? 9));
@@ -678,7 +678,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     // date on every single day it has a session/step scheduled, not just the day it's
     // actually due.
     visibleTasks.forEach((t) => {
-      if (t.date && t.start == null && !t.eduId && !t.groupId) chips.push({ id: t.id, kind: "task", title: t.title, date: t.date, done: t.done, category: t.category });
+      if (t.date && t.start == null && !t.eduId && !t.groupId) chips.push({ id: t.id, kind: "task", title: t.title, date: t.dueDate ?? t.date, done: t.done, category: t.category });
     });
     // One synthetic chip per "break it down" group, on its own overall due date — the
     // group's steps (above) are work days, not the deadline itself, so this is what
