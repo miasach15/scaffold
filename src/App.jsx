@@ -524,7 +524,10 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   // fact can't tell "moved by this completion" apart from "moved for some other reason
   // in between" the way just remembering where they actually were can.
   const [pendingShiftOps, setPendingShiftOps] = useState([]);
-  const stepDoneUndo = useUndoableDelete();
+  // Longer than the default 5s (see useUndoableDelete) — this undo can also be
+  // reversing a sibling step that just silently moved to a different day, which takes
+  // a moment to even notice before deciding whether to undo, unlike a plain delete.
+  const stepDoneUndo = useUndoableDelete(12);
   const requestStepDone = (id) => {
     const t = tasks.find((x) => x.id === id);
     if (!t) return;
@@ -534,7 +537,15 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     // earlier (see planEarlyCompletionShift). A plain task, or a step finished on/after
     // its own day, has nothing to shift.
     const shiftOps = planEarlyCompletionShift(tasks, id, toISO(new Date()));
-    if (shiftOps.length > 0) applyEarlyCompletionShift(shiftOps, setTaskDate);
+    if (shiftOps.length > 0) {
+      // Same protection a manual date edit gets (see setTaskDateManual/
+      // manualTaskDatePins) — without it, an Education session this just moved could
+      // immediately look "movable" to the overload rebalancer (it reruns on every task
+      // change, including this one) and get bumped off again before undo even has a
+      // chance to put it back where it started.
+      shiftOps.forEach((op) => manualTaskDatePins.current.set(op.taskId, op.toDate));
+      applyEarlyCompletionShift(shiftOps, setTaskDate);
+    }
     setPendingDoneStepId(id);
     setPendingShiftOps(shiftOps);
     stepDoneUndo.requestDelete(`"${t.title.length > 40 ? t.title.slice(0, 40) + "…" : t.title}" checked off`, () => {
@@ -546,6 +557,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     if (stepDoneUndo.undo() && pendingDoneStepId) {
       setTaskDone(pendingDoneStepId, false);
       if (pendingShiftOps.length > 0) {
+        pendingShiftOps.forEach((op) => manualTaskDatePins.current.set(op.taskId, op.fromDate));
         applyEarlyCompletionShift(pendingShiftOps.map((op) => ({ taskId: op.taskId, toDate: op.fromDate })), setTaskDate);
       }
       setPendingDoneStepId(null);
