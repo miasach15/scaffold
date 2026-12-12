@@ -47,3 +47,18 @@ describe("distributeDatesByLoad — front-loading onto an open calendar", () => 
     expect(dates).toEqual(["2026-09-10", "2026-09-11"]);
   });
 });
+
+describe("distributeDatesByLoad — maxDays is a target, not a hard ceiling", () => {
+  it("doesn't double up a day when there are more steps than the requested day count, but the wider window still has room", () => {
+    // 5 steps, "pick days" asked for only 4 — but the window (Sep 10-14, 5 days) has a
+    // 5th open day, so every step still gets its own day instead of two of them landing
+    // on the same one while that day sits unused.
+    const dates = distributeDatesByLoad("2026-09-10", "2026-09-14", 5, [], [], 4);
+    expect(new Set(dates).size).toBe(5);
+  });
+  it("still packs multiple steps per day once the whole window is genuinely too small, not just the requested day count", () => {
+    const dates = distributeDatesByLoad("2026-09-10", "2026-09-11", 4, [], [], 1);
+    expect(dates.every((d) => d === "2026-09-10" || d === "2026-09-11")).toBe(true);
+    expect(new Set(dates).size).toBeLessThan(4);
+  });
+});

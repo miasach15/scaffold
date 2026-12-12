@@ -332,12 +332,26 @@ export const distributeDatesByLoad = (startISO, endISO, count, existingTasks, ex
     const open = pool.filter((o) => !blockedDates.has(toISO(addDays(start, o))));
     if (open.length > 0) pool = open;
   }
+  // Everything eligible before maxDays trims it down to a requested day-count — kept
+  // around so a batch bigger than that requested count (count > maxDays) can still fall
+  // back to one day each instead of doubling up on the trimmed pool while a genuinely
+  // open day elsewhere in the window sits unused (see below).
+  const untrimmedPool = pool;
   if (maxDays && maxDays > 0 && maxDays < pool.length) {
     pool = pool
       .slice()
       .sort((a, b) => loadOf(a) - loadOf(b) || a - b)
       .slice(0, maxDays)
       .sort((a, b) => a - b);
+  }
+  // "Pick days" is a target, not a hard ceiling — honoring it exactly would otherwise
+  // force two steps onto the same day the moment there are more steps than the chosen
+  // day count, even when the wider window still has an untouched day free for the
+  // overflow. Widening back out to every eligible day only kicks in when it actually
+  // avoids a double-booking (count still fits); doubling up for real (more steps than
+  // days exist in the whole window, not just the trimmed pick) is unaffected below.
+  if (pool.length < untrimmedPool.length && count > pool.length && count <= untrimmedPool.length) {
+    pool = untrimmedPool;
   }
   const availableSlots = pool.length;
   // Normalized once — null when unused (or malformed) so every bit of math below reduces
