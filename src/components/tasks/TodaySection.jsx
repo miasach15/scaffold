@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { BORDER, FIELD_TINT, INK, TONE, serifFont } from "../../lib/constants";
-import { addDays, defaultLeadDays, formatShortDate, urgencyInfo, getLocalToday, isOverdueTask, sortOverdueOldestFirst, toISO } from "../../lib/dateHelpers";
+import { addDays, defaultLeadDays, formatShortDate, urgencyInfo, getLocalToday, inLeadWindow, isOverdueTask, sortOverdueOldestFirst, toISO } from "../../lib/dateHelpers";
 import { compareTaskPriority, isStalePlainTask, staleSessionCount, STALE_SESSION_THRESHOLD } from "../../lib/taskPriority";
 import { deleteBtn, inputStyle, noTypeDateProps } from "../../lib/styles";
 import Checkbox from "../shared/Checkbox";
@@ -74,8 +74,19 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
   // below — they need collapsing, not a flat row per session. Overdue plain tasks are
   // excluded here too — they're pulled into their own "From earlier" group below
   // instead of mixing into this list.
+  //
+  // A future-dated plain task only shows early within its own lead window — and once
+  // the carry-over arrow has explicitly pushed it forward (date no longer matches its
+  // frozen dueDate), the lead window stops applying entirely: the whole point of
+  // pushing it was "not today," so it waits for its new date to actually arrive
+  // instead of the automatic lead-window surfacing bringing it right back.
   const taskItems = tasks
-    .filter((t) => (!t.done || justDone.has(t.id)) && !t.groupId && !t.eduId && !isOverdueTask(t, todayISO) && (!t.date || defaultLeadDays(t) || t.date <= todayISO))
+    .filter((t) => {
+      if ((t.done && !justDone.has(t.id)) || t.groupId || t.eduId || isOverdueTask(t, todayISO)) return false;
+      if (!t.date || t.date === todayISO) return true;
+      if (t.dueDate && t.date !== t.dueDate) return false;
+      return inLeadWindow(t.dueDate ?? t.date, defaultLeadDays(t), t.done);
+    })
     .map((t) => ({
       id: t.id, title: t.title, date: t.date, dueDate: t.dueDate, leadDays: defaultLeadDays(t), isGroup: false, focusId: t.id, done: t.done, duration: t.duration,
       orderIndex: t.orderIndex, orderSetDate: t.orderSetDate, createdAt: t.createdAt,

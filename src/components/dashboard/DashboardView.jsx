@@ -8,7 +8,7 @@ import { ghostBtn, primaryBtn } from "../../lib/styles";
 // page's background. "Today's steps" below it is the one real card on the page (see
 // dv-hero) — the hierarchy reads as "this section is the point," everything else flat.
 const flatSection = { background: "transparent", border: "none", borderRadius: 0, boxShadow: "none" };
-import { addDays, currentStreak as habitStreak, decimalToTimeLabel, defaultLeadDays, formatDuration, formatShortDate, pad, toISO } from "../../lib/dateHelpers";
+import { addDays, currentStreak as habitStreak, decimalToTimeLabel, defaultLeadDays, formatDuration, formatShortDate, inLeadWindow, pad, toISO } from "../../lib/dateHelpers";
 import { compareTaskPriority, effectiveRank, isStalePlainTask, isUrgentSoon, pinnedRankBetween, staleSessionCount, STALE_SESSION_THRESHOLD } from "../../lib/taskPriority";
 import UrgencyBadge from "../shared/UrgencyBadge";
 import Checkbox from "../shared/Checkbox";
@@ -304,14 +304,27 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   // A plain due-dated task (no AI breakdown, not from Education, not recurring)
   // doesn't just sit invisible until the exact day it's due — same mechanism a
   // Homework item already gets (a reminder every day until it's actually done, not
-  // just a ping the night before). And once its due date has passed without being
+  // just a ping the night before): it surfaces within its lead window, same as
+  // TodaySection's own taskItems. And once its due date has passed without being
   // done, it carries forward onto today instead of vanishing on a date that's
   // scrolled by, matching the same treatment Calendar gives an overdue item. Either
   // way it lands in "Anytime today," since a specific time slot from its original day
   // doesn't apply once it's showing early or carried over.
+  //
+  // One thing the lead window alone doesn't cover: once the carry-over arrow has
+  // explicitly pushed a task forward (its `date` no longer matches its frozen
+  // `dueDate`), it must stop showing today even if today still falls within the
+  // original due date's lead window — the whole point of pushing it was "not
+  // today," and the automatic lead-window surfacing would otherwise silently bring
+  // it right back the moment you tried to make it go away.
   const todaysUntimed = [
     ...tasks.filter((t) => t.date === todayISO && t.start == null && !t.done && !t.groupId && !t.eduId),
-    ...tasks.filter((t) => !t.done && !t.groupId && !t.eduId && !t.isRecurring && t.date && t.date !== todayISO),
+    ...tasks.filter((t) => {
+      if (t.done || t.groupId || t.eduId || t.isRecurring || !t.date || t.date === todayISO) return false;
+      if (t.date < todayISO) return true;
+      if (t.dueDate && t.date !== t.dueDate) return false;
+      return inLeadWindow(t.dueDate ?? t.date, defaultLeadDays(t), t.done);
+    }),
     ...groupItems,
     ...eduSessionItems,
     // Goal items are their own section (right column) now, not mixed in here — see

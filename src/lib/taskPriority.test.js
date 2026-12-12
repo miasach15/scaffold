@@ -42,6 +42,22 @@ describe("isUrgentSoon", () => {
   });
 });
 
+describe("autoRank — sorts by the frozen due date, not a carried-forward work day", () => {
+  it("a plain task pushed forward still ranks as urgent by its real due date", () => {
+    // "due tomorrow" (TODAY+1), carried over to TODAY+2 via the push-to-tomorrow
+    // button — dueDate stays frozen at TODAY+1, date moves to TODAY+2. Ranking must
+    // follow dueDate, or a pushed task would silently rank as if due way later than
+    // its badge still claims.
+    const pushed = { title: "get nails done", date: "2026-10-18", dueDate: "2026-10-17" };
+    const untouched = { title: "plain errand", date: "2026-10-25" };
+    expect(autoRank(pushed, TODAY)).toBeLessThan(autoRank(untouched, TODAY));
+  });
+  it("falls back to date when there's no separate dueDate", () => {
+    const item = { title: "plain task", date: "2026-10-17" };
+    expect(autoRank(item, TODAY)).toBe(autoRank({ title: "plain task", date: "2026-10-17", dueDate: "2026-10-17" }, TODAY));
+  });
+});
+
 describe("compareTaskPriority", () => {
   it("defaults to assignment work, then studying, then homework, when nothing is urgent", () => {
     const items = [

@@ -54,7 +54,7 @@ function daysFromToday(dateISO, todayISO) {
 }
 
 export function autoRank(item, todayISO) {
-  const d = item.sortDate || item.date || null;
+  const d = item.sortDate || item.dueDate || item.date || null;
   const goalTier = item.isGoalItem ? 1 : 0;
   const urgent = isUrgentSoon(d, todayISO) ? 0 : 1;
   const days = Math.max(0, daysFromToday(d, todayISO) + DAY_OFFSET);
