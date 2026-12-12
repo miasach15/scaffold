@@ -58,9 +58,12 @@ export function useTasks(userId) {
         user_id: userId,
         title,
         date,
-        // See fromRow above — a brand-new task's due date starts out equal to the day
-        // it's scheduled on; only carrying it forward later lets the two diverge.
-        due_date: date,
+        // See fromRow above — a brand-new PLAIN task's due date starts out equal to the
+        // day it's scheduled on; only carrying it forward later lets the two diverge.
+        // Meaningless (and left null) for a groupId step or an Education session — those
+        // track their real deadline separately (group_due_date, or the parent edu
+        // item's own due date), while `date` here is just that one step's own work day.
+        due_date: groupId || eduId ? null : date,
         start,
         duration,
         done: false,

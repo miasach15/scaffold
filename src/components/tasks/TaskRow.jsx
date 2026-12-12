@@ -133,13 +133,18 @@ export default function TaskRow({ t, onToggleDone, onRemove, showDate, onOpenDet
         // row suddenly has an oversized date pill.
         <button
           onClick={() => setEditingDate(true)}
-          title={`${formatShortDate(t.dueDate ?? t.date)}${t.start != null ? ` · ${decimalToTimeLabel(t.start)}` : ""} (click to change)`}
+          title={`${formatShortDate(t.groupDueDate ?? t.dueDate ?? t.date)}${t.start != null ? ` · ${decimalToTimeLabel(t.start)}` : ""} (click to change)`}
           style={{ background: "none", border: "none", padding: "0 4px", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: 44, minWidth: 44 }}
         >
           {t.done || overdue ? (
-            <span style={{ fontSize: 12, color: "#93A0AD" }}>{formatShortDate(t.dueDate ?? t.date)}</span>
+            <span style={{ fontSize: 12, color: "#93A0AD" }}>{formatShortDate(t.groupDueDate ?? t.dueDate ?? t.date)}</span>
           ) : (
-            <UrgencyBadge iso={t.dueDate ?? t.date} done={t.done} leadDays={defaultLeadDays(t)} />
+            // A groupId step's own `date` is just its scheduled work day, never the real
+            // deadline (groupDueDate) — this is the ONE place that distinction matters:
+            // every other reader of a group step's date (sorting, "is this due/overdue")
+            // deliberately wants the step's OWN day, but the badge shown to the student
+            // here must read as "when is the whole thing due," not "when is this piece."
+            <UrgencyBadge iso={t.groupDueDate ?? t.dueDate ?? t.date} done={t.done} leadDays={defaultLeadDays(t)} />
           )}
         </button>
       ) : showDate ? (
