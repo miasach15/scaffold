@@ -35,7 +35,7 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const { title, type, details, dueDate, stepHint } = await req.json();
+    const { title, type, details, dueDate, stepHint, lightened } = await req.json();
     if (!details || !details.trim()) {
       return new Response(JSON.stringify({ error: "missing assignment details" }), { status: 400, headers: corsHeaders });
     }
@@ -67,7 +67,9 @@ For EACH session, also give a realistic "minutes" estimate (30-90) for that spec
 
 Titles matter a lot here because they get shown as small chips on a calendar, so keep them short:
 - Max ~4-5 words, under 30 characters. Lead with a verb (e.g. "Review chapter 3", "Practice problems", "Final review") — no filler words like "consider" or "try to", no sub-clauses, no trailing detail after a comma or "for"/"about".
-- Never use a comma anywhere in a title — that reads as several separate items elsewhere in the app, not one. Pick the single most important verb+object instead, and drop the rest.` : `A student has this assignment${title ? ` titled "${title}"` : ""}${dueDate ? `, due ${dueDate}` : ""}. Here are the assignment details/instructions:
+- Never use a comma anywhere in a title — that reads as several separate items elsewhere in the app, not one. Pick the single most important verb+object instead, and drop the rest.${lightened ? `
+
+The student told Scaffold they're feeling overwhelmed this week. Lean shorter on the early/light sessions (closer to 20-30 minutes) and keep the schedule from ramping up too aggressively — still intensify toward the test, just more gently.` : ""}` : `A student has this assignment${title ? ` titled "${title}"` : ""}${dueDate ? `, due ${dueDate}` : ""}. Here are the assignment details/instructions:
 
 """
 ${details.trim()}
@@ -80,11 +82,13 @@ Each step should be sized as ONE sitting of about 20 to 45 minutes of real, focu
 Balance effort, not just step count: don't let an early, lighter phase (gathering sources, picking quotes, outlining) soak up several steps while the heaviest phase (drafting, writing, building) gets compressed into just one step right before the deadline. If drafting/writing is the biggest piece of real work — it usually is — give IT the most steps (e.g. one step per section/paragraph/part), and keep prep phases to as few steps as they honestly need. Each step in the list should represent roughly the same amount of substantive effort as the others, not wildly different amounts dressed up as equal-looking line items.
 ${stepHint ? `\nThe student has ${stepHint} work day${stepHint === 1 ? "" : "s"} available before it's due, so aim for around ${stepHint} steps if that genuinely fits the assignment's scope — but never pad the list with filler or merge unrelated work just to hit that number. Go with fewer or more steps if the real scope calls for it.` : ""}
 
-For EACH step, also give a realistic "minutes" estimate for that specific step — don't just reuse the same number for every step. A step that's mostly reading/organizing/light editing genuinely runs shorter (45-60) than one that's real drafting/writing/problem-solving from scratch (75-90), even though both clear the 45-minute floor above. Estimate each one on its own merits, the way an honest student would if asked "how long will THIS part actually take me."
+For EACH step, also give a realistic "minutes" estimate for that specific step — don't just reuse the same number for every step. A step that's mostly reading/organizing/light editing genuinely runs shorter (20-30) than one that's real drafting/writing/problem-solving from scratch (35-45), even though both clear the 20-minute floor above. Estimate each one on its own merits, the way an honest student would if asked "how long will THIS part actually take me."
 
 Titles matter a lot here because they get shown as small chips on a calendar, so keep them short:
 - Max ~4-5 words, under 30 characters. Lead with a verb (e.g. "Outline the essay", "Draft intro paragraph", "Cite sources", "Proofread and submit") — no filler words like "consider" or "try to", no sub-clauses, no trailing detail after a comma or "for"/"about".
-- Never use a comma anywhere in a title, including a list like "Revise, format, and submit" — that reads as several separate items elsewhere in the app, not one. Pick the single most important verb+object instead (e.g. "Proofread and submit"), and drop the rest.`;
+- Never use a comma anywhere in a title, including a list like "Revise, format, and submit" — that reads as several separate items elsewhere in the app, not one. Pick the single most important verb+object instead (e.g. "Proofread and submit"), and drop the rest.${lightened ? `
+
+The student told Scaffold they're feeling overwhelmed this week. Lean toward the smaller, lighter end of everything above: steps closer to 15-25 minutes rather than up near 45, and fewer of them overall where the scope genuinely allows it — the goal right now is "this feels doable," not maximum thoroughness.` : ""}`;
 
     // Anthropic's API occasionally returns a transient overloaded_error / 429 —
     // retry a couple times with backoff before giving up.

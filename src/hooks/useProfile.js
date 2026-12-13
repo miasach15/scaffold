@@ -48,6 +48,12 @@ const fromRow = (row) => ({
   educationCategory: row.education_category || "School",
   phoneNumber: row.phone_number || "",
   smsRemindersEnabled: !!row.sms_reminders_enabled,
+  // Weekly "How are you feeling about this week?" check-in (see StressCheckInModal) —
+  // stressCheckinLastShown gates how often it reappears; stressLightenedUntil (a date,
+  // or null) is set once the answer is "overwhelmed" and biases new AI breakdowns
+  // toward smaller/fewer steps until that date passes.
+  stressCheckinLastShown: row.stress_checkin_last_shown || null,
+  stressLightenedUntil: row.stress_lightened_until || null,
 });
 
 export function useProfile(userId) {
@@ -99,6 +105,8 @@ export function useProfile(userId) {
       if ("educationCategory" in patch) dbPatch.education_category = patch.educationCategory;
       if ("phoneNumber" in patch) dbPatch.phone_number = patch.phoneNumber || null;
       if ("smsRemindersEnabled" in patch) dbPatch.sms_reminders_enabled = patch.smsRemindersEnabled;
+      if ("stressCheckinLastShown" in patch) dbPatch.stress_checkin_last_shown = patch.stressCheckinLastShown;
+      if ("stressLightenedUntil" in patch) dbPatch.stress_lightened_until = patch.stressLightenedUntil;
       const { error } = await supabase.from("profiles").update(dbPatch).eq("id", userId);
       if (error) {
         console.error("updateProfile failed:", error.message);

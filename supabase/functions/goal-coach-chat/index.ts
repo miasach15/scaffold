@@ -60,7 +60,7 @@ const PROPOSE_GOALS_TOOL = {
   },
 };
 
-function systemPrompt(categoryKeys: string[], existingGoal: { title: string; milestones: { title: string; actions: string[] }[] } | null) {
+function systemPrompt(categoryKeys: string[], existingGoal: { title: string; milestones: { title: string; actions: string[] }[] } | null, lightened?: boolean) {
   const categoryLine = `The user's categories are: ${categoryKeys.join(", ")}. When you propose a goal, "category" must be exactly one of these — never invent a new one.`;
 
   const existingLine = existingGoal
@@ -87,6 +87,7 @@ Your job, through short back-and-forth chat (not a wall of text):
 ${categoryLine}
 
 When you call propose_goals: 3-5 milestones per goal, in order, each with 4-5 concrete actions (things that could go on a to-do list). Order milestones so early ones are reachable fast — a visible marker of progress within the first week or two keeps someone going past the point most people quit, rather than fronting the hardest or slowest-to-show-results work first. Small, specific actions beat fewer big ones — a step someone can look at and immediately know exactly what to do is far more doable than a vague multi-hour chunk, which matters most of all for ADHD. Aim for roughly 20-45 minutes of real work per action; fold a genuinely trivial errand ("send a message", "look something up", "pick a date") into whichever real chunk of work it supports instead of listing it alone, but don't inflate the count past what a milestone's real scope needs. Titles are short: milestone titles under ~6 words, action titles under ~5 words / 30 characters, leading with a verb ("Book flights", not "Consider booking flights").
+${lightened ? `\nThe user told Scaffold they're feeling overwhelmed this week. Lean toward fewer milestones and fewer actions per milestone (the lower end of every range above), each closer to 20 minutes than 45 — the goal right now is a plan that feels manageable to even look at, not maximum thoroughness.\n` : ""}
 
 For each action, also give daysNeeded — your honest estimate of how many calendar days it needs end to end, not how long one focused sitting on it takes. Most multi-step or wait-on-someone/something actions (drafting something that needs revision, recruiting/outreach, building a guide or handbook, running a multi-day thing) often span several days even if no single session is long — don't default everything to 1. A same-day, one-sitting action (send a form, host an event, make a decision) is genuinely 1. Be honest and varied here; this directly controls how far apart due dates land, so calling everything 1 day crowds a project's actions on top of each other.
 
@@ -106,7 +107,7 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const { messages, categoryKeys, existingGoal } = await req.json();
+    const { messages, categoryKeys, existingGoal, lightened } = await req.json();
     if (!Array.isArray(messages) || messages.length === 0) {
       return new Response(JSON.stringify({ error: "missing messages" }), { status: 400, headers: corsHeaders });
     }
@@ -120,7 +121,7 @@ serve(async (req) => {
     const body = {
       model: "claude-opus-5",
       max_tokens: 3000,
-      system: systemPrompt(categoryKeys, existingGoal || null),
+      system: systemPrompt(categoryKeys, existingGoal || null, !!lightened),
       messages: messages.map((m: { role: string; content: string }) => ({ role: m.role, content: m.content })),
       tools: [PROPOSE_GOALS_TOOL],
     };

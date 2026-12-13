@@ -18,7 +18,7 @@ import { FIELD_TINT, INK, PRIMARY_TINT, SURFACE } from "../../lib/constants";
 
 const fieldLabelStyle = { fontSize: 11.5, color: "#93A0AD", fontWeight: 600, marginBottom: 6 };
 
-export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCheckOffStep, onCheckOffNoteStep, onSetCategory, onRemove, onRemoveGroup, onOpenTaskDetail, onSetDate, onRescheduleTask, onSetStart, onUpdateGroupDueDate, onOpenFocus, eduItems, onSetEduDone, onUpdateEduDeadline, onAddEduSession, onRemoveEduItem, onGoToEducation, goalActionChips, goalMilestoneChips, onToggleGoalChip, onGoToGoals, educationCategory, onOpenWhatsInTheWay }) {
+export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCheckOffStep, onCheckOffNoteStep, onSetCategory, onRemove, onRemoveGroup, onOpenTaskDetail, onSetDate, onRescheduleTask, onSetStart, onUpdateGroupDueDate, onOpenFocus, eduItems, onSetEduDone, onUpdateEduDeadline, onAddEduSession, onRemoveEduItem, onGoToEducation, goalActionChips, goalMilestoneChips, onToggleGoalChip, onGoToGoals, educationCategory, onOpenWhatsInTheWay, stressLightened }) {
   const CATEGORY_COLORS = useCategoryColors();
   const categoryKeys = useCategoryKeys();
   const [title, setTitle] = useState("");
@@ -63,7 +63,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
     setBreakdownError(null);
     try {
       const { data, error } = await supabase.functions.invoke("generate-task-plan", {
-        body: { title: title.trim(), details: details.trim(), dueDate: date },
+        body: { title: title.trim(), details: details.trim(), dueDate: date, lightened: stressLightened },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);

@@ -42,7 +42,7 @@ function cleanupTaskTitle(raw) {
 // set) the same "break it into steps" AI breakdown TasksView offers. Nothing is added
 // until "Add N tasks" is confirmed, same as BreakdownPreviewModal's review-before-confirm
 // pattern.
-export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educationCategory, onGoToEducation }) {
+export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educationCategory, onGoToEducation, stressLightened }) {
   const CATEGORY_COLORS = useCategoryColors();
   const categoryKeys = useCategoryKeys();
   const [dump, setDump] = useState("");
@@ -69,7 +69,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
   // free days, not a choice of weekdays), same single-step-collapses-to-a-plain-task rule.
   const addAsBreakdown = async (d) => {
     const { data, error } = await supabase.functions.invoke("generate-task-plan", {
-      body: { title: d.title, details: "", dueDate: d.date },
+      body: { title: d.title, details: "", dueDate: d.date, lightened: stressLightened },
     });
     if (error) throw error;
     if (data?.error) throw new Error(data.error);

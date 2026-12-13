@@ -1,4 +1,5 @@
 import { addDays, dayBefore, getLocalToday, toISO } from "./dateHelpers";
+import { isUrgentSoon } from "./taskPriority";
 
 const parseISO = (iso) => new Date(`${iso}T00:00:00`);
 const nextDayISO = (iso) => toISO(addDays(parseISO(iso), 1));
@@ -269,4 +270,53 @@ export async function applyOverdueSessionOps(ops, tasks, { setTaskDate, setTaskN
       await removeTask(op.overdueTaskId);
     }
   }
+}
+
+// Plans the bulk reschedule for the weekly stress check-in (see StressCheckInModal) —
+// answering "overwhelmed" pushes everything NOT genuinely urgent off of today's plate
+// onto whichever day ahead is already lightest, instead of leaving the full original
+// pile sitting there. Only ever touches today's own not-done items; an Education
+// session or breakdown step scheduled for some OTHER day is left exactly where it is —
+// this is "today feels like too much," not a full-calendar reshuffle. Never pushes
+// anything past its own real deadline (a plain task's dueDate, a breakdown's
+// groupDueDate, or the parent assignment's dueDate for an Education session) — least of
+// all past tomorrow for anything within a day or two of being due, which isUrgentSoon
+// already protects by leaving it untouched entirely.
+export function planStressLighten(tasks, eduItems, todayISO) {
+  const eduDueById = new Map((eduItems || []).map((e) => [e.id, e.dueDate]));
+  const windowEnd = toISO(addDays(parseISO(todayISO), 6));
+  const loadByDate = {};
+  (tasks || []).forEach((t) => {
+    if (!t.date || t.done) return;
+    loadByDate[t.date] = (loadByDate[t.date] || 0) + (t.duration ?? 30);
+  });
+
+  const ops = [];
+  const todays = (tasks || []).filter((t) => !t.done && t.date === todayISO);
+  for (const t of todays) {
+    const dueISO = t.groupId ? t.groupDueDate : t.eduId ? eduDueById.get(t.eduId) : t.dueDate;
+    if (isUrgentSoon(dueISO || t.date, todayISO)) continue;
+
+    const ceiling = dueISO ? dayBefore(dueISO) : windowEnd;
+    const cap = ceiling < windowEnd ? ceiling : windowEnd;
+    if (cap <= todayISO) continue; // no room to push without crossing its own deadline
+
+    let best = null;
+    let bestLoad = Infinity;
+    for (let cursor = nextDayISO(todayISO); cursor <= cap; cursor = nextDayISO(cursor)) {
+      const l = loadByDate[cursor] || 0;
+      if (l < bestLoad) { bestLoad = l; best = cursor; }
+    }
+    if (!best) continue;
+
+    ops.push({ type: "move", taskId: t.id, toDate: best });
+    loadByDate[t.date] = (loadByDate[t.date] || 0) - (t.duration ?? 30);
+    loadByDate[best] = (loadByDate[best] || 0) + (t.duration ?? 30);
+  }
+  return ops;
+}
+
+// Applies a plan from planStressLighten.
+export async function applyStressLighten(ops, setTaskDate) {
+  for (const op of ops) await setTaskDate(op.taskId, op.toDate);
 }

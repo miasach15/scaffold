@@ -33,7 +33,7 @@ const GOAL_EXAMPLES = [
   "Save up for a car",
 ];
 
-export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveGoal, onRenameGoal, onSetGoalCategory, onSetGoalDeadline, onAddMilestone, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRenameAction, onSetActionDueDate, onOpenFocus }) {
+export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveGoal, onRenameGoal, onSetGoalCategory, onSetGoalDeadline, onAddMilestone, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRenameAction, onSetActionDueDate, onOpenFocus, stressLightened }) {
   // Goals used to hardcode Personal/Health/Social (deliberately leaving out Education,
   // since Education had its own separate system) — now that categories are user-defined,
   // that exclusion doesn't make sense anymore; a goal can be any category the user has.
@@ -107,6 +107,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
           priorMilestones: prior.map((m) => ({ title: m.title, actions: (m.actions || []).map((a) => ({ title: a.title })) })),
           milestoneIndex: prior.length + 1,
           totalMilestones: total,
+          lightened: stressLightened,
         },
       });
       if (error) throw error;
@@ -377,6 +378,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
           onAddMilestone={onAddMilestone}
           onAddAction={onAddAction}
           onClose={() => setCoachOpen(false)}
+          stressLightened={stressLightened}
         />
       )}
 
@@ -404,6 +406,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
                 onRenameAction={onRenameAction}
                 onSetActionDueDate={onSetActionDueDate}
                 onOpenFocus={onOpenFocus}
+                stressLightened={stressLightened}
               />
             ))}
           </div>

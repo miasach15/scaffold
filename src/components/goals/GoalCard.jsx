@@ -34,7 +34,7 @@ function CompletionRing({ pct, size = 48 }) {
   );
 }
 
-export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalCategory, onSetGoalDeadline, onAddGoal, onAddMilestone, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRenameAction, onSetActionDueDate, onOpenFocus }) {
+export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalCategory, onSetGoalDeadline, onAddGoal, onAddMilestone, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRenameAction, onSetActionDueDate, onOpenFocus, stressLightened }) {
   const CATEGORY_COLORS = useCategoryColors();
   const categoryKeys = useCategoryKeys();
   const [milestoneTitle, setMilestoneTitle] = useState("");
@@ -77,7 +77,7 @@ export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalCa
     setFillError(null);
     try {
       const { data, error } = await supabase.functions.invoke("generate-goal-plan", {
-        body: { outcome: goal.title, category: goal.category },
+        body: { outcome: goal.title, category: goal.category, lightened: stressLightened },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);

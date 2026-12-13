@@ -37,6 +37,7 @@ export default function EducationView({
   // for the whole app instead of a second copy that'd only ever work from here. Only
   // the setter is needed here (to open it); App.jsx itself renders the modal.
   setEditingEduId,
+  stressLightened,
 }) {
   // One color for everything on this page — whatever you've actually set your School
   // category color to in Settings, not a fixed built-in tint.
@@ -184,7 +185,7 @@ export default function EducationView({
     setBreakdownError(null);
     try {
       const { data, error } = await supabase.functions.invoke("generate-assignment-plan", {
-        body: { title: title.trim(), type, details: assignmentDetails.trim(), dueDate, stepHint: scheduleDayCount() },
+        body: { title: title.trim(), type, details: assignmentDetails.trim(), dueDate, stepHint: scheduleDayCount(), lightened: stressLightened },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);

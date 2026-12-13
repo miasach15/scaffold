@@ -48,7 +48,7 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const { outcome, category } = await req.json();
+    const { outcome, category, lightened } = await req.json();
     if (!outcome || !outcome.trim()) {
       return new Response(JSON.stringify({ error: "missing outcome" }), { status: 400, headers: corsHeaders });
     }
@@ -68,7 +68,9 @@ For each action, also give daysNeeded — your honest estimate of how many real 
 
 Titles matter a lot here because they get shown as small chips on a calendar, so keep them short:
 - Milestone titles: max ~6 words.
-- Action titles: max ~4-5 words (aim under 30 characters). Lead with a verb (e.g. "Book flights", "Email advisor", "Draft outline") — no filler words like "consider" or "try to", no sub-clauses, no trailing detail after a comma or "for"/"about". If the full idea needs more words, cut it down to the core verb + object and drop the rest. A short title is still fine even though the underlying action is a big chunk of work — the title doesn't need to describe every sub-step, just the headline.`;
+- Action titles: max ~4-5 words (aim under 30 characters). Lead with a verb (e.g. "Book flights", "Email advisor", "Draft outline") — no filler words like "consider" or "try to", no sub-clauses, no trailing detail after a comma or "for"/"about". If the full idea needs more words, cut it down to the core verb + object and drop the rest. A short title is still fine even though the underlying action is a big chunk of work — the title doesn't need to describe every sub-step, just the headline.${lightened ? `
+
+The user told Scaffold they're feeling overwhelmed this week. Lean toward fewer milestones and fewer actions per milestone (the lower end of every range above), each one closer to 20 minutes than 45 — the goal right now is a plan that feels manageable to even look at, not maximum thoroughness.` : ""}`;
 
     // Anthropic's API occasionally returns a transient overloaded_error / 429 —
     // retry a couple times with backoff before giving up.

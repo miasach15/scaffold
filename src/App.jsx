@@ -57,7 +57,8 @@ import { reportSaveError } from "./lib/saveErrors";
 import { uid } from "./lib/id";
 import BreakdownPreviewModal from "./components/shared/BreakdownPreviewModal";
 import WhatsInTheWayModal from "./components/shared/WhatsInTheWayModal";
-import { applyEarlyCompletionShift, applyOverdueSessionOps, planEarlyCompletionShift, planOverdueSessionReflow, planPushTaskToNextDay } from "./lib/overdueSessions";
+import StressCheckInModal from "./components/shared/StressCheckInModal";
+import { applyEarlyCompletionShift, applyOverdueSessionOps, applyStressLighten, planEarlyCompletionShift, planOverdueSessionReflow, planPushTaskToNextDay, planStressLighten } from "./lib/overdueSessions";
 import { applyOverloadRebalance, planOverloadRebalance } from "./lib/overloadRebalance";
 import { BUNDLED_THEMES, DEFAULT_CATEGORY_COLOR_KEYS, FALLBACK_CATEGORY_COLOR_ROTATION, INK, PAPER_BG, PRIMARY, SURFACE, ensureReadable, resolveCategoryColor, resolveTheme, textColorForFill } from "./lib/constants";
 import { primaryBtn } from "./lib/styles";
@@ -87,6 +88,10 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   // Whether profile has loaded at least once — see the full-screen loading gate below.
   const profileEverLoadedRef = useRef(false);
   const { profile, loading: profileLoading, updateProfile } = useProfile(userId);
+  // Whether the weekly stress check-in's "Overwhelmed" answer is still in effect (see
+  // StressCheckInModal/answerStressCheckin) — every AI breakdown call reads this so new
+  // steps lean smaller/fewer while it's active, same bias everywhere one gets generated.
+  const stressLightened = !!profile?.stressLightenedUntil && profile.stressLightenedUntil >= toISO(new Date());
   const { events, loading: eventsLoading, addEvents, updateEvent, removeEvent, renameCategoryEverywhere: renameCategoryInEvents } = useEvents(userId);
   const { tasks, loading: tasksLoading, addTask, setTaskDone: setTaskDoneRaw, setTaskCategory, renameTask, setTaskDate, setTaskDueDate, setTaskStart, setTaskDuration, setTaskNotes, toggleCheckedStep, setTaskCheckedSteps, removeTask, restoreTasks, removeTasksByEduId, rescheduleTask, setTaskOrder, renameCategoryEverywhere: renameCategoryInTasks, setGroupDueDate } = useTasks(userId);
   const { goals, loading: goalsLoading, addGoal, removeGoal, renameGoal, setGoalCategory, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setActionDone, removeAction, renameAction, setActionDueDate, renameCategoryEverywhere: renameCategoryInGoals } = useGoals(userId, tasks, events);
@@ -264,6 +269,31 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     return () => clearTimeout(timeoutId);
   }, [tasksLoading, eduItemsLoading, runOverdueSessionReflow]);
 
+  // Weekly stress check-in (see StressCheckInModal) — shows once every 7 days, never
+  // during first-time onboarding (nothing's even scheduled yet to lighten). Checked
+  // once tasks/edu items are loaded so "overwhelmed" has real data to act on the
+  // moment it's answered, rather than firing the instant the page opens.
+  const [showStressCheckin, setShowStressCheckin] = useState(false);
+  useEffect(() => {
+    if (!profile?.onboarded || tasksLoading || eduItemsLoading) return;
+    const todayISO = toISO(new Date());
+    const last = profile.stressCheckinLastShown;
+    if (!last || toISO(addDays(new Date(`${last}T00:00:00`), 7)) <= todayISO) setShowStressCheckin(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.onboarded, tasksLoading, eduItemsLoading]);
+  const answerStressCheckin = (key) => {
+    const todayISO = toISO(new Date());
+    if (key === "overwhelmed") {
+      const ops = planStressLighten(tasks, eduItems, todayISO);
+      if (ops.length > 0) applyStressLighten(ops, setTaskDate);
+      updateProfile({ stressCheckinLastShown: todayISO, stressLightenedUntil: toISO(addDays(new Date(), 7)) });
+    } else if (key === "good") {
+      updateProfile({ stressCheckinLastShown: todayISO, stressLightenedUntil: null });
+    } else {
+      updateProfile({ stressCheckinLastShown: todayISO });
+    }
+  };
+
   // Automatic overload rebalancing (see src/lib/overloadRebalance.js) — unlike the
   // reflow above, this isn't just a once-a-day check: something new can overload a day
   // at any point in a session (a new event, a new assignment's sessions landing on top
@@ -334,7 +364,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     setBreakingDownExisting(true);
     try {
       const { data, error } = await supabase.functions.invoke("generate-task-plan", {
-        body: { title: t.title, details: t.notes || "", dueDate: t.date || toISO(addDays(new Date(), 7)) },
+        body: { title: t.title, details: t.notes || "", dueDate: t.date || toISO(addDays(new Date(), 7)), lightened: stressLightened },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
@@ -1043,7 +1073,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
       const endISOForHint = lastWorkDayForHint < startISOForHint ? startISOForHint : lastWorkDayForHint;
       const stepHint = dateRangeISO(startISOForHint, endISOForHint).length;
       const { data, error } = await supabase.functions.invoke("generate-assignment-plan", {
-        body: { title: item.title, type: item.type, details: details.trim(), dueDate: item.dueDate, stepHint },
+        body: { title: item.title, type: item.type, details: details.trim(), dueDate: item.dueDate, stepHint, lightened: stressLightened },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
@@ -1458,6 +1488,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             onGoToGoals={() => setView("goals")}
             educationCategory={profile.educationCategory}
             onOpenWhatsInTheWay={setStuckTaskId}
+            stressLightened={stressLightened}
           />
         )}
         {view === "goals" && (
@@ -1480,6 +1511,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             onRenameAction={renameAction}
             onSetActionDueDate={setActionDueDate}
             onOpenFocus={openGoalActionFocus}
+            stressLightened={stressLightened}
           />
         )}
         {view === "habits" && (
@@ -1519,6 +1551,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             educationCategory={profile.educationCategory}
             gradeClasses={gradeClasses}
             setEditingEduId={setEditingEduId}
+            stressLightened={stressLightened}
           />
         )}
         {view === "grades" && (
@@ -1659,6 +1692,10 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
           onConfirm={confirmBreakdownForExisting}
           onCancel={() => setBreakdownForExisting(null)}
         />
+      )}
+
+      {showStressCheckin && (
+        <StressCheckInModal onClose={() => setShowStressCheckin(false)} onAnswer={answerStressCheckin} />
       )}
 
       {stuckTaskId && (

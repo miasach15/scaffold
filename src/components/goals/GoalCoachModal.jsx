@@ -18,7 +18,7 @@ import ProposalCard from "./ProposalCard";
 // it stays part of the conversation — edit or drop anything before creating it, same
 // "nothing lands until you confirm" rule BreakdownPreviewModal uses elsewhere, just
 // inline instead of a second overlay.
-export default function GoalCoachModal({ categoryKeys, defaultCategory, existingGoal, onAddGoal, onAddMilestone, onAddAction, onClose }) {
+export default function GoalCoachModal({ categoryKeys, defaultCategory, existingGoal, onAddGoal, onAddMilestone, onAddAction, onClose, stressLightened }) {
   // Only the REAL back-and-forth goes here — the opening greeter below is UI-only and
   // never sent to the API, since Anthropic's Messages API expects the first turn to be
   // "user", not "assistant".
@@ -56,6 +56,7 @@ export default function GoalCoachModal({ categoryKeys, defaultCategory, existing
           existingGoal: existingGoal
             ? { title: existingGoal.title, milestones: existingGoal.milestones.map((m) => ({ title: m.title, actions: m.actions.map((a) => a.title) })) }
             : null,
+          lightened: stressLightened,
         },
       });
       if (fnError) throw fnError;

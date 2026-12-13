@@ -44,7 +44,7 @@ const MILESTONE_SCHEMA = {
 
 type PriorMilestone = { title: string; actions: { title: string }[] };
 
-function buildPrompt(outcome: string, category: string | undefined, priorMilestones: PriorMilestone[], milestoneIndex: number, totalMilestones: number | null) {
+function buildPrompt(outcome: string, category: string | undefined, priorMilestones: PriorMilestone[], milestoneIndex: number, totalMilestones: number | null, lightened?: boolean) {
   const priorLine = priorMilestones.length === 0
     ? "This is the FIRST milestone — nothing's been decided yet."
     : `Already locked in, in order: ${priorMilestones.map((m, i) => `${i + 1}. "${m.title}" (${m.actions.map((a) => a.title).join(", ") || "no actions yet"})`).join("; ")}. Give the NEXT one in the sequence — don't repeat or overlap with any of these.`;
@@ -69,7 +69,9 @@ For each action, give daysNeeded — your honest estimate of how many calendar d
 
 Titles matter because they're shown as small chips on a calendar:
 - Milestone title: max ~6 words.
-- Action titles: max ~4-5 words (aim under 30 characters). Lead with a verb ("Book flights", "Email advisor", "Draft outline") — no filler words like "consider" or "try to", no sub-clauses, no trailing detail after a comma or "for"/"about".`;
+- Action titles: max ~4-5 words (aim under 30 characters). Lead with a verb ("Book flights", "Email advisor", "Draft outline") — no filler words like "consider" or "try to", no sub-clauses, no trailing detail after a comma or "for"/"about".${lightened ? `
+
+The user told Scaffold they're feeling overwhelmed this week. Lean toward fewer actions for this milestone (3-4 rather than 5), each closer to 20 minutes than 45 — the goal right now is "this feels manageable," not maximum thoroughness.` : ""}`;
 }
 
 const corsHeaders = {
@@ -81,7 +83,7 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const { outcome, category, priorMilestones, milestoneIndex, totalMilestones } = await req.json();
+    const { outcome, category, priorMilestones, milestoneIndex, totalMilestones, lightened } = await req.json();
     if (!outcome || !outcome.trim()) {
       return new Response(JSON.stringify({ error: "missing outcome" }), { status: 400, headers: corsHeaders });
     }
@@ -89,7 +91,7 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "ANTHROPIC_API_KEY not set" }), { status: 500, headers: corsHeaders });
     }
 
-    const prompt = buildPrompt(outcome.trim(), category, Array.isArray(priorMilestones) ? priorMilestones : [], milestoneIndex || 1, totalMilestones ?? null);
+    const prompt = buildPrompt(outcome.trim(), category, Array.isArray(priorMilestones) ? priorMilestones : [], milestoneIndex || 1, totalMilestones ?? null, !!lightened);
 
     // Anthropic's API occasionally returns a transient overloaded_error / 429 —
     // retry a couple times with backoff before giving up.

@@ -5,7 +5,7 @@
 // are plain YYYY-MM-DD strings throughout, same convention as the rest of the app.
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { getLocalToday } from "./dateHelpers";
-import { applyOverdueSessionOps, mergeAbsorbedNotes, planEarlyCompletionShift, planOverdueSessionReflow, planPushTaskToNextDay } from "./overdueSessions";
+import { applyOverdueSessionOps, mergeAbsorbedNotes, planEarlyCompletionShift, planOverdueSessionReflow, planPushTaskToNextDay, planStressLighten } from "./overdueSessions";
 
 // A minimal session-task factory — only the fields planOverdueSessionReflow reads.
 const session = (id, date, { done = false, notes = null, eduId = "e1" } = {}) => ({ id, eduId, date, done, notes });
@@ -530,5 +530,43 @@ describe("planEarlyCompletionShift — finishing a breakdown step ahead of sched
     ];
     const ops = planEarlyCompletionShift(tasks, "a", "2026-10-01");
     expect(ops).toEqual([{ taskId: "b", fromDate: "2026-10-04", toDate: "2026-10-02" }]);
+  });
+});
+
+describe("planStressLighten — bulk-lightens today's non-urgent plate", () => {
+  const TODAY = "2026-10-01";
+
+  it("pushes a non-urgent plain task due well out, onto the lightest open day", () => {
+    const tasks = [{ id: "a", date: TODAY, done: false, dueDate: "2026-10-10" }];
+    const ops = planStressLighten(tasks, [], TODAY);
+    expect(ops).toEqual([{ type: "move", taskId: "a", toDate: "2026-10-02" }]);
+  });
+
+  it("never touches something genuinely urgent (due today/tomorrow/overdue)", () => {
+    const tasks = [{ id: "a", date: TODAY, done: false, dueDate: TODAY }];
+    expect(planStressLighten(tasks, [], TODAY)).toEqual([]);
+  });
+
+  it("leaves a done task alone, and leaves anything not scheduled for today alone", () => {
+    const tasks = [
+      { id: "done", date: TODAY, done: true, dueDate: "2026-10-10" },
+      { id: "later", date: "2026-10-03", done: false, dueDate: "2026-10-10" },
+    ];
+    expect(planStressLighten(tasks, [], TODAY)).toEqual([]);
+  });
+
+  it("never pushes a breakdown step past the day before its group's real due date", () => {
+    const tasks = [{ id: "a", date: TODAY, done: false, groupId: "g1", groupDueDate: "2026-10-03" }];
+    const ops = planStressLighten(tasks, [], TODAY);
+    expect(ops).toEqual([{ type: "move", taskId: "a", toDate: "2026-10-02" }]);
+  });
+
+  it("picks the lightest day among several open ones, not just the very next day", () => {
+    const tasks = [
+      { id: "a", date: TODAY, done: false, dueDate: "2026-10-10", duration: 30 },
+      { id: "busy", date: "2026-10-02", done: false, dueDate: "2026-10-10", duration: 500 },
+    ];
+    const ops = planStressLighten(tasks, [], TODAY);
+    expect(ops).toEqual([{ type: "move", taskId: "a", toDate: "2026-10-03" }]);
   });
 });
