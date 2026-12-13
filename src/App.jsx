@@ -840,7 +840,11 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   };
 
   const completeOnboarding = async (answers) => {
-    await updateProfile({ name: answers.name, categoryKeys: answers.categoryKeys, workStyle: answers.workStyle, educationCategory: answers.educationCategory, onboarded: true });
+    await updateProfile({
+      name: answers.name, categoryKeys: answers.categoryKeys, workStyle: answers.workStyle, educationCategory: answers.educationCategory,
+      bestFocusTime: answers.bestFocusTime, biggestStruggle: answers.biggestStruggle, bedtimeHour: answers.bedtimeHour,
+      onboarded: true,
+    });
     if (answers.habitPicks.length > 0) await addHabitsBulk(answers.habitPicks);
     // The tour effect (watching profile.onboarded && !tourSeen) picks up from here on its
     // own — it opens as soon as profile updates above, and drives view/Settings/events/

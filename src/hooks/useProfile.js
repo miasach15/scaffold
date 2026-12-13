@@ -54,6 +54,11 @@ const fromRow = (row) => ({
   // toward smaller/fewer steps until that date passes.
   stressCheckinLastShown: row.stress_checkin_last_shown || null,
   stressLightenedUntil: row.stress_lightened_until || null,
+  // Onboarding quiz answers (see OnboardingQuiz's "About you" step) — none of these are
+  // required, and nothing reads them yet beyond storing what the student said.
+  bestFocusTime: row.best_focus_time || null,
+  biggestStruggle: row.biggest_struggle || null,
+  bedtimeHour: row.bedtime_hour == null ? null : Number(row.bedtime_hour),
 });
 
 export function useProfile(userId) {
@@ -107,6 +112,9 @@ export function useProfile(userId) {
       if ("smsRemindersEnabled" in patch) dbPatch.sms_reminders_enabled = patch.smsRemindersEnabled;
       if ("stressCheckinLastShown" in patch) dbPatch.stress_checkin_last_shown = patch.stressCheckinLastShown;
       if ("stressLightenedUntil" in patch) dbPatch.stress_lightened_until = patch.stressLightenedUntil;
+      if ("bestFocusTime" in patch) dbPatch.best_focus_time = patch.bestFocusTime;
+      if ("biggestStruggle" in patch) dbPatch.biggest_struggle = patch.biggestStruggle;
+      if ("bedtimeHour" in patch) dbPatch.bedtime_hour = patch.bedtimeHour;
       const { error } = await supabase.from("profiles").update(dbPatch).eq("id", userId);
       if (error) {
         console.error("updateProfile failed:", error.message);

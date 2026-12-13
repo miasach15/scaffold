@@ -1,9 +1,13 @@
 import { useState } from "react";
 import { CATEGORY_COLOR_SWATCHES, DEFAULT_CATEGORY_KEYS, FALLBACK_CATEGORY_COLOR_ROTATION, HABIT_COLOR, INK, MUTED, PRIMARY_TINT, THEME_PRESETS, serifFont } from "../../lib/constants";
+import { decimalToTimeInput, timeToDecimal } from "../../lib/dateHelpers";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { Monogram } from "../shared/Misc";
 import { primaryBtn } from "../../lib/styles";
 import CategoryEditor from "../shared/CategoryEditor";
+
+const FOCUS_TIME_OPTIONS = ["Morning", "Afternoon", "Evening", "Late night"];
+const STRUGGLE_OPTIONS = ["Getting started", "Staying focused", "Procrastination", "Time management", "Remembering things"];
 
 // A translucent "glass" surface for anything that needs to sit readably on top of this
 // screen's flat brand-tint backdrop — the capsule input, the habit-pick cards, the
@@ -34,6 +38,9 @@ export default function OnboardingQuiz({ onComplete }) {
   const [name, setName] = useState("");
   const [categoryKeys, setCategoryKeys] = useState(DEFAULT_CATEGORY_KEYS);
   const [habitPicks, setHabitPicks] = useState([]);
+  const [bestFocusTime, setBestFocusTime] = useState(null);
+  const [biggestStruggle, setBiggestStruggle] = useState(null);
+  const [bedtimeHour, setBedtimeHour] = useState(null);
   // Whichever category plays the Education/Grades role — starts as "School" (the
   // permanent one, see CategoryEditor's protectedKey) but tracks a rename here too, same
   // as App.jsx's renameCategory does post-onboarding.
@@ -61,10 +68,10 @@ export default function OnboardingQuiz({ onComplete }) {
 
   const toggleHabit = (h) => setHabitPicks((hs) => (hs.includes(h) ? hs.filter((x) => x !== h) : [...hs, h]));
 
-  const steps = ["Name", "Categories", "Habits", "Done"];
+  const steps = ["Name", "Categories", "Habits", "About you", "Done"];
   const lastStep = steps.length - 1;
-  const finish = () => onComplete({ name: name.trim(), categoryKeys, habitPicks, workStyle: "Mix of both", educationCategory: eduKey });
-  const skip = () => onComplete({ name: "", categoryKeys: DEFAULT_CATEGORY_KEYS, habitPicks: [], workStyle: "Mix of both", educationCategory: DEFAULT_CATEGORY_KEYS[0] });
+  const finish = () => onComplete({ name: name.trim(), categoryKeys, habitPicks, workStyle: "Mix of both", educationCategory: eduKey, bestFocusTime, biggestStruggle, bedtimeHour });
+  const skip = () => onComplete({ name: "", categoryKeys: DEFAULT_CATEGORY_KEYS, habitPicks: [], workStyle: "Mix of both", educationCategory: DEFAULT_CATEGORY_KEYS[0], bestFocusTime: null, biggestStruggle: null, bedtimeHour: null });
 
   const glassBtn = { padding: "10px 16px", borderRadius: 14, border: "none", fontSize: 13, fontWeight: 500, color: INK, whiteSpace: "nowrap", minHeight: 40, ...glassSurface };
 
@@ -150,6 +157,57 @@ export default function OnboardingQuiz({ onComplete }) {
         )}
 
         {step === 3 && (
+          <div>
+            <div style={{ fontFamily: serifFont, fontStyle: "italic", fontWeight: 500, fontSize: 28, color: INK, letterSpacing: -0.3, marginBottom: 8, lineHeight: 1.15 }}>A bit about how you work</div>
+            <div style={{ fontSize: 13, color: MUTED, marginBottom: 18 }}>Helps Scaffold tailor things to you. Skip anything that doesn't fit.</div>
+
+            <div style={{ fontSize: 13, fontWeight: 600, color: INK, marginBottom: 8 }}>When do you focus best?</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 20 }}>
+              {FOCUS_TIME_OPTIONS.map((o) => (
+                <button
+                  key={o}
+                  onClick={() => setBestFocusTime((cur) => (cur === o ? null : o))}
+                  style={{
+                    padding: "9px 16px", borderRadius: 999, border: "none", fontSize: 13, fontWeight: 500,
+                    background: bestFocusTime === o ? SKY : "rgba(255,255,255,0.6)",
+                    backdropFilter: bestFocusTime === o ? "none" : "blur(8px)", WebkitBackdropFilter: bestFocusTime === o ? "none" : "blur(8px)",
+                    color: bestFocusTime === o ? "#fff" : INK,
+                  }}
+                >
+                  {o}
+                </button>
+              ))}
+            </div>
+
+            <div style={{ fontSize: 13, fontWeight: 600, color: INK, marginBottom: 8 }}>What's your biggest struggle?</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 20 }}>
+              {STRUGGLE_OPTIONS.map((o) => (
+                <button
+                  key={o}
+                  onClick={() => setBiggestStruggle((cur) => (cur === o ? null : o))}
+                  style={{
+                    padding: "9px 16px", borderRadius: 999, border: "none", fontSize: 13, fontWeight: 500,
+                    background: biggestStruggle === o ? SKY : "rgba(255,255,255,0.6)",
+                    backdropFilter: biggestStruggle === o ? "none" : "blur(8px)", WebkitBackdropFilter: biggestStruggle === o ? "none" : "blur(8px)",
+                    color: biggestStruggle === o ? "#fff" : INK,
+                  }}
+                >
+                  {o}
+                </button>
+              ))}
+            </div>
+
+            <div style={{ fontSize: 13, fontWeight: 600, color: INK, marginBottom: 8 }}>What time do you usually go to bed?</div>
+            <input
+              type="time"
+              value={decimalToTimeInput(bedtimeHour)}
+              onChange={(e) => setBedtimeHour(e.target.value ? timeToDecimal(e.target.value) : null)}
+              style={{ ...glassSurface, padding: "10px 16px", borderRadius: 999, border: "none", color: INK, fontSize: 14 }}
+            />
+          </div>
+        )}
+
+        {step === 4 && (
           <div>
             <div style={{ fontFamily: serifFont, fontStyle: "italic", fontWeight: 500, fontSize: 28, color: INK, letterSpacing: -0.3, marginBottom: 8, lineHeight: 1.15 }}>{name ? `You're all set, ${name}.` : "You're all set."}</div>
             {habitPicks.length > 0 && (
