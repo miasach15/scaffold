@@ -22,7 +22,7 @@ import { FIELD_TINT, INK } from "../../lib/constants";
 // small "Move to today" button, since reaching for the date picker just to pick today's
 // date already sitting right there is one tap more than it needs to be — no other task
 // gets this button.
-export default function TaskRow({ t, onToggleDone, onRemove, showDate, onOpenDetail, onOpenFocus, onSetDate, onSetStart, onCheckOffNoteStep }) {
+export default function TaskRow({ t, onToggleDone, onRemove, showDate, onOpenDetail, onOpenFocus, onSetDate, onSetStart, onCheckOffNoteStep, extraDueSteps }) {
   const CATEGORY_COLORS = useCategoryColors();
   const category = t.category || "Personal";
   const col = CATEGORY_COLORS[category] || CATEGORY_COLORS.Personal;
@@ -83,6 +83,21 @@ export default function TaskRow({ t, onToggleDone, onRemove, showDate, onOpenDet
             weight of the border/checkbox right next to it. */}
         {!t.done && t.notes && (
           <StepNotes notes={t.notes} title={t.title} taskId={t.id} checkedSteps={t.checkedSteps} onCheckOffStep={onCheckOffNoteStep ? (step) => onCheckOffNoteStep(t.id, step) : undefined} fontSize={11} />
+        )}
+        {// Another step of this same assignment forced onto this exact day (see
+        // GroupedTaskRow) — a small checkable line right inside this same card,
+        // same place/style as StepNotes above, instead of a second bare row with no
+        // card of its own floating underneath.
+        extraDueSteps && extraDueSteps.length > 0 && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 4, paddingLeft: 15 }}>
+            {extraDueSteps.map((s) => (
+              <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <Checkbox checked={false} onClick={s.onToggle} color={{ border: col.accent || col.border }} size={12} />
+                <span style={{ fontSize: 11, color: "#5B6572", flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.notes || s.title}</span>
+                {s.onRemove && <button onClick={s.onRemove} title="Remove this step" className="btn-delete" style={{ ...deleteBtn, flexShrink: 0 }}>×</button>}
+              </div>
+            ))}
+          </div>
         )}
       </div>
       {onOpenFocus && (

@@ -3,7 +3,6 @@ import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { decimalToTimeInput, decimalToTimeLabel, formatShortDate, timeToDecimal } from "../../lib/dateHelpers";
 import { deleteBtn, inputStyle, noTypeDateProps } from "../../lib/styles";
-import Checkbox from "../shared/Checkbox";
 import UrgencyBadge from "../shared/UrgencyBadge";
 import TaskRow from "./TaskRow";
 import { FIELD_TINT, INK } from "../../lib/constants";
@@ -99,40 +98,30 @@ export default function GroupedTaskRow({ groupTitle, groupDueDate, groupDueStart
             else groups.push({ lead: t, extra: [] });
             return groups;
           }, []).map(({ lead, extra }) => (
-            <div key={lead.id}>
-              <TaskRow
-                t={lead}
-                // Checking off one of an assignment's own steps gets the same undo window
-                // as a delete (see App.jsx's requestStepDone) instead of committing the
-                // instant it's tapped — unchecking one back off (done -> not done) stays
-                // instant, same as ever, since there's nothing to protect there.
-                onToggleDone={(id, done) => (done && onCheckOffStep ? onCheckOffStep(id) : onToggleDone(id, done))}
-                onCheckOffNoteStep={onCheckOffNoteStep}
-                onSetCategory={onSetCategory}
-                onRemove={onRemove}
-                onOpenDetail={onOpenDetail}
-                onOpenFocus={onOpenFocus}
-                onSetDate={onSetDate}
-                onSetStart={onSetStart}
-                showDate
-              />
-              {extra.length > 0 && (
-                <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 2, paddingLeft: 15 }}>
-                  {extra.map((s) => (
-                    <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                      <Checkbox
-                        checked={false}
-                        onClick={() => (onCheckOffStep ? onCheckOffStep(s.id) : onToggleDone(s.id, true))}
-                        color={{ border: col.accent || col.border }}
-                        size={12}
-                      />
-                      <span style={{ fontSize: 12.5, color: "#5B6572", flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.notes || s.title}</span>
-                      {onRemove && <button onClick={() => onRemove(s.id)} title="Remove this step" className="btn-delete" style={{ ...deleteBtn, flexShrink: 0 }}>×</button>}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            <TaskRow
+              key={lead.id}
+              t={lead}
+              // Checking off one of an assignment's own steps gets the same undo window
+              // as a delete (see App.jsx's requestStepDone) instead of committing the
+              // instant it's tapped — unchecking one back off (done -> not done) stays
+              // instant, same as ever, since there's nothing to protect there.
+              onToggleDone={(id, done) => (done && onCheckOffStep ? onCheckOffStep(id) : onToggleDone(id, done))}
+              onCheckOffNoteStep={onCheckOffNoteStep}
+              onSetCategory={onSetCategory}
+              onRemove={onRemove}
+              onOpenDetail={onOpenDetail}
+              onOpenFocus={onOpenFocus}
+              onSetDate={onSetDate}
+              onSetStart={onSetStart}
+              showDate
+              extraDueSteps={extra.map((s) => ({
+                id: s.id,
+                title: s.title,
+                notes: s.notes,
+                onToggle: () => (onCheckOffStep ? onCheckOffStep(s.id) : onToggleDone(s.id, true)),
+                onRemove: onRemove ? () => onRemove(s.id) : null,
+              }))}
+            />
           ))}
           {onAddStep && (
             <button
