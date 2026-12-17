@@ -44,10 +44,18 @@ const MILESTONE_SCHEMA = {
 
 type PriorMilestone = { title: string; actions: { title: string }[] };
 
-function buildPrompt(outcome: string, category: string | undefined, priorMilestones: PriorMilestone[], milestoneIndex: number, totalMilestones: number | null, lightened?: boolean) {
+function buildPrompt(outcome: string, category: string | undefined, priorMilestones: PriorMilestone[], milestoneIndex: number, totalMilestones: number | null, lightened: boolean | undefined, rejectedMilestone: PriorMilestone | null) {
   const priorLine = priorMilestones.length === 0
     ? "This is the FIRST milestone — nothing's been decided yet."
     : `Already locked in, in order: ${priorMilestones.map((m, i) => `${i + 1}. "${m.title}" (${m.actions.map((a) => a.title).join(", ") || "no actions yet"})`).join("; ")}. Give the NEXT one in the sequence — don't repeat or overlap with any of these.`;
+
+  // "Try again" on the client re-sends the exact same outcome/priorMilestones/index as
+  // the call it's retrying — with nothing telling the model its last answer for this
+  // same slot was turned down, it had no reason to land anywhere different, which is
+  // why pressing it so often just handed back a reworded copy of the same milestone.
+  const rejectedLine = rejectedMilestone
+    ? `\n\nThe student asked to try again on THIS milestone — their last suggestion, "${rejectedMilestone.title}" (${rejectedMilestone.actions.map((a) => a.title).join(", ") || "no actions"}), wasn't what they wanted. Give a genuinely different take on this same slot in the sequence — a different angle or approach, not just the same actions reworded.`
+    : "";
 
   const countLine = totalMilestones == null
     ? "Decide how many milestones this whole goal deserves (3-5 — lean toward 5, each reading like a real project phase in order, for a substantial undertaking: starting a business, building and shipping something, launching a club, a real research or portfolio project; lean toward 3 for something smaller). This number is final — it won't change on later calls, so pick it carefully now."
@@ -59,7 +67,7 @@ You're building this goal's milestones ONE AT A TIME, not all at once — the st
 
 ${priorLine}
 
-${countLine}
+${countLine}${rejectedLine}
 
 Order milestones so an early one is reachable within the first week or two — most long-term goals die from losing momentum before the first visible win, not from a bad plan, so don't front the hardest or slowest-to-show-results phase first unless it genuinely has to come first (e.g. it's a hard prerequisite for everything after it).
 
@@ -85,7 +93,7 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const { outcome, category, priorMilestones, milestoneIndex, totalMilestones, lightened } = await req.json();
+    const { outcome, category, priorMilestones, milestoneIndex, totalMilestones, lightened, rejectedMilestone } = await req.json();
     if (!outcome || !outcome.trim()) {
       return new Response(JSON.stringify({ error: "missing outcome" }), { status: 400, headers: corsHeaders });
     }
@@ -93,7 +101,7 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "ANTHROPIC_API_KEY not set" }), { status: 500, headers: corsHeaders });
     }
 
-    const prompt = buildPrompt(outcome.trim(), category, Array.isArray(priorMilestones) ? priorMilestones : [], milestoneIndex || 1, totalMilestones ?? null, !!lightened);
+    const prompt = buildPrompt(outcome.trim(), category, Array.isArray(priorMilestones) ? priorMilestones : [], milestoneIndex || 1, totalMilestones ?? null, !!lightened, rejectedMilestone || null);
 
     // Anthropic's API occasionally returns a transient overloaded_error / 429 —
     // retry a couple times with backoff before giving up.

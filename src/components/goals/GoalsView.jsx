@@ -96,7 +96,12 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
   const [builderLoading, setBuilderLoading] = useState(false);
   const [builderError, setBuilderError] = useState(null);
 
-  const fetchNextMilestone = async (outcomeText, cat, prior, total) => {
+  // `rejected` is only ever set by "Try again" below (see regenerateMilestone) — the
+  // milestone just shown that the student wants a different take on. Without telling the
+  // planner what it already proposed for this exact slot, it had nothing to go on but
+  // the same outcome/priorMilestones/index as the first call, which is why "Try again"
+  // so often just handed back a reworded copy of the same milestone.
+  const fetchNextMilestone = async (outcomeText, cat, prior, total, rejected = null) => {
     setBuilderLoading(true);
     setBuilderError(null);
     try {
@@ -108,6 +113,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
           milestoneIndex: prior.length + 1,
           totalMilestones: total,
           lightened: stressLightened,
+          rejectedMilestone: rejected ? { title: rejected.title, actions: (rejected.actions || []).map((a) => ({ title: a.title })) } : null,
         },
       });
       if (error) throw error;
@@ -162,7 +168,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
     }
   };
 
-  const regenerateMilestone = () => fetchNextMilestone(builderOutcomeText, builderCategory, builderAccepted, builderTotal);
+  const regenerateMilestone = () => fetchNextMilestone(builderOutcomeText, builderCategory, builderAccepted, builderTotal, builderCurrent);
 
   const discardBuilder = () => {
     setBuilderActive(false);
