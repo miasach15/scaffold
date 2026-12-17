@@ -52,7 +52,7 @@ function greeting() {
   return "Good evening";
 }
 
-export default function DashboardView({ profile, events, tasks, habits, eduItems, goals, loading, onSetHabitDone, onToggleDone, setView, onSelectDay, onStartFocus, onAddTask, onPushTomorrow, onReorderTasks, autoOpenBrainDump, onAutoOpenBrainDumpHandled, hasActiveFocusSession, focusSlotRef, onCheckOffStep, onCheckOffNoteStep, onOpenWhatsInTheWay, goalActionChips, goalMilestoneChips, onToggleGoalChip }) {
+export default function DashboardView({ profile, events, tasks, habits, eduItems, goals, loading, onSetHabitDone, onToggleDone, setView, onSelectDay, onStartFocus, onAddTask, onPushTomorrow, onReorderTasks, autoOpenBrainDump, onAutoOpenBrainDumpHandled, hasActiveFocusSession, focusSlotRef, onCheckOffStep, onCheckOffNoteStep, onOpenWhatsInTheWay, goalActionChips, goalMilestoneChips, onToggleGoalChip, onReorderGoalChip }) {
   const CATEGORY_COLORS = useCategoryColors();
   // Reordering "Anytime today" uses pointer events, not native HTML5 drag-and-drop —
   // native drag doesn't work at all on touch in most mobile browsers, and gives no
@@ -102,6 +102,100 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   // render's values instead of whatever was captured when the effect first ran.
   const untimedByIdRef = useRef(new Map());
   const todayISORef = useRef(null);
+
+  // Same pointer-based drag-and-FLIP scheme as "Anytime today" above, kept as its own
+  // separate state/refs rather than sharing — the Goals section is a different list in a
+  // different column, and persists through a different table (see onReorderGoalChip /
+  // dashboardOrderIndex in useGoals) than tasks' order_index.
+  const [draggingGoalId, setDraggingGoalId] = useState(null);
+  const [liveGoalOrder, setLiveGoalOrder] = useState(null);
+  const goalDragRef = useRef(null);
+  const goalRowElsRef = useRef({});
+  const prevGoalRowRectsRef = useRef({});
+  const goalItemsByIdRef = useRef(new Map());
+  const onReorderGoalChipRef = useRef(onReorderGoalChip);
+  onReorderGoalChipRef.current = onReorderGoalChip;
+
+  useEffect(() => {
+    const handleMove = (e) => {
+      const cur = goalDragRef.current;
+      if (!cur) return;
+      const y = e.clientY;
+      const others = cur.order.filter((id) => id !== cur.id);
+      let insertAt = others.length;
+      for (let i = 0; i < others.length; i++) {
+        const el = goalRowElsRef.current[others[i]];
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (y < rect.top + rect.height / 2) { insertAt = i; break; }
+      }
+      others.splice(insertAt, 0, cur.id);
+      if (others.length !== cur.order.length || !others.every((id, i) => id === cur.order[i])) {
+        const rects = {};
+        others.forEach((id) => {
+          if (id === cur.id) return;
+          const el = goalRowElsRef.current[id];
+          if (el) rects[id] = el.getBoundingClientRect().top;
+        });
+        prevGoalRowRectsRef.current = rects;
+        cur.order = others;
+        setLiveGoalOrder(others);
+      }
+      const draggedEl = goalRowElsRef.current[cur.id];
+      if (draggedEl) {
+        draggedEl.style.transform = "";
+        const flowTop = draggedEl.getBoundingClientRect().top;
+        draggedEl.style.transform = `translateY(${y - cur.grabOffsetY - flowTop}px)`;
+      }
+    };
+    const handleUp = () => {
+      const cur = goalDragRef.current;
+      if (cur) {
+        const el = goalRowElsRef.current[cur.id];
+        if (el) { el.style.transition = ""; el.style.transform = ""; el.style.zIndex = ""; }
+      }
+      goalDragRef.current = null;
+      setDraggingGoalId(null);
+      setLiveGoalOrder(null);
+      if (!cur) return;
+      const idx = cur.order.indexOf(cur.id);
+      const byId = goalItemsByIdRef.current;
+      const prevItem = idx > 0 ? byId.get(cur.order[idx - 1]) : null;
+      const nextItem = idx < cur.order.length - 1 ? byId.get(cur.order[idx + 1]) : null;
+      const today = todayISORef.current;
+      const prevRank = prevItem ? effectiveRank(prevItem, today) : null;
+      const nextRank = nextItem ? effectiveRank(nextItem, today) : null;
+      const newRank = pinnedRankBetween(prevRank, nextRank);
+      const droppedChip = byId.get(cur.id)?.goalChip;
+      if (droppedChip) onReorderGoalChipRef.current?.(droppedChip, newRank);
+    };
+    window.addEventListener("pointermove", handleMove);
+    window.addEventListener("pointerup", handleUp);
+    return () => {
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", handleUp);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!liveGoalOrder) return;
+    const prevRects = prevGoalRowRectsRef.current;
+    liveGoalOrder.forEach((id) => {
+      if (id === draggingGoalId) return;
+      const el = goalRowElsRef.current[id];
+      const prevTop = prevRects[id];
+      if (!el || prevTop == null) return;
+      const newTop = el.getBoundingClientRect().top;
+      const delta = prevTop - newTop;
+      if (!delta) return;
+      el.style.transition = "none";
+      el.style.transform = `translateY(${delta}px)`;
+      // eslint-disable-next-line no-unused-expressions
+      el.offsetHeight;
+      el.style.transition = "transform 180ms ease";
+      el.style.transform = "";
+    });
+  }, [liveGoalOrder, draggingGoalId]);
 
   useEffect(() => {
     const handleMove = (e) => {
@@ -231,14 +325,32 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   // unified list. `goalKind` distinguishes the two for the checkbox handler below. Shown
   // in its own "Goals" section (right column) rather than mixed into "Anytime today" —
   // sorted by compareTaskPriority same as everywhere else, just among themselves.
+  // orderIndex/orderSetDate carry each chip's own dashboardOrderIndex/dashboardOrderSetDate
+  // (see useGoals) onto the synthetic row — same fields effectiveRank already reads for
+  // a dragged task, so a drag here slots into the exact same sort as everything else,
+  // just among these goal items only (isGoalItem is true for all of them, so the tier it
+  // adds is the same constant on both sides of every comparison below).
   const goalUntimedItems = [
-    ...dueGoalMilestones.map((c) => ({ id: `goal-${c.id}`, title: c.title, date: c.date, duration: null, notes: null, category: c.category, isGoalItem: true, goalKind: "milestone", goalChip: c })),
+    ...dueGoalMilestones.map((c) => ({ id: `goal-${c.id}`, title: c.title, date: c.date, duration: null, notes: null, category: c.category, isGoalItem: true, goalKind: "milestone", goalChip: c, orderIndex: c.dashboardOrderIndex, orderSetDate: c.dashboardOrderSetDate })),
     // `c.date` is the work-window-open day (can be earlier than the real due date for
     // a multi-day action) — the row's own urgency badge shows `c.dueDate` instead (see
     // App.jsx's dueChips), so it never claims "Carried over"/"Due X" against a day that
     // isn't actually the action's deadline.
-    ...dueGoalActions.map((c) => ({ id: `goal-${c.id}`, title: c.title, date: c.date, dueDate: c.dueDate, duration: null, notes: null, category: c.category, isGoalItem: true, goalKind: "action", goalChip: c })),
+    ...dueGoalActions.map((c) => ({ id: `goal-${c.id}`, title: c.title, date: c.date, dueDate: c.dueDate, duration: null, notes: null, category: c.category, isGoalItem: true, goalKind: "action", goalChip: c, orderIndex: c.dashboardOrderIndex, orderSetDate: c.dashboardOrderSetDate })),
   ].sort((a, b) => compareTaskPriority(a, b, todayISO));
+  const goalItemsById = new Map(goalUntimedItems.map((g) => [g.id, g]));
+  goalItemsByIdRef.current = goalItemsById;
+  const displayGoalItems = liveGoalOrder ? liveGoalOrder.map((id) => goalItemsById.get(id)).filter(Boolean) : goalUntimedItems;
+  const startGoalDrag = (id) => (e) => {
+    if (!onReorderGoalChip) return;
+    e.preventDefault();
+    const order = goalUntimedItems.map((g) => g.id);
+    const el = goalRowElsRef.current[id];
+    const grabOffsetY = el ? e.clientY - el.getBoundingClientRect().top : 0;
+    goalDragRef.current = { id, order, grabOffsetY };
+    setDraggingGoalId(id);
+    setLiveGoalOrder(order);
+  };
 
   // Tasks always come first and are ordered by how urgent they are — a timed task is
   // more pressing the sooner today it's due, so those sort by start time ascending;
@@ -1039,10 +1151,28 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
               <EmptyState text="No goal steps due yet." />
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {goalUntimedItems.map((g) => {
+                {displayGoalItems.map((g) => {
                   const done = pendingDoneIds.has(g.id);
                   return (
-                    <div key={g.id} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <div
+                      key={g.id}
+                      ref={(el) => { if (el) goalRowElsRef.current[g.id] = el; else delete goalRowElsRef.current[g.id]; }}
+                      style={{
+                        display: "flex", alignItems: "center", gap: 10,
+                        boxShadow: draggingGoalId === g.id ? "0 10px 24px rgba(15,23,42,0.18)" : "none",
+                        zIndex: draggingGoalId === g.id ? 2 : "auto",
+                        position: draggingGoalId === g.id ? "relative" : undefined,
+                      }}
+                    >
+                      {onReorderGoalChip && (
+                        <div
+                          onPointerDown={startGoalDrag(g.id)}
+                          title="Drag to reorder"
+                          style={{ display: "flex", flexShrink: 0, color: "#D1D5DB", cursor: "grab", touchAction: "none", padding: 5, margin: -5 }}
+                        >
+                          <GripVertical size={14} strokeWidth={2} />
+                        </div>
+                      )}
                       <Checkbox
                         checked={g.goalKind === "milestone" ? false : done}
                         onClick={() => (g.goalKind === "milestone" ? setView("goals") : completeWithWinAnimation(g.id, () => onToggleGoalChip?.(g.goalChip)))}

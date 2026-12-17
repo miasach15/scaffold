@@ -1,5 +1,7 @@
--- Lets Dashboard's own free-form drag reorder goal actions/milestones from different
--- goals side by side. A SEPARATE pair of columns from order_index/order_set_date above
+-- Already run. Lets Dashboard's own free-form drag reorder goal actions/milestones from
+-- different goals side by side (see useGoals.setMilestoneDashboardOrder/
+-- setActionDashboardOrder, and DashboardView's Goals section). A SEPARATE pair of
+-- columns from order_index/order_set_date above
 -- (goal_actions already has those) -- that pair means "position within this milestone's
 -- own action list" (what moveAction reorders, and what the Goals page itself renders
 -- by). Dashboard shows actions/milestones from different goals and milestones mixed
