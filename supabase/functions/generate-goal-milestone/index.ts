@@ -44,7 +44,7 @@ const MILESTONE_SCHEMA = {
 
 type PriorMilestone = { title: string; actions: { title: string }[] };
 
-function buildPrompt(outcome: string, category: string | undefined, priorMilestones: PriorMilestone[], milestoneIndex: number, totalMilestones: number | null, lightened: boolean | undefined, rejectedMilestone: PriorMilestone | null) {
+function buildPrompt(outcome: string, category: string | undefined, priorMilestones: PriorMilestone[], milestoneIndex: number, totalMilestones: number | null, lightened: boolean | undefined, rejectedMilestone: PriorMilestone | null, feedback: string | null) {
   const priorLine = priorMilestones.length === 0
     ? "This is the FIRST milestone — nothing's been decided yet."
     : `Already locked in, in order: ${priorMilestones.map((m, i) => `${i + 1}. "${m.title}" (${m.actions.map((a) => a.title).join(", ") || "no actions yet"})`).join("; ")}. Give the NEXT one in the sequence — don't repeat or overlap with any of these.`;
@@ -53,8 +53,15 @@ function buildPrompt(outcome: string, category: string | undefined, priorMilesto
   // the call it's retrying — with nothing telling the model its last answer for this
   // same slot was turned down, it had no reason to land anywhere different, which is
   // why pressing it so often just handed back a reworded copy of the same milestone.
+  // `feedback` is the student's own words on what to change, typed next to "Try again" —
+  // optional; when they gave one, it's specific guidance to follow, not just "be
+  // different somehow."
   const rejectedLine = rejectedMilestone
-    ? `\n\nThe student asked to try again on THIS milestone — their last suggestion, "${rejectedMilestone.title}" (${rejectedMilestone.actions.map((a) => a.title).join(", ") || "no actions"}), wasn't what they wanted. Give a genuinely different take on this same slot in the sequence — a different angle or approach, not just the same actions reworded.`
+    ? `\n\nThe student asked to try again on THIS milestone — their last suggestion, "${rejectedMilestone.title}" (${rejectedMilestone.actions.map((a) => a.title).join(", ") || "no actions"}), wasn't what they wanted.${
+        feedback && feedback.trim()
+          ? ` They said: "${feedback.trim()}" — make sure the new one actually reflects that.`
+          : " Give a genuinely different take on this same slot in the sequence — a different angle or approach, not just the same actions reworded."
+      }`
     : "";
 
   const countLine = totalMilestones == null
@@ -93,7 +100,7 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const { outcome, category, priorMilestones, milestoneIndex, totalMilestones, lightened, rejectedMilestone } = await req.json();
+    const { outcome, category, priorMilestones, milestoneIndex, totalMilestones, lightened, rejectedMilestone, feedback } = await req.json();
     if (!outcome || !outcome.trim()) {
       return new Response(JSON.stringify({ error: "missing outcome" }), { status: 400, headers: corsHeaders });
     }
@@ -101,7 +108,7 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "ANTHROPIC_API_KEY not set" }), { status: 500, headers: corsHeaders });
     }
 
-    const prompt = buildPrompt(outcome.trim(), category, Array.isArray(priorMilestones) ? priorMilestones : [], milestoneIndex || 1, totalMilestones ?? null, !!lightened, rejectedMilestone || null);
+    const prompt = buildPrompt(outcome.trim(), category, Array.isArray(priorMilestones) ? priorMilestones : [], milestoneIndex || 1, totalMilestones ?? null, !!lightened, rejectedMilestone || null, feedback || null);
 
     // Anthropic's API occasionally returns a transient overloaded_error / 429 —
     // retry a couple times with backoff before giving up.

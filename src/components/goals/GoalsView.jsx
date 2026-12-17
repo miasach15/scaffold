@@ -95,13 +95,20 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
   const [builderCurrent, setBuilderCurrent] = useState(null);
   const [builderLoading, setBuilderLoading] = useState(false);
   const [builderError, setBuilderError] = useState(null);
+  // What to tell the planner is wrong with the current milestone, typed next to "Try
+  // again" — optional; left blank, the planner's only told the last one got rejected
+  // (see fetchNextMilestone's rejectedMilestone) and to take a different angle on its
+  // own. Cleared whenever a new milestone slot starts (accepted, discarded, or a fresh
+  // "Break it down" run) — it's only ever feedback on whatever's currently showing.
+  const [builderFeedback, setBuilderFeedback] = useState("");
 
   // `rejected` is only ever set by "Try again" below (see regenerateMilestone) — the
   // milestone just shown that the student wants a different take on. Without telling the
   // planner what it already proposed for this exact slot, it had nothing to go on but
   // the same outcome/priorMilestones/index as the first call, which is why "Try again"
-  // so often just handed back a reworded copy of the same milestone.
-  const fetchNextMilestone = async (outcomeText, cat, prior, total, rejected = null) => {
+  // so often just handed back a reworded copy of the same milestone. `feedback` is the
+  // student's own words on what should be different, when they bothered to type any.
+  const fetchNextMilestone = async (outcomeText, cat, prior, total, rejected = null, feedback = "") => {
     setBuilderLoading(true);
     setBuilderError(null);
     try {
@@ -114,6 +121,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
           totalMilestones: total,
           lightened: stressLightened,
           rejectedMilestone: rejected ? { title: rejected.title, actions: (rejected.actions || []).map((a) => ({ title: a.title })) } : null,
+          feedback: feedback.trim() || null,
         },
       });
       if (error) throw error;
@@ -144,6 +152,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
     setBuilderAccepted([]);
     setBuilderTotal(null);
     setBuilderCurrent(null);
+    setBuilderFeedback("");
     fetchNextMilestone(outcomeWithWhy, category, [], null);
   };
 
@@ -157,6 +166,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
     const next = [...builderAccepted, builderCurrent];
     setBuilderAccepted(next);
     setBuilderCurrent(null);
+    setBuilderFeedback("");
     if (builderTotal && next.length >= builderTotal) {
       // Every milestone's been individually accepted — one last full-goal look before
       // anything actually gets created, same ProposalCard + confirmPlan path the plain
@@ -168,7 +178,10 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
     }
   };
 
-  const regenerateMilestone = () => fetchNextMilestone(builderOutcomeText, builderCategory, builderAccepted, builderTotal, builderCurrent);
+  const regenerateMilestone = () => {
+    fetchNextMilestone(builderOutcomeText, builderCategory, builderAccepted, builderTotal, builderCurrent, builderFeedback);
+    setBuilderFeedback("");
+  };
 
   const discardBuilder = () => {
     setBuilderActive(false);
@@ -176,6 +189,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
     setBuilderAccepted([]);
     setBuilderTotal(null);
     setBuilderError(null);
+    setBuilderFeedback("");
   };
 
   const updatePlanGoals = (updater) => setPendingPlan((p) => ({ goals: updater(p.goals) }));
@@ -286,6 +300,8 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
               onAccept={acceptMilestone}
               onRegenerate={regenerateMilestone}
               onDiscard={discardBuilder}
+              feedback={builderFeedback}
+              onSetFeedback={setBuilderFeedback}
             />
           ) : (
           <>
