@@ -572,9 +572,18 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
       // manualTaskDatePins) — without it, an Education session this just moved could
       // immediately look "movable" to the overload rebalancer (it reruns on every task
       // change, including this one) and get bumped off again before undo even has a
-      // chance to put it back where it started.
-      shiftOps.forEach((op) => manualTaskDatePins.current.set(op.taskId, op.toDate));
-      applyEarlyCompletionShift(shiftOps, setTaskDate);
+      // chance to put it back where it started. Lock every sibling to wherever it
+      // currently sits FIRST, before any of them actually move — with a chain of 2+
+      // siblings, applyEarlyCompletionShift writes them one at a time, and a sibling
+      // still waiting its turn would otherwise have no pin yet (or the wrong one) for
+      // however long that takes, which is exactly when a rebalance pass triggered by
+      // the sibling ahead of it in line could grab it instead.
+      shiftOps.forEach((op) => manualTaskDatePins.current.set(op.taskId, op.fromDate));
+      const pinThenSet = (taskId, toDate) => {
+        manualTaskDatePins.current.set(taskId, toDate);
+        return setTaskDate(taskId, toDate);
+      };
+      applyEarlyCompletionShift(shiftOps, pinThenSet);
     }
     setPendingDoneStepId(id);
     setPendingShiftOps(shiftOps);
@@ -587,8 +596,15 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     if (stepDoneUndo.undo() && pendingDoneStepId) {
       setTaskDone(pendingDoneStepId, false);
       if (pendingShiftOps.length > 0) {
-        pendingShiftOps.forEach((op) => manualTaskDatePins.current.set(op.taskId, op.fromDate));
-        applyEarlyCompletionShift(pendingShiftOps.map((op) => ({ taskId: op.taskId, toDate: op.fromDate })), setTaskDate);
+        // Same lock-in-place-first reasoning as requestStepDone above, mirrored for the
+        // reverse direction — each sibling is currently sitting at its toDate, so that's
+        // where it gets pinned until the reversal actually reaches it.
+        pendingShiftOps.forEach((op) => manualTaskDatePins.current.set(op.taskId, op.toDate));
+        const pinThenSet = (taskId, toDate) => {
+          manualTaskDatePins.current.set(taskId, toDate);
+          return setTaskDate(taskId, toDate);
+        };
+        applyEarlyCompletionShift(pendingShiftOps.map((op) => ({ taskId: op.taskId, toDate: op.fromDate })), pinThenSet);
       }
       setPendingDoneStepId(null);
       setPendingShiftOps([]);
