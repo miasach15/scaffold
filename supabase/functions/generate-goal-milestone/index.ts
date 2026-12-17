@@ -53,15 +53,19 @@ function buildPrompt(outcome: string, category: string | undefined, priorMilesto
   // the call it's retrying — with nothing telling the model its last answer for this
   // same slot was turned down, it had no reason to land anywhere different, which is
   // why pressing it so often just handed back a reworded copy of the same milestone.
-  // `feedback` is the student's own words on what to change, typed next to "Try again" —
-  // optional; when they gave one, it's specific guidance to follow, not just "be
-  // different somehow."
   const rejectedLine = rejectedMilestone
-    ? `\n\nThe student asked to try again on THIS milestone — their last suggestion, "${rejectedMilestone.title}" (${rejectedMilestone.actions.map((a) => a.title).join(", ") || "no actions"}), wasn't what they wanted.${
-        feedback && feedback.trim()
-          ? ` They said: "${feedback.trim()}" — make sure the new one actually reflects that.`
-          : " Give a genuinely different take on this same slot in the sequence — a different angle or approach, not just the same actions reworded."
-      }`
+    ? `\n\nThe student asked to try again on THIS milestone — their last suggestion, "${rejectedMilestone.title}" (${rejectedMilestone.actions.map((a) => a.title).join(", ") || "no actions"}), wasn't what they wanted. Give a genuinely different take on this same slot in the sequence — a different angle or approach, not just the same actions reworded.`
+    : "";
+
+  // `feedback` is the student's own words on what to change, typed next to "Try again" —
+  // kept as its OWN block and appended at the very end of the whole prompt (see the
+  // return below), deliberately separate from rejectedLine above and placed after every
+  // other instruction (word counts, days-needed estimates, title-length rules, etc.) —
+  // a specific instruction buried in the middle of a long, detail-heavy prompt is far
+  // more likely to get lost among all of that than one that's the last thing the model
+  // reads before it actually writes the milestone.
+  const feedbackLine = feedback && feedback.trim()
+    ? `\n\nIMPORTANT: the student told you directly what they want changed about this milestone: "${feedback.trim()}". Treat that as a direct instruction, not a suggestion to weigh against everything above — the milestone and actions you return must actually reflect it.`
     : "";
 
   const countLine = totalMilestones == null
@@ -88,7 +92,7 @@ Titles matter because they're shown as small chips on a calendar:
 - Milestone title: max ~6 words.
 - Action titles: max ~4-5 words (aim under 30 characters). Lead with a verb ("Book flights", "Email advisor", "Draft outline") — no filler words like "consider" or "try to", no sub-clauses, no trailing detail after a comma or "for"/"about".${lightened ? `
 
-The user told Scaffold they're feeling overwhelmed this week. Lean toward fewer actions for this milestone (3-4 rather than 5), each closer to 20 minutes than 45 — the goal right now is "this feels manageable," not maximum thoroughness.` : ""}`;
+The user told Scaffold they're feeling overwhelmed this week. Lean toward fewer actions for this milestone (3-4 rather than 5), each closer to 20 minutes than 45 — the goal right now is "this feels manageable," not maximum thoroughness.` : ""}${feedbackLine}`;
 }
 
 const corsHeaders = {
