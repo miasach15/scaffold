@@ -64,8 +64,14 @@ function buildPrompt(outcome: string, category: string | undefined, priorMilesto
   // a specific instruction buried in the middle of a long, detail-heavy prompt is far
   // more likely to get lost among all of that than one that's the last thing the model
   // reads before it actually writes the milestone.
+  //
+  // Explicitly allowed to override the 4-5-action-count/sizing guidance above, not just
+  // sit alongside it — a request like "one action per episode, repeated" for an 8-episode
+  // show genuinely needs more than 5 actions, and without this the model kept trying to
+  // satisfy both at once, compressing several episodes into one action ("Watch 2 key
+  // episodes") instead of actually giving one action per episode like asked.
   const feedbackLine = feedback && feedback.trim()
-    ? `\n\nIMPORTANT: the student told you directly what they want changed about this milestone: "${feedback.trim()}". Treat that as a direct instruction, not a suggestion to weigh against everything above — the milestone and actions you return must actually reflect it.`
+    ? `\n\nIMPORTANT: the student told you directly what they want changed about this milestone: "${feedback.trim()}". This is a direct instruction, not a suggestion to weigh against the guidance above. If it conflicts with the usual action count (4-5) or sizing rules — for instance, asking for one action per episode/item/person, repeated — follow their instruction exactly instead: let the action count and shape flex to match what they actually asked for, don't compress or merge items together just to stay near 5 actions.`
     : "";
 
   const countLine = totalMilestones == null
