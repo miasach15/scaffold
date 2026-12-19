@@ -1,16 +1,19 @@
 import { useState } from "react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { MUTED } from "../../lib/constants";
 import { remainingNoteSteps } from "../../lib/stepNotes";
 import Checkbox from "./Checkbox";
 
 // A session's notes can be several comma-joined micro-steps (see groupItemsByDate) when
-// more than one landed on the same work day. Every one of them is a real thing due
-// TODAY, so every one of them always shows — none of it waits behind a click, since
-// hiding it would mean finishing "Next: X" quietly reveals more work that was there all
-// along, which reads as the app hiding things rather than helping. Wherever a task's
-// steps show up (Dashboard, Education, Tasks, the focus timer), it's this same
-// component.
+// more than one landed on the same work day. "Next: X" always shows on its own — that's
+// the one thing to actually act on right now. The rest, when there is more, sits behind
+// a small expand toggle rather than always showing: collapsed by default, not hidden —
+// a count right there on the toggle ("+11 more") and one click away, so finishing "Next:
+// X" never surfaces work nobody knew was coming, it's just not all laid out unasked for.
+// Wherever a task's steps show up (Dashboard, Education, Tasks, the focus timer), it's
+// this same component.
 export default function StepNotes({ notes, title, taskId, checkedSteps, onCheckOffStep, color, fontSize = 11.5, align }) {
+  const [expanded, setExpanded] = useState(false);
   // Checkbox's own pop/tick/burst only plays on a real false→true flip of its `checked`
   // prop — a part here never actually reaches `checked` once it's crossed off (it just
   // leaves the list), so without this it looked like tapping one did nothing at all,
@@ -40,6 +43,18 @@ export default function StepNotes({ notes, title, taskId, checkedSteps, onCheckO
     <div style={{ marginTop: 1, textAlign: align }}>
       <div style={{ fontSize, color: baseColor, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Next: {remaining[0]}</div>
       {remaining.length > 1 && (
+        <button
+          onClick={(e) => { e.stopPropagation(); setExpanded((x) => !x); }}
+          style={{
+            display: "flex", alignItems: "center", gap: 3, marginTop: 3, background: "none", border: "none", padding: 0, cursor: "pointer",
+            fontSize: fontSize - 0.5, color: MUTED, justifyContent: align === "center" ? "center" : "flex-start", width: align === "center" ? "100%" : "auto",
+          }}
+        >
+          {expanded ? <ChevronDown size={11} strokeWidth={2.3} /> : <ChevronRight size={11} strokeWidth={2.3} />}
+          {expanded ? "Hide steps" : `+${remaining.length - 1} more`}
+        </button>
+      )}
+      {expanded && remaining.length > 1 && (
         <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 4, paddingLeft: align === "center" ? 0 : 15, textAlign: "left" }}>
           {remaining.slice(1).map((p, i) => (
             <div key={i} style={{ display: "flex", alignItems: "center", gap: 6, justifyContent: align === "center" ? "center" : "flex-start" }}>
