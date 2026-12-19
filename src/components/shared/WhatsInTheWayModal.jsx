@@ -8,7 +8,7 @@ import ModalPortal from "./ModalPortal";
 // open text box, since naming the actual blocker is itself the hard part when you're
 // avoiding something. Each reason routes to whichever existing tool actually helps with
 // THAT specific blocker, rather than just acknowledging the nudge and moving on.
-export default function WhatsInTheWayModal({ taskTitle, onClose, onSnooze, onBreakDown, onQuickStart, breakingDown }) {
+export default function WhatsInTheWayModal({ taskTitle, isBreakdownStep, onClose, onSnooze, onBreakDown, onQuickStart, breakingDown }) {
   const reasons = [
     {
       key: "logistics",
@@ -16,13 +16,16 @@ export default function WhatsInTheWayModal({ taskTitle, onClose, onSnooze, onBre
       detail: "It's in my backpack, at school, whatever. Not reachable right now.",
       action: () => { onSnooze(); onClose(); },
     },
-    {
+    // Breaking down a step that's already part of a breakdown or Education assignment
+    // doesn't fit this flow (onBreakDown turns ONE plain task into a group of steps) —
+    // this option only makes sense for a plain task that isn't one of those yet.
+    ...(isBreakdownStep ? [] : [{
       key: "stuck",
       label: "Not sure where to start",
       detail: "Break it into small, obvious first steps instead of one big thing.",
       action: onBreakDown,
       loading: breakingDown,
-    },
+    }]),
     {
       key: "friction",
       label: "Just hard to start",

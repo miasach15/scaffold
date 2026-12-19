@@ -835,10 +835,12 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                         // undone — not "a lot left to do," specifically "stuck on this one
                         // thing a while" — worth a nudge to switch to something else for now.
                         const stuckOnThis = staleSessionCount(tasks, { eduId: t.eduId, groupId: t.groupId }, todayISO) >= STALE_SESSION_THRESHOLD || isStalePlainTask(t, todayISO);
-                        // Only a plain task gets the tappable "What's in the way?" picker — a
-                        // group/Education item is already broken into steps, so "break it
-                        // down" doesn't apply the same way; its nudge stays plain text.
-                        const stuckIsActionable = stuckOnThis && !t.groupId && !t.eduId && onOpenWhatsInTheWay;
+                        // A group/Education item gets the same tappable "What's in the
+                        // way?" picker as a plain task — "push to tomorrow" and "open focus
+                        // timer" both still make sense on one of its steps; the modal itself
+                        // (see WhatsInTheWayModal's isBreakdownStep) just drops the "break it
+                        // down" option, since this is already broken into steps.
+                        const stuckIsActionable = stuckOnThis && onOpenWhatsInTheWay;
                         return (
                           <div key={t.id}>
                           <div

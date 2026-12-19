@@ -1731,6 +1731,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
       {stuckTaskId && (
         <WhatsInTheWayModal
           taskTitle={tasks.find((t) => t.id === stuckTaskId)?.title || ""}
+          isBreakdownStep={!!tasks.find((t) => t.id === stuckTaskId)?.groupId || !!tasks.find((t) => t.id === stuckTaskId)?.eduId}
           breakingDown={breakingDownExisting}
           onClose={() => setStuckTaskId(null)}
           onSnooze={() => pushTaskForward(stuckTaskId)}

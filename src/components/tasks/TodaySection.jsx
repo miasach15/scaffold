@@ -447,10 +447,13 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
             // — worth a nudge to switch to something else for a while, same as Dashboard's
             // own "Anytime today" row gives it.
             const stuckOnThis = !it.done && (staleSessionCount(tasks, { eduId: it.eduId, groupId: it.groupId }, todayISO) >= STALE_SESSION_THRESHOLD || isStalePlainTask(it, todayISO));
-            // Only a plain task (no groupId/eduId) gets the tappable picker — those are
-            // the only rows here whose `id` is a real task id, not a synthetic group/edu
-            // composite one, and the only case "break it down" actually applies to.
-            const stuckIsActionable = stuckOnThis && !it.groupId && !it.eduId && onOpenWhatsInTheWay;
+            // A group/Education row gets the same tappable picker as a plain task —
+            // "push to tomorrow" and "open focus timer" both still make sense on one of
+            // its steps; the modal itself (see WhatsInTheWayModal's isBreakdownStep) just
+            // drops the "break it down" option for these, since they're already broken
+            // into steps. `focusId` (not `id`, which is a synthetic group/edu composite
+            // for a groupItems row) is always the real underlying task id.
+            const stuckIsActionable = stuckOnThis && onOpenWhatsInTheWay && it.focusId;
             return (
               <div key={it.id} style={{ display: "flex", alignItems: "center", gap: 10, opacity: it.done ? 0.5 : active ? 1 : 0.85 }}>
                 <Checkbox
@@ -487,7 +490,7 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
                   {stuckOnThis && (
                     stuckIsActionable ? (
                       <button
-                        onClick={(e) => { e.stopPropagation(); onOpenWhatsInTheWay(it.id); }}
+                        onClick={(e) => { e.stopPropagation(); onOpenWhatsInTheWay(it.focusId); }}
                         style={{ background: "none", border: "none", padding: 0, fontSize: 11, color: TONE.warn.text, marginTop: 1, cursor: "pointer", textDecoration: "underline", textAlign: "left" }}
                       >
                         Stuck on this a while — what's in the way?
