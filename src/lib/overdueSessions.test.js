@@ -130,22 +130,47 @@ describe("planOverdueSessionReflow — now covers \"break it down\" group steps 
   });
 });
 
-describe("planOverdueSessionReflow — oldest overdue first, one task at a time", () => {
-  it("two overdue sessions (Sun, Mon), today Tue, due Fri: Sun resolves before Mon, one session per day, no duplicates", () => {
+describe("planOverdueSessionReflow — multiple overdue sessions keep their original order", () => {
+  it("two overdue sessions (Sun, Mon), today Tue, due Fri: Sun still lands before Mon, one session per day, no duplicates", () => {
     const tasks = [session("sun", "2026-09-13"), session("mon", "2026-09-14")];
     const eduItems = [{ id: "e1", dueDate: "2026-09-18" }];
     const ops = planOverdueSessionReflow(tasks, eduItems, "2026-09-15");
-
-    // Sun's op(s) must all come before Mon's first op — oldest overdue processed first.
-    const firstMonIdx = ops.findIndex((o) => (o.taskId || o.overdueTaskId) === "mon");
-    const lastSunIdx = ops.map((o) => (o.taskId || o.overdueTaskId) === "sun").lastIndexOf(true);
-    expect(lastSunIdx).toBeLessThan(firstMonIdx);
 
     const dateOf = { sun: "2026-09-13", mon: "2026-09-14" };
     for (const op of ops) if (op.type === "move") dateOf[op.taskId] = op.toDate;
     const dates = Object.values(dateOf);
     expect(new Set(dates).size).toBe(dates.length); // no duplicates
     expect(dates.every((d) => d >= "2026-09-15")).toBe(true); // nothing still overdue
+    // Sun was scheduled first — it must still land on an earlier day than Mon, not
+    // just "somewhere not in the past."
+    expect(dateOf.sun < dateOf.mon).toBe(true);
+
+    // Ops must also apply safely in order — no date ever collides with another of this
+    // same series' sessions at any point partway through.
+    const running = { sun: "2026-09-13", mon: "2026-09-14" };
+    for (const op of ops) {
+      running[op.taskId] = op.toDate;
+      expect(new Set(Object.values(running)).size).toBe(Object.values(running).length);
+    }
+  });
+
+  it("three overdue sessions keep their dependency order — a later step never lands before an earlier one it depends on (the 'name the doc, then use the name' case)", () => {
+    const tasks = [
+      session("name-doc", "2026-09-10", { notes: "Name the doc" }),
+      session("outline", "2026-09-11", { notes: "Write the outline" }),
+      session("essay", "2026-09-12", { notes: "Use the name to write the essay" }),
+    ];
+    const eduItems = [{ id: "e1", dueDate: "2026-09-20" }];
+    const ops = planOverdueSessionReflow(tasks, eduItems, "2026-09-15");
+
+    const dateOf = { "name-doc": "2026-09-10", outline: "2026-09-11", essay: "2026-09-12" };
+    for (const op of ops) if (op.type === "move") dateOf[op.taskId] = op.toDate;
+    // Still in the same relative order they were created in, just shifted into the future.
+    expect(dateOf["name-doc"] < dateOf.outline).toBe(true);
+    expect(dateOf.outline < dateOf.essay).toBe(true);
+    expect(dateOf["name-doc"]).toBe("2026-09-15");
+    expect(dateOf.outline).toBe("2026-09-16");
+    expect(dateOf.essay).toBe("2026-09-17");
   });
 });
 

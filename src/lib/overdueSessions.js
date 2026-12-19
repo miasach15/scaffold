@@ -36,17 +36,16 @@ function reflowSeries(working, dueISO, todayISO, ops) {
   // app already follows — so the shift window's last usable day is the day before.
   const maxWorkDay = duePassed ? todayISO : dayBefore(dueISO);
 
-  // Resolve the oldest remaining overdue session for this task, one at a time, until
-  // none are left — this is what makes two overdue sessions for the same task
-  // process oldest-first: each pass re-reads `working` (already mutated by the
-  // previous pass), so the loop naturally advances to the next-oldest.
-  let guard = 0;
-  while (guard++ < 200) {
-    const overdue = working.filter((s) => !s.done && s.date < todayISO).sort((a, b) => a.date.localeCompare(b.date));
-    if (overdue.length === 0) break;
-    const target = overdue[0];
-
-    if (duePassed) {
+  if (duePassed) {
+    // Resolve the oldest remaining overdue session for this task, one at a time, until
+    // none are left — everything funnels onto or into today regardless of how many
+    // there are, so there's no earlier/later relationship between them left to keep
+    // straight once the due date itself has already passed.
+    let guard = 0;
+    while (guard++ < 200) {
+      const overdue = working.filter((s) => !s.done && s.date < todayISO).sort((a, b) => a.date.localeCompare(b.date));
+      if (overdue.length === 0) break;
+      const target = overdue[0];
       const todaySession = working.find((s) => s.id !== target.id && s.date === todayISO);
       if (!todaySession) {
         ops.push({ type: "move", taskId: target.id, toDate: todayISO });
@@ -56,60 +55,60 @@ function reflowSeries(working, dueISO, todayISO, ops) {
         todaySession.notes = mergeAbsorbedNotes(todaySession.notes, target.notes);
         working.splice(working.indexOf(target), 1);
       }
-      continue;
     }
+    return;
+  }
 
-    // Which of today..maxWorkDay already have a session for this task, split into
-    // "done" (fixed in place, can't be displaced or landed on — the walk below steps
-    // over these without touching them) and "not done" (can be pushed forward).
-    const occupied = new Map();
-    const doneDays = new Set();
-    for (const s of working) {
-      if (s.id === target.id || s.date < todayISO || s.date > maxWorkDay) continue;
-      if (s.done) doneDays.add(s.date);
-      else occupied.set(s.date, s);
-    }
+  // Every not-done session for this series that belongs somewhere between today and
+  // the due date — whether it's overdue already or already sitting in that window —
+  // laid out together in ONE pass, in the exact order they're already in (earliest
+  // date first), one to a day, skipping any day a done session has already claimed
+  // (fixed in place, never displaced or landed on).
+  //
+  // This used to resolve one overdue session at a time instead — the single oldest
+  // one, re-picked fresh after each move, same as the duePassed branch above — which
+  // interleaved them: each newly-placed session took over today's one slot and bumped
+  // whatever had just landed there back a day, and repeating that for every overdue
+  // session in a series could fully reverse their order by the end — a LATER step
+  // (e.g. "write the essay using the doc name") landing before an EARLIER one it
+  // actually depends on (e.g. "name the doc"). Laying every one of them out together
+  // up front, in their original order, can't do that: whichever was scheduled first
+  // always gets whichever slot comes first.
+  const queue = working.filter((s) => !s.done && s.date && s.date <= maxWorkDay).sort((a, b) => a.date.localeCompare(b.date));
+  if (queue.length === 0) return;
 
-    let day = todayISO;
-    let carrying = target;
-    const chain = [];
-    let foundFreeDay = false;
-    while (day <= maxWorkDay) {
-      if (doneDays.has(day)) {
-        day = nextDayISO(day);
-        continue;
-      }
-      if (!occupied.has(day)) {
-        chain.push({ session: carrying, toDate: day });
-        foundFreeDay = true;
-        break;
-      }
-      chain.push({ session: carrying, toDate: day });
-      carrying = occupied.get(day);
-      day = nextDayISO(day);
-    }
+  const doneDays = new Set(working.filter((s) => s.done && s.date >= todayISO && s.date <= maxWorkDay).map((s) => s.date));
+  const slots = [];
+  for (let day = todayISO; day <= maxWorkDay; day = nextDayISO(day)) {
+    if (!doneDays.has(day)) slots.push(day);
+  }
 
-    if (foundFreeDay) {
-      for (let i = chain.length - 1; i >= 0; i--) {
-        const { session, toDate } = chain[i];
-        ops.push({ type: "move", taskId: session.id, toDate });
-        session.date = toDate;
-      }
-    } else {
-      // Every day in the window is already taken (this project is already worked on
-      // every single day between now and its due date) — absorb into today rather
-      // than shift, since there's nowhere left to shift to.
-      const todaySession = working.find((s) => s.id !== target.id && s.date === todayISO);
-      if (todaySession) {
-        ops.push({ type: "absorb", overdueTaskId: target.id, targetTaskId: todaySession.id, absorbedNotes: target.notes, absorbedCheckedSteps: target.checkedSteps });
-        todaySession.notes = mergeAbsorbedNotes(todaySession.notes, target.notes);
-        working.splice(working.indexOf(target), 1);
-      } else {
-        // Defensive fallback only — todaySession missing here would mean today was
-        // free, which the walk above would already have caught.
-        ops.push({ type: "move", taskId: target.id, toDate: todayISO });
-        target.date = todayISO;
-      }
+  // Every day in the window is already taken — not enough slots for the whole queue.
+  // The oldest ones beyond capacity absorb into whichever session ends up on today
+  // (the first one that DOES get a real slot) rather than shifting, since there's
+  // nowhere left to shift to — same "pile into today" fallback a single overdue
+  // session already got. Absorbed oldest-last so the merged notes still read in their
+  // original order (oldest first, the target's own original content last — see
+  // mergeAbsorbedNotes).
+  const overflow = Math.max(0, queue.length - slots.length);
+  for (let i = overflow - 1; i >= 0; i--) {
+    const absorbed = queue[i];
+    const target = queue[overflow];
+    ops.push({ type: "absorb", overdueTaskId: absorbed.id, targetTaskId: target.id, absorbedNotes: absorbed.notes, absorbedCheckedSteps: absorbed.checkedSteps });
+    target.notes = mergeAbsorbedNotes(target.notes, absorbed.notes);
+    working.splice(working.indexOf(absorbed), 1);
+  }
+
+  // Applied last-slot-first — moving the latest-scheduled one first always vacates the
+  // day the next-latest one needs, so at every point in an in-order apply, the day a
+  // session is moving to has already been cleared. No transient collision even if a
+  // refresh lands mid-apply, same invariant a chain shift always kept.
+  for (let i = queue.length - 1; i >= overflow; i--) {
+    const s = queue[i];
+    const slot = slots[i - overflow];
+    if (s.date !== slot) {
+      ops.push({ type: "move", taskId: s.id, toDate: slot });
+      s.date = slot;
     }
   }
 }
