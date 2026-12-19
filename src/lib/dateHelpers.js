@@ -178,6 +178,24 @@ export const studyRampMinutes = (i, count) => {
   if (count <= 1) return 90;
   return Math.round((30 + (90 - 30) * (i / (count - 1))) / 5) * 5;
 };
+// The actual day range an assessment's study sessions are ever allowed to land in —
+// never more than a week (MAX_LEAD_DAYS) before it, whatever a caller asks for, and
+// always ending on the night before (never on the due date itself). Exported on its own
+// so anywhere else that offers a day for an assessment's own session — the manual "+ Add
+// session" day picker included — can only ever offer a day from this same window,
+// instead of silently allowing one further back than assessmentStudyDates itself would
+// ever actually choose.
+export const assessmentStudyWindow = (dueISO) => {
+  const todayISOStr = toISO(new Date());
+  const lastWorkDay = dayBefore(dueISO);
+  if (lastWorkDay < todayISOStr) return [todayISOStr];
+
+  const MAX_LEAD_DAYS = 7;
+  const earliestCandidate = toISO(addDays(new Date(lastWorkDay + "T00:00:00"), -(MAX_LEAD_DAYS - 1)));
+  const windowStart = earliestCandidate < todayISOStr ? todayISOStr : earliestCandidate;
+  return dateRangeISO(windowStart, lastWorkDay); // ascending; lastWorkDay is always the final entry
+};
+
 // An assessment's actual study dates: the day right before it is never optional — that's
 // the one session that always has to be there, test or no test, however busy that day
 // already looks — and studying never starts more than a week (MAX_LEAD_DAYS) out, however
@@ -190,14 +208,11 @@ export const studyRampMinutes = (i, count) => {
 // already-close-to-the-test window a given session lands on, so load wins ties, with the
 // day nearer the test preferred only when two candidates are equally loaded.
 export const assessmentStudyDates = (dueISO, count, existingTasks, existingEvents) => {
-  const todayISOStr = toISO(new Date());
-  const lastWorkDay = dayBefore(dueISO);
-  if (lastWorkDay < todayISOStr) return [todayISOStr];
-
-  const MAX_LEAD_DAYS = 7;
-  const earliestCandidate = toISO(addDays(new Date(lastWorkDay + "T00:00:00"), -(MAX_LEAD_DAYS - 1)));
-  const windowStart = earliestCandidate < todayISOStr ? todayISOStr : earliestCandidate;
-  const candidates = dateRangeISO(windowStart, lastWorkDay); // ascending; lastWorkDay is always the final entry
+  const candidates = assessmentStudyWindow(dueISO);
+  // The due date's already today or past — assessmentStudyWindow collapses to just
+  // today either way, so there's nothing left to distribute a requested `count` across;
+  // ignore it entirely rather than packing several copies of today into the result.
+  if (dayBefore(dueISO) < toISO(new Date())) return candidates;
   const wanted = Math.max(1, count);
 
   if (wanted === candidates.length) return candidates;
@@ -223,7 +238,7 @@ export const assessmentStudyDates = (dueISO, count, existingTasks, existingEvent
     .sort((a, b) => loadOf(a) - loadOf(b) || b.localeCompare(a))
     .slice(0, wanted - 1)
     .sort((a, b) => a.localeCompare(b));
-  return [...rest, lastWorkDay];
+  return [...rest, candidates[candidates.length - 1]];
 };
 export const formatShortDate = (iso) =>
   new Date(iso + "T00:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
