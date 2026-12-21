@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { ChevronUp, ChevronDown, Play } from "lucide-react";
+import { ChevronUp, ChevronDown, Play, Sparkles } from "lucide-react";
 import { decimalToTimeInput, decimalToTimeLabel, formatShortDate, timeToDecimal } from "../../lib/dateHelpers";
 import { inputStyle, noTypeDateProps } from "../../lib/styles";
-import { INK, MUTED, PRIMARY_DARK, PRIMARY_TEXT_ON_TINT, SURFACE } from "../../lib/constants";
+import { FIELD_TINT, INK, MUTED, PRIMARY_DARK, PRIMARY_TEXT_ON_TINT, SURFACE } from "../../lib/constants";
 import { deleteBtn, ghostBtn } from "../../lib/styles";
 import Checkbox from "../shared/Checkbox";
 import UrgencyBadge from "../shared/UrgencyBadge";
@@ -29,7 +29,7 @@ function MiniProgressBar({ pct }) {
   );
 }
 
-export default function MilestoneBlock({ milestone, col, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onRenameAction, onSetActionDueDate, onOpenFocus }) {
+export default function MilestoneBlock({ milestone, col, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onRenameAction, onSetActionDueDate, onRegenerateMilestone, onOpenFocus }) {
   const [actionTitle, setActionTitle] = useState("");
   const [actionDate, setActionDate] = useState("");
   const [editingMilestone, setEditingMilestone] = useState(false);
@@ -38,10 +38,31 @@ export default function MilestoneBlock({ milestone, col, onAddAction, onMoveActi
   const [actionDraft, setActionDraft] = useState("");
   const [editingDateId, setEditingDateId] = useState(null);
   const [editingMilestoneDate, setEditingMilestoneDate] = useState(false);
+  // "Improve with AI" — same optional "what should be different" box as the one-at-a-
+  // time goal builder's own "Try again" (see GoalsView/MilestoneBuilderCard), just
+  // reachable on a milestone that's already part of a real, already-created goal.
+  const [showAIRow, setShowAIRow] = useState(false);
+  const [aiFeedback, setAiFeedback] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState(null);
   const done = milestone.actions.filter((a) => a.done).length;
   const total = milestone.actions.length;
   const milestoneDone = total > 0 && done === total;
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+  const regenerate = async () => {
+    if (aiLoading) return;
+    setAiLoading(true);
+    setAiError(null);
+    const result = await onRegenerateMilestone(aiFeedback);
+    setAiLoading(false);
+    if (result?.ok) {
+      setShowAIRow(false);
+      setAiFeedback("");
+    } else {
+      setAiError(result?.error || "Couldn't reach the planner.");
+    }
+  };
 
   const addAction = () => {
     if (!actionTitle.trim()) return;
@@ -147,8 +168,39 @@ export default function MilestoneBlock({ milestone, col, onAddAction, onMoveActi
           <button onClick={() => setEditingMilestoneDate(true)} title="Set a target date: this will auto-fill dates for actions below" style={{ background: "none", border: "none", cursor: "pointer", fontSize: 10.5, color: MUTED, fontWeight: 500, whiteSpace: "nowrap", padding: 0 }}>+ target date</button>
         )}
         {total > 0 && <MiniProgressBar pct={pct} />}
+        {onRegenerateMilestone && (
+          <button
+            onClick={() => setShowAIRow((x) => !x)}
+            title="Ask AI to redo this milestone's not-done actions"
+            style={{ display: "flex", alignItems: "center", gap: 4, background: showAIRow ? FIELD_TINT : "none", border: "none", borderRadius: 8, padding: "3px 7px", cursor: "pointer", fontSize: 10.5, fontWeight: 600, color: "#7B8794" }}
+          >
+            <Sparkles size={11} strokeWidth={2.2} /> AI
+          </button>
+        )}
         <button onClick={onRemoveMilestone} className="btn-delete" style={deleteBtn}>×</button>
       </div>
+      {showAIRow && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 10, paddingLeft: 28 }}>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <input
+              value={aiFeedback}
+              disabled={aiLoading}
+              onChange={(e) => setAiFeedback(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && regenerate()}
+              placeholder="What should be different? (optional)"
+              style={{ ...inputStyle, flex: "1 1 160px", minWidth: 0, fontSize: 12, padding: "6px 8px" }}
+            />
+            <button onClick={regenerate} disabled={aiLoading} style={{ ...ghostBtn, fontSize: 12, padding: "6px 10px", opacity: aiLoading ? 0.6 : 1 }}>
+              {aiLoading ? "Working on it..." : "Regenerate"}
+            </button>
+          </div>
+          {/* Only the not-done actions below actually get replaced — see
+              regenerateMilestoneWithAI — so this is safe to run even with some of this
+              milestone's own actions already checked off. */}
+          {done > 0 && <div style={{ fontSize: 10.5, color: MUTED }}>The {done} already checked off stay as they are.</div>}
+          {aiError && <div style={{ fontSize: 11.5, color: "#B03A3A" }}>{aiError}</div>}
+        </div>
+      )}
       {milestone.actions.length > 0 && (
         <div style={{ display: "flex", flexDirection: "column", gap: 5, marginBottom: 8, paddingLeft: 28 }}>
           {milestone.actions.map((a, i) => (

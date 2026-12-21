@@ -33,7 +33,7 @@ const GOAL_EXAMPLES = [
   "Save up for a car",
 ];
 
-export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveGoal, onRenameGoal, onSetGoalCategory, onSetGoalDeadline, onAddMilestone, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRenameAction, onSetActionDueDate, onOpenFocus, stressLightened }) {
+export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveGoal, onRenameGoal, onSetGoalCategory, onSetGoalDeadline, onAddMilestone, onRemoveMilestone, onRenameMilestone, onSetMilestoneDueDate, onAddAction, onMoveAction, onSetActionDone, onRemoveAction, onRenameAction, onSetActionDueDate, onRegenerateMilestone, onOpenFocus, stressLightened }) {
   // Goals used to hardcode Personal/Health/Social (deliberately leaving out Education,
   // since Education had its own separate system) — now that categories are user-defined,
   // that exclusion doesn't make sense anymore; a goal can be any category the user has.
@@ -427,6 +427,7 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
                 onRemoveAction={onRemoveAction}
                 onRenameAction={onRenameAction}
                 onSetActionDueDate={onSetActionDueDate}
+                onRegenerateMilestone={onRegenerateMilestone}
                 onOpenFocus={onOpenFocus}
                 stressLightened={stressLightened}
               />

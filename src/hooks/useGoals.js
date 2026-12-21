@@ -429,6 +429,80 @@ export function useGoals(userId, tasks, events) {
     if (error) fail("setActionDashboardOrder", error);
   }, []);
 
+  // Asks the planner (same generate-goal-milestone edge function the step-by-step
+  // builder uses — see GoalsView's regenerateMilestone) to redo ONE milestone that's
+  // already part of a real, already-created goal, instead of only ever being able to
+  // get AI help on a milestone during that one-time initial build. `feedback` is
+  // optional, same "what should be different" box as the builder's own "Try again".
+  // `priorMilestones` here is every OTHER milestone in the goal, not just the ones
+  // chronologically before it (there's no "next in sequence" here, just "don't
+  // duplicate anything else already in this goal"). Already-done actions on this
+  // milestone are left completely alone — regenerating is for what's LEFT to do, not a
+  // way to silently erase finished work; only the not-done ones are replaced.
+  // Returns { ok: true } or { ok: false, error } instead of going through fail()'s
+  // generic toast, so the caller can show the real message inline next to the retry.
+  const regenerateMilestoneWithAI = useCallback(async (goalId, milestoneId, feedback) => {
+    const goal = goals.find((g) => g.id === goalId);
+    const milestone = goal?.milestones.find((m) => m.id === milestoneId);
+    if (!userId || !goal || !milestone) return { ok: false, error: "Couldn't find that milestone." };
+
+    const otherMilestones = goal.milestones
+      .filter((m) => m.id !== milestoneId)
+      .map((m) => ({ title: m.title, actions: (m.actions || []).map((a) => ({ title: a.title })) }));
+    const milestoneIndex = goal.milestones.findIndex((m) => m.id === milestoneId) + 1;
+    const rejectedMilestone = { title: milestone.title, actions: milestone.actions.map((a) => ({ title: a.title })) };
+
+    let data, error;
+    try {
+      ({ data, error } = await supabase.functions.invoke("generate-goal-milestone", {
+        body: {
+          outcome: goal.title,
+          category: goal.category,
+          priorMilestones: otherMilestones,
+          milestoneIndex,
+          totalMilestones: goal.milestones.length,
+          rejectedMilestone,
+          feedback: feedback?.trim() || null,
+        },
+      }));
+    } catch (e) {
+      return { ok: false, error: e.message || "Couldn't reach the planner." };
+    }
+    if (error) return { ok: false, error: error.message || "Couldn't reach the planner." };
+    if (data?.error) return { ok: false, error: data.error };
+    if (!data?.milestone) return { ok: false, error: "No milestone came back. Try again." };
+
+    const newTitle = data.milestone.title?.trim() || milestone.title;
+    const doneActions = milestone.actions.filter((a) => a.done);
+    const notDoneIds = milestone.actions.filter((a) => !a.done).map((a) => a.id);
+    const newActionsRaw = (data.milestone.actions || []).filter((a) => a.title?.trim());
+    const newActionRows = newActionsRaw.map((a, i) => ({
+      id: uid(), user_id: userId, milestone_id: milestoneId, title: a.title.trim(), due_date: null, done: false,
+      order_index: doneActions.length + i, days_needed: a.daysNeeded > 0 ? Math.round(a.daysNeeded) : null,
+    }));
+
+    setGoals((gs) => gs.map((g) => (g.id !== goalId ? g : {
+      ...g,
+      milestones: g.milestones.map((m) => (m.id !== milestoneId ? m : {
+        ...m,
+        title: newTitle,
+        actions: [...doneActions, ...newActionRows.map(actionFromRow)],
+      })),
+    })));
+
+    const results = await Promise.all([
+      supabase.from("milestones").update({ title: newTitle }).eq("id", milestoneId),
+      ...(notDoneIds.length > 0 ? [supabase.from("goal_actions").delete().in("id", notDoneIds)] : []),
+      ...(newActionRows.length > 0 ? [supabase.from("goal_actions").insert(newActionRows)] : []),
+    ]);
+    const firstError = results.find((r) => r.error)?.error;
+    if (firstError) {
+      fail("regenerateMilestoneWithAI", firstError);
+      return { ok: false, error: firstError.message || "Saved locally, but couldn't sync." };
+    }
+    return { ok: true };
+  }, [goals, userId]);
+
   const setActionDone = useCallback(async (goalId, milestoneId, actionId, done) => {
     setGoals((gs) => gs.map((g) => g.id !== goalId ? g : {
       ...g,
@@ -563,5 +637,5 @@ export function useGoals(userId, tasks, events) {
     if (error) fail("renameCategoryEverywhere", error);
   }, [userId]);
 
-  return { goals, loading, addGoal, removeGoal, renameGoal, setGoalCategory, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setActionDone, removeAction, renameAction, setActionDueDate, setMilestoneDashboardOrder, setActionDashboardOrder, redistributeActionDates, renameCategoryEverywhere };
+  return { goals, loading, addGoal, removeGoal, renameGoal, setGoalCategory, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setActionDone, removeAction, renameAction, setActionDueDate, setMilestoneDashboardOrder, setActionDashboardOrder, regenerateMilestoneWithAI, redistributeActionDates, renameCategoryEverywhere };
 }
