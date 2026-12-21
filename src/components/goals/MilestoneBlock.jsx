@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronUp, ChevronDown, Play, Sparkles } from "lucide-react";
+import { ChevronUp, ChevronDown, Play } from "lucide-react";
 import { decimalToTimeInput, decimalToTimeLabel, formatShortDate, timeToDecimal } from "../../lib/dateHelpers";
 import { inputStyle, noTypeDateProps } from "../../lib/styles";
 import { FIELD_TINT, INK, MUTED, PRIMARY_DARK, PRIMARY_TEXT_ON_TINT, SURFACE } from "../../lib/constants";
@@ -174,7 +174,7 @@ export default function MilestoneBlock({ milestone, col, onAddAction, onMoveActi
             title="Ask AI to redo this milestone's not-done actions"
             style={{ display: "flex", alignItems: "center", gap: 4, background: showAIRow ? FIELD_TINT : "none", border: "none", borderRadius: 8, padding: "3px 7px", cursor: "pointer", fontSize: 10.5, fontWeight: 600, color: "#7B8794" }}
           >
-            <Sparkles size={11} strokeWidth={2.2} /> AI
+            AI
           </button>
         )}
         <button onClick={onRemoveMilestone} className="btn-delete" style={deleteBtn}>×</button>
