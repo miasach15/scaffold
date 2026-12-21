@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Pencil, Check, X, ChevronDown, ChevronRight, Plus } from "lucide-react";
+import { Pencil, Check, X, Plus } from "lucide-react";
 import { useCategoryColors, useCategoryKeys } from "../../hooks/CategoryColorsContext";
 import { decimalToTimeInput, decimalToTimeLabel, formatShortDate, timeToDecimal } from "../../lib/dateHelpers";
+import { nextGoalStep } from "../../lib/goals";
 import { supabase } from "../../lib/supabase";
 import { BORDER, CARD, CARD_SHADOW, FIELD_TINT, INK, MUTED, PRIMARY, PRIMARY_TEXT_ON_TINT, SURFACE, serifFont } from "../../lib/constants";
 import { deleteBtn, inputStyle, ghostBtn, noTypeDateProps } from "../../lib/styles";
+import FreehandIcon from "../shared/FreehandIcon";
 import UrgencyBadge from "../shared/UrgencyBadge";
 import GoalCoachModal from "./GoalCoachModal";
 import MilestoneBlock from "./MilestoneBlock";
@@ -45,15 +47,16 @@ export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalCa
   const [editingDeadline, setEditingDeadline] = useState(false);
   const [filling, setFilling] = useState(false);
   const [fillError, setFillError] = useState(null);
-  // New, empty goals start expanded so it's obvious where to add the first milestone;
-  // goals that already have content start collapsed to keep the list short.
-  const [expanded, setExpanded] = useState(goal.milestones.length === 0);
   const col = CATEGORY_COLORS[goal.category];
   const allActions = goal.milestones.flatMap((m) => m.actions);
   const doneCount = allActions.filter((a) => a.done).length;
   const total = allActions.length;
   const allDone = total > 0 && doneCount === total;
   const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+  // This is now always one goal's own full page (see GoalsView's openGoalId/GoalTile) —
+  // there's nothing else on it to collapse down to, so unlike a list row this never
+  // hides its own milestones.
+  const nextStep = nextGoalStep(goal);
 
   const addMilestone = () => {
     if (!milestoneTitle.trim()) return;
@@ -218,15 +221,21 @@ export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalCa
                 <CompletionRing pct={pct} />
               </div>
             )}
-            <button onClick={() => setExpanded((x) => !x)} title={expanded ? "Collapse" : "Expand"} style={{ background: "none", border: "none", cursor: "pointer", color: MUTED, padding: 4, display: "flex" }}>
-              {expanded ? <ChevronDown size={16} strokeWidth={2.3} /> : <ChevronRight size={16} strokeWidth={2.3} />}
-            </button>
             <button onClick={() => onRemoveGoal(goal.id)} style={{ ...deleteBtn, color: MUTED }}>×</button>
           </div>
         </div>
+        {/* The one thing to actually do right now, named plainly instead of making
+            someone scan the whole milestone list for it — same "here's what's next"
+            idea the rest of the app already leads with (Dashboard's hero task,
+            StepNotes' "Next: X"). */}
+        {nextStep && (
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 7, background: FIELD_TINT, borderRadius: 11, padding: "7px 13px", marginTop: 12 }}>
+            <FreehandIcon name="fireworks-2" size={15} color={col?.accent || PRIMARY_TEXT_ON_TINT} />
+            <span style={{ fontSize: 12.5, color: INK }}>Next up: <strong>{nextStep.actionTitle}</strong></span>
+          </div>
+        )}
       </div>
-      {expanded && (
-        <div style={{ padding: "0 22px 20px" }}>
+      <div style={{ padding: "0 22px 20px" }}>
           {goal.milestones.length > 0 && <div style={{ borderTop: `1px solid ${BORDER}`, marginBottom: 14 }} />}
           {goal.milestones.length === 0 ? (
             <div style={{ marginBottom: 10 }}>
@@ -287,7 +296,6 @@ export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalCa
             )}
           </div>
         </div>
-      )}
       {coachOpen && (
         <GoalCoachModal
           categoryKeys={categoryKeys}

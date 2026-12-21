@@ -1,13 +1,15 @@
 import { useState } from "react";
-import { ChevronUp, Plus } from "lucide-react";
+import { ArrowLeft, ChevronUp, Plus } from "lucide-react";
 import { BORDER, CARD, CARD_SHADOW, FIELD_TINT, MUTED, PRIMARY_TEXT_ON_TINT, SURFACE, serifFont } from "../../lib/constants";
 import { useCategoryKeys } from "../../hooks/CategoryColorsContext";
+import { nextGoalStep } from "../../lib/goals";
 import { supabase } from "../../lib/supabase";
 import { inputStyle, primaryBtn } from "../../lib/styles";
 import { DatePickerButton, EmptyState, SectionHeader } from "../shared/Misc";
 import FreehandIcon from "../shared/FreehandIcon";
 import GoalCard from "./GoalCard";
 import GoalCoachModal from "./GoalCoachModal";
+import GoalTile from "./GoalTile";
 import MilestoneBuilderCard from "./MilestoneBuilderCard";
 import ProposalCard from "./ProposalCard";
 
@@ -55,6 +57,13 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
   // prompt asking for the whole picture at once. Only feeds the AI breakdown (there's
   // nowhere for it to live on a plain manually-added goal); never required either way.
   const [why, setWhy] = useState("");
+  // Which goal's own page is open, if any — the main list (below) is a scatter of
+  // doodle tiles to tap into; everything else (milestones, actions, editing) lives on
+  // the one goal's own page instead of an in-place expanding card. Falls back to the
+  // list automatically if that goal's gone (e.g. deleted from its own page) — there's
+  // nothing to render otherwise.
+  const [openGoalId, setOpenGoalId] = useState(null);
+  const openGoal = goals.find((g) => g.id === openGoalId) || null;
 
   const resetForm = () => {
     setOutcome("");
@@ -244,6 +253,45 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
   const atGoalLimit = goals.length >= 5;
   const canAct = outcome.trim().length > 0 && !builderActive;
 
+  // Tapping a tile opens that one goal's own full page (GoalCard, unchanged) instead of
+  // expanding in place — the add-goal form, the tile grid, all of it steps aside while
+  // one goal's page is open, same as any other "drill into one thing" page elsewhere in
+  // the app.
+  if (openGoal) {
+    return (
+      <div>
+        <button
+          onClick={() => setOpenGoalId(null)}
+          className="hoverable"
+          style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "none", border: "none", padding: "4px 2px", marginBottom: 14, cursor: "pointer", fontSize: 13, fontWeight: 500, color: MUTED }}
+        >
+          <ArrowLeft size={15} strokeWidth={2.3} /> All goals
+        </button>
+        <GoalCard
+          goal={openGoal}
+          onRemoveGoal={(id) => { onRemoveGoal(id); setOpenGoalId(null); }}
+          onRenameGoal={onRenameGoal}
+          onSetGoalCategory={onSetGoalCategory}
+          onSetGoalDeadline={onSetGoalDeadline}
+          onAddGoal={onAddGoal}
+          onAddMilestone={onAddMilestone}
+          onRemoveMilestone={onRemoveMilestone}
+          onRenameMilestone={onRenameMilestone}
+          onSetMilestoneDueDate={onSetMilestoneDueDate}
+          onAddAction={onAddAction}
+          onMoveAction={onMoveAction}
+          onSetActionDone={onSetActionDone}
+          onRemoveAction={onRemoveAction}
+          onRenameAction={onRenameAction}
+          onSetActionDueDate={onSetActionDueDate}
+          onRegenerateMilestone={onRegenerateMilestone}
+          onOpenFocus={onOpenFocus}
+          stressLightened={stressLightened}
+        />
+      </div>
+    );
+  }
+
   return (
     <div>
       <div style={{ marginBottom: 10 }}>
@@ -407,30 +455,14 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
       {goals.length === 0 ? (
         <EmptyState text="No goals yet." icon="select-target-crosshair-1" />
       ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          // A loose scatter of doodle tiles to tap into, not an expanding list — each
+          // goal's own full page (milestones, actions, editing, everything GoalCard
+          // does) opens on tap instead of unfolding in place. wrap/minmax so this reads
+          // as a real grid once there's room for more than one across, single-column on
+          // a narrow phone.
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 14 }}>
             {goals.map((g) => (
-              <GoalCard
-                key={g.id}
-                goal={g}
-                onRemoveGoal={onRemoveGoal}
-                onRenameGoal={onRenameGoal}
-                onSetGoalCategory={onSetGoalCategory}
-                onSetGoalDeadline={onSetGoalDeadline}
-                onAddGoal={onAddGoal}
-                onAddMilestone={onAddMilestone}
-                onRemoveMilestone={onRemoveMilestone}
-                onRenameMilestone={onRenameMilestone}
-                onSetMilestoneDueDate={onSetMilestoneDueDate}
-                onAddAction={onAddAction}
-                onMoveAction={onMoveAction}
-                onSetActionDone={onSetActionDone}
-                onRemoveAction={onRemoveAction}
-                onRenameAction={onRenameAction}
-                onSetActionDueDate={onSetActionDueDate}
-                onRegenerateMilestone={onRegenerateMilestone}
-                onOpenFocus={onOpenFocus}
-                stressLightened={stressLightened}
-              />
+              <GoalTile key={g.id} goal={g} nextStep={nextGoalStep(g)} onOpen={() => setOpenGoalId(g.id)} />
             ))}
           </div>
       )}
