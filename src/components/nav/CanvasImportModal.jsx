@@ -88,6 +88,7 @@ export default function CanvasImportModal({ items, knownSubjects, onConfirm, onC
                       >
                         <option value="Assignment">Assignment</option>
                         <option value="Assessment">Test/quiz</option>
+                        <option value="Homework">Homework</option>
                       </select>
                       <div style={{ fontSize: 10.5, color: MUTED, whiteSpace: "nowrap" }}>{formatShortDate(it.dueDate)}</div>
                     </div>
@@ -121,6 +122,11 @@ export default function CanvasImportModal({ items, knownSubjects, onConfirm, onC
                 <option value={5}>5 sessions</option>
               </select>
             </div>
+            {/* Homework has no schedule choice of its own — it always just shows up as
+                a reminder every day until it's due, same as adding one by hand. */}
+            {groups.some((g) => g.items.some((it) => it.type === "Homework")) && (
+              <div style={{ fontSize: 11, color: MUTED }}>Homework always just shows up every day until it's due — nothing to pick for those.</div>
+            )}
           </div>
 
           <div style={{ display: "flex", gap: 8 }}>
