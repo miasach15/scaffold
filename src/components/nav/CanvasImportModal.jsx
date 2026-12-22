@@ -4,6 +4,7 @@ import { FIELD_TINT, INK, MUTED, SURFACE } from "../../lib/constants";
 import { ghostBtn, inputStyle, modalStyle, overlayStyle, primaryBtn } from "../../lib/styles";
 import Checkbox from "../shared/Checkbox";
 import ModalPortal from "../shared/ModalPortal";
+import PhotoPicker from "../shared/PhotoPicker";
 
 // Review step between fetching Canvas assignments/quizzes (see App.jsx's syncCanvas)
 // and actually creating anything — nothing here commits until "Import selected" is
@@ -36,7 +37,7 @@ export default function CanvasImportModal({ items, knownSubjects, onConfirm, onC
 
   const setGroupSubject = (key, subject) => setGroups((gs) => gs.map((g) => (g.key !== key ? g : { ...g, subject })));
   const setItem = (key, externalId, patch) =>
-    setGroups((gs) => gs.map((g) => (g.key !== key ? g : { ...g, items: g.items.map((it) => (it.externalId !== externalId ? it : { ...it, ...patch })) })));
+    setGroups((gs) => gs.map((g) => (g.key !== key ? g : { ...g, items: g.items.map((it) => (it.externalId !== externalId ? it : { ...it, ...(typeof patch === "function" ? patch(it) : patch) })) })));
   const toggleAllInGroup = (key, selected) =>
     setGroups((gs) => gs.map((g) => (g.key !== key ? g : { ...g, items: g.items.map((it) => ({ ...it, selected })) })));
 
@@ -109,6 +110,7 @@ export default function CanvasImportModal({ items, knownSubjects, onConfirm, onC
                             {it.useAI ? "Use the schedule below instead" : "Break down with AI instead"}
                           </button>
                           {it.useAI && (
+                            <>
                             <textarea
                               value={it.details || ""}
                               onChange={(e) => setItem(g.key, it.externalId, { details: e.target.value })}
@@ -116,6 +118,12 @@ export default function CanvasImportModal({ items, knownSubjects, onConfirm, onC
                               rows={2}
                               style={{ ...inputStyle, width: "100%", resize: "vertical", marginTop: 4, fontSize: 11.5, padding: "6px 8px", background: SURFACE }}
                             />
+                            <PhotoPicker
+                              photos={it.photos || []}
+                              onChange={(update) => setItem(g.key, it.externalId, (cur) => ({ photos: update(cur.photos || []) }))}
+                              disabled={importing}
+                            />
+                            </>
                           )}
                         </div>
                       )}

@@ -11,6 +11,7 @@ import { useGrades } from "./hooks/useGrades";
 import { useUsageTracking } from "./hooks/useUsageTracking";
 import { useFeedback } from "./hooks/useFeedback";
 import { supabase } from "./lib/supabase";
+import { askAI, daySchedule, photosForAI } from "./lib/ai";
 
 import AuthScreen from "./components/auth/AuthScreen";
 import ResetPasswordScreen from "./components/auth/ResetPasswordScreen";
@@ -400,11 +401,11 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     if (!t || breakingDownExisting) return;
     setBreakingDownExisting(true);
     try {
-      const { data, error } = await supabase.functions.invoke("generate-task-plan", {
-        body: { title: t.title, details: t.notes || "", dueDate: t.date || toISO(addDays(new Date(), 7)), lightened: stressLightened },
+      const planDue = t.date || toISO(addDays(new Date(), 7));
+      const data = await askAI("generate-task-plan", {
+        title: t.title, details: t.notes || "", dueDate: planDue, lightened: stressLightened,
+        schedule: daySchedule(planDue, tasks.filter((x) => x.id !== taskId), events, profile.blockedDates),
       });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
       const rawSteps = (data?.steps || []).filter((s) => s.title);
       if (rawSteps.length === 0) throw new Error("No steps came back. Try adding a bit more detail.");
       const steps = rawSteps.map((s) => sanitizeStepTitle(s.title));
@@ -1198,20 +1199,19 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
       // preview step needed the way Education's own add form builds one, since there's
       // nothing to show a preview of yet until this call actually returns.
       let workDays = item.type === "Assessment" ? assessmentWorkDays : assignmentWorkDays;
-      if (item.type === "Assignment" && item.useAI && item.details?.trim()) {
+      if (item.type === "Assignment" && item.useAI && (item.details?.trim() || item.photos?.length > 0)) {
         try {
-          const { data, error } = await supabase.functions.invoke("generate-assignment-plan", {
-            body: { title: item.title, type: item.type, details: item.details.trim(), dueDate: item.dueDate, lightened: stressLightened },
+          const data = await askAI("generate-assignment-plan", {
+            title: item.title, type: item.type, details: (item.details || "").trim(), dueDate: item.dueDate, lightened: stressLightened,
+            images: photosForAI(item.photos), schedule: daySchedule(item.dueDate, tasks, events, profile.blockedDates),
           });
-          if (error) throw error;
-          if (data?.error) throw new Error(data.error);
           const steps = (data?.steps || []).filter((s) => s.title).map((s) => ({ ...s, title: sanitizeStepTitle(s.title) }));
-          if (steps.length > 0) workDays = { steps };
-          // No steps came back — falls through to the default schedule above rather
-          // than dropping the item entirely.
-        } catch {
-          // Same fallback — a planner hiccup on one item shouldn't stop the rest of
-          // the import or lose this one; it just lands with the default schedule instead.
+          if (steps.length === 0) throw new Error(data?.problem || "No steps came back.");
+          workDays = { steps };
+        } catch (e) {
+          // A planner hiccup on one item shouldn't stop the rest of the import or lose
+          // this one: it lands with the default schedule instead, and says so.
+          reportSaveError(`"${item.title}" got the default schedule because the AI plan didn't work. ${e.message}`);
         }
       }
       const rows = await addEduItem(item.title, item.type, item.subject || "", item.dueDate, null, "None", workDays, false);
@@ -1300,8 +1300,8 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   // Replaces every existing session/sub-task for this item with a fresh AI-generated
   // plan — same planner the "Break it down with AI" flow at creation uses. Assignment-only
   // (see EduSessionsModal, which only offers this button for that type).
-  const breakDownExistingEduItem = async (item, details) => {
-    if (!details.trim() || eduSessionBreakingDown) return;
+  const breakDownExistingEduItem = async (item, details, photos = []) => {
+    if ((!details.trim() && photos.length === 0) || eduSessionBreakingDown) return;
     setEduSessionBreakingDown(true);
     setEduSessionBreakdownError(null);
     try {
@@ -1309,14 +1309,14 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
       const lastWorkDayForHint = dayBefore(item.dueDate);
       const startISOForHint = item.dueDate > todayISOForHint ? todayISOForHint : item.dueDate;
       const endISOForHint = lastWorkDayForHint < startISOForHint ? startISOForHint : lastWorkDayForHint;
-      const stepHint = dateRangeISO(startISOForHint, endISOForHint).length;
-      const { data, error } = await supabase.functions.invoke("generate-assignment-plan", {
-        body: { title: item.title, type: item.type, details: details.trim(), dueDate: item.dueDate, stepHint, lightened: stressLightened },
+      const daysForHint = dateRangeISO(startISOForHint, endISOForHint);
+      const stepHint = daysForHint.filter((d) => !(profile.blockedDates || []).includes(d)).length || daysForHint.length;
+      const data = await askAI("generate-assignment-plan", {
+        title: item.title, type: item.type, details: details.trim(), dueDate: item.dueDate, stepHint, lightened: stressLightened,
+        images: photosForAI(photos), schedule: daySchedule(item.dueDate, tasks.filter((t) => t.eduId !== item.id), events, profile.blockedDates),
       });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
       const steps = (data?.steps || []).filter((s) => s.title).map((s) => ({ ...s, title: sanitizeStepTitle(s.title) }));
-      if (steps.length === 0) throw new Error("No steps came back. Try adding more detail.");
+      if (steps.length === 0) throw new Error(data?.problem || "No steps came back. Try adding more detail.");
       const todayISOForPlan = toISO(new Date());
       const startISO = item.dueDate > todayISOForPlan ? todayISOForPlan : item.dueDate;
       const lastWorkDay = dayBefore(item.dueDate);
@@ -2005,7 +2005,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             onSetFlexible={setEduFlexible}
             onSetSubject={setEduSubject}
             knownSubjects={knownEduSubjects}
-            onBreakDown={(details) => breakDownExistingEduItem(editingEduItem, details)}
+            onBreakDown={(details, photos) => breakDownExistingEduItem(editingEduItem, details, photos)}
             breakingDown={eduSessionBreakingDown}
             breakdownError={eduSessionBreakdownError}
             onResetSchedule={() => resetEduSchedule(editingEduItem.id)}

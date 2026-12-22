@@ -3,7 +3,7 @@ import { ArrowLeft, ChevronUp, Plus } from "lucide-react";
 import { BORDER, CARD, CARD_SHADOW, FIELD_TINT, MUTED, PRIMARY_TEXT_ON_TINT, SURFACE, serifFont } from "../../lib/constants";
 import { useCategoryKeys } from "../../hooks/CategoryColorsContext";
 import { nextGoalStep } from "../../lib/goals";
-import { supabase } from "../../lib/supabase";
+import { askAI } from "../../lib/ai";
 import { inputStyle, primaryBtn } from "../../lib/styles";
 import { DatePickerButton, EmptyState, SectionHeader } from "../shared/Misc";
 import FreehandIcon from "../shared/FreehandIcon";
@@ -121,20 +121,16 @@ export default function GoalsView({ goals, defaultCategory, onAddGoal, onRemoveG
     setBuilderLoading(true);
     setBuilderError(null);
     try {
-      const { data, error } = await supabase.functions.invoke("generate-goal-milestone", {
-        body: {
-          outcome: outcomeText,
-          category: cat,
-          priorMilestones: prior.map((m) => ({ title: m.title, actions: (m.actions || []).map((a) => ({ title: a.title })) })),
-          milestoneIndex: prior.length + 1,
-          totalMilestones: total,
-          lightened: stressLightened,
-          rejectedMilestone: rejected ? { title: rejected.title, actions: (rejected.actions || []).map((a) => ({ title: a.title })) } : null,
-          feedback: feedback.trim() || null,
-        },
+      const data = await askAI("generate-goal-milestone", {
+        outcome: outcomeText,
+        category: cat,
+        priorMilestones: prior.map((m) => ({ title: m.title, actions: (m.actions || []).map((a) => ({ title: a.title })) })),
+        milestoneIndex: prior.length + 1,
+        totalMilestones: total,
+        lightened: stressLightened,
+        rejectedMilestone: rejected ? { title: rejected.title, actions: (rejected.actions || []).map((a) => ({ title: a.title })) } : null,
+        feedback: feedback.trim() || null,
       });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
       if (!data?.milestone) throw new Error("No milestone came back. Try again.");
       setBuilderTotal((t) => t ?? data.totalMilestones ?? prior.length + 1);
       setBuilderCurrent(data.milestone);

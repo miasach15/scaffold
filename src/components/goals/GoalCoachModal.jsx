@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Mic, Send, Square } from "lucide-react";
-import { supabase } from "../../lib/supabase";
+import { askAI } from "../../lib/ai";
 import { useSpeechToText } from "../../hooks/useSpeechToText";
 import { BORDER, INK, MUTED, PRIMARY_DARK, PRIMARY_ON_FILL, SURFACE } from "../../lib/constants";
 import { ghostBtn, inputStyle, modalStyle, overlayStyle, primaryBtn } from "../../lib/styles";
@@ -49,18 +49,14 @@ export default function GoalCoachModal({ categoryKeys, defaultCategory, existing
     setSending(true);
     setError(null);
     try {
-      const { data, error: fnError } = await supabase.functions.invoke("goal-coach-chat", {
-        body: {
-          messages: nextMessages,
-          categoryKeys,
-          existingGoal: existingGoal
-            ? { title: existingGoal.title, milestones: existingGoal.milestones.map((m) => ({ title: m.title, actions: m.actions.map((a) => a.title) })) }
-            : null,
-          lightened: stressLightened,
-        },
+      const data = await askAI("goal-coach-chat", {
+        messages: nextMessages,
+        categoryKeys,
+        existingGoal: existingGoal
+          ? { title: existingGoal.title, milestones: existingGoal.milestones.map((m) => ({ title: m.title, actions: m.actions.map((a) => a.title) })) }
+          : null,
+        lightened: stressLightened,
       });
-      if (fnError) throw fnError;
-      if (data?.error) throw new Error(data.error);
       // What goes back into history for the NEXT turn's context — a proposal with no
       // accompanying text still needs some readable stand-in, since there's no full
       // tool-result round trip here, just a plain-text conversation log.

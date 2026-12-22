@@ -5,8 +5,7 @@
 // Requires an ANTHROPIC_API_KEY secret:  supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
 
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-
-const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
+import { askForJSON, corsHeaders, errorResponse, jsonResponse } from "../_shared/claude.ts";
 
 const PLAN_SCHEMA = {
   type: "object",
@@ -39,21 +38,13 @@ const PLAN_SCHEMA = {
   additionalProperties: false,
 };
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
-
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
     const { outcome, category, lightened } = await req.json();
     if (!outcome || !outcome.trim()) {
-      return new Response(JSON.stringify({ error: "missing outcome" }), { status: 400, headers: corsHeaders });
-    }
-    if (!ANTHROPIC_API_KEY) {
-      return new Response(JSON.stringify({ error: "ANTHROPIC_API_KEY not set" }), { status: 500, headers: corsHeaders });
+      return jsonResponse({ error: "missing outcome" }, 400);
     }
 
     const prompt = `The user wants to achieve this outcome: "${outcome.trim()}"${category ? ` (category: ${category})` : ""}.
@@ -74,58 +65,9 @@ Titles matter a lot here because they get shown as small chips on a calendar, so
 
 The user told Scaffold they're feeling overwhelmed this week. Lean toward fewer milestones and fewer actions per milestone (the lower end of every range above), each one closer to 20 minutes than 45 — the goal right now is a plan that feels manageable to even look at, not maximum thoroughness.` : ""}`;
 
-    // Anthropic's API occasionally returns a transient overloaded_error / 429 —
-    // retry a couple times with backoff before giving up.
-    let res: Response | null = null;
-    let lastErrText = "";
-    for (let attempt = 0; attempt < 3; attempt++) {
-      res = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "x-api-key": ANTHROPIC_API_KEY,
-          "anthropic-version": "2023-06-01",
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "claude-opus-5",
-          max_tokens: 2000,
-          output_config: {
-            effort: "medium",
-            format: { type: "json_schema", schema: PLAN_SCHEMA },
-          },
-          messages: [{ role: "user", content: prompt }],
-        }),
-      });
-
-      if (res.ok) break;
-
-      lastErrText = await res.text();
-      const retryable = res.status === 429 || res.status === 529 || lastErrText.includes("overloaded_error");
-      if (!retryable || attempt === 2) break;
-      await new Promise((r) => setTimeout(r, 600 * (attempt + 1) * (attempt + 1))); // 600ms, 2400ms
-    }
-
-    if (!res || !res.ok) {
-      const friendly = lastErrText.includes("overloaded_error")
-        ? "Claude is a bit overloaded right now. Try again in a few seconds."
-        : lastErrText;
-      return new Response(JSON.stringify({ error: friendly }), { status: 502, headers: corsHeaders });
-    }
-
-    const data = await res.json();
-
-    if (data.stop_reason === "refusal") {
-      return new Response(JSON.stringify({ error: "The request was declined. Try rephrasing the outcome." }), { status: 422, headers: corsHeaders });
-    }
-
-    const textBlock = (data.content || []).find((b: { type: string }) => b.type === "text");
-    if (!textBlock) {
-      return new Response(JSON.stringify({ error: "no plan returned" }), { status: 502, headers: corsHeaders });
-    }
-
-    const plan = JSON.parse(textBlock.text);
-    return new Response(JSON.stringify(plan), { status: 200, headers: { ...corsHeaders, "content-type": "application/json" } });
+    const plan = await askForJSON(prompt, PLAN_SCHEMA);
+    return jsonResponse(plan);
   } catch (e) {
-    return new Response(JSON.stringify({ error: String(e) }), { status: 500, headers: corsHeaders });
+    return errorResponse(e);
   }
 });

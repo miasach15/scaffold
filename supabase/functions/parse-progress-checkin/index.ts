@@ -17,8 +17,8 @@
 //   supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
 
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { askForJSON, corsHeaders, errorResponse, jsonResponse } from "../_shared/claude.ts";
 
-const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const RESULT_SCHEMA = {
@@ -58,24 +58,16 @@ const RESULT_SCHEMA = {
   additionalProperties: false,
 };
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
-
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
     const { report, items, today } = await req.json();
     if (!report || !report.trim()) {
-      return new Response(JSON.stringify({ error: "missing report" }), { status: 400, headers: corsHeaders });
+      return jsonResponse({ error: "missing report" }, 400);
     }
     if (!Array.isArray(items)) {
-      return new Response(JSON.stringify({ error: "missing items" }), { status: 400, headers: corsHeaders });
-    }
-    if (!ANTHROPIC_API_KEY) {
-      return new Response(JSON.stringify({ error: "ANTHROPIC_API_KEY not set" }), { status: 500, headers: corsHeaders });
+      return jsonResponse({ error: "missing items" }, 400);
     }
 
     const todayISO = typeof today === "string" && ISO_DATE_RE.test(today) ? today : new Date().toISOString().slice(0, 10);
@@ -107,54 +99,7 @@ Be conservative: when in doubt about whether something is NEW versus referring t
 
 Also write a short, factual, second-person summary of everything you actually did (e.g. "Marked Chem lab writeup done, pushed the essay to Friday, and found one new thing to add." or "Didn't find anything in there to act on."). If there's anything new, mention there's something to review, but don't describe it in detail — the review screen does that. No cheerleading, just what happened.`;
 
-    let res: Response | null = null;
-    let lastErrText = "";
-    for (let attempt = 0; attempt < 3; attempt++) {
-      res = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "x-api-key": ANTHROPIC_API_KEY,
-          "anthropic-version": "2023-06-01",
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "claude-opus-5",
-          max_tokens: 1500,
-          output_config: {
-            effort: "medium",
-            format: { type: "json_schema", schema: RESULT_SCHEMA },
-          },
-          messages: [{ role: "user", content: prompt }],
-        }),
-      });
-
-      if (res.ok) break;
-
-      lastErrText = await res.text();
-      const retryable = res.status === 429 || res.status === 529 || lastErrText.includes("overloaded_error");
-      if (!retryable || attempt === 2) break;
-      await new Promise((r) => setTimeout(r, 600 * (attempt + 1) * (attempt + 1))); // 600ms, 2400ms
-    }
-
-    if (!res || !res.ok) {
-      const friendly = lastErrText.includes("overloaded_error")
-        ? "Claude is a bit overloaded right now. Try again in a few seconds."
-        : lastErrText;
-      return new Response(JSON.stringify({ error: friendly }), { status: 502, headers: corsHeaders });
-    }
-
-    const data = await res.json();
-
-    if (data.stop_reason === "refusal") {
-      return new Response(JSON.stringify({ error: "The request was declined. Try rephrasing." }), { status: 422, headers: corsHeaders });
-    }
-
-    const textBlock = (data.content || []).find((b: { type: string }) => b.type === "text");
-    if (!textBlock) {
-      return new Response(JSON.stringify({ error: "no result returned" }), { status: 502, headers: corsHeaders });
-    }
-
-    const result = JSON.parse(textBlock.text);
+    const result = await askForJSON(prompt, RESULT_SCHEMA);
 
     // Belt-and-suspenders: only ever act on ids that were actually in the input list, and
     // only ever accept dates/types that are genuinely well-formed — in case the model
@@ -174,8 +119,8 @@ Also write a short, factual, second-person summary of everything you actually di
         duration: typeof it.duration === "number" && it.duration > 0 ? Math.round(it.duration) : null,
       }));
 
-    return new Response(JSON.stringify(result), { status: 200, headers: { ...corsHeaders, "content-type": "application/json" } });
+    return jsonResponse(result);
   } catch (e) {
-    return new Response(JSON.stringify({ error: String(e) }), { status: 500, headers: corsHeaders });
+    return errorResponse(e);
   }
 });

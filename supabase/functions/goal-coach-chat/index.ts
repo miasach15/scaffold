@@ -9,16 +9,17 @@
 // Requires an ANTHROPIC_API_KEY secret:  supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
 
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-
-const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
+import { AIError, askClaude, corsHeaders, errorResponse, jsonResponse } from "../_shared/claude.ts";
 
 const PROPOSE_GOALS_TOOL = {
   name: "propose_goals",
   description:
     "Propose one or more fully fleshed-out goals once the conversation has enough detail to actually create them — each with its own milestones and actions. Only call this when you're genuinely ready to propose; keep chatting with a plain text reply otherwise.",
+  strict: true,
   input_schema: {
     type: "object",
     properties: {
+      reply: { type: "string", description: "What to say to the student alongside the plan: one sentence, two at most." },
       goals: {
         type: "array",
         items: {
@@ -55,7 +56,7 @@ const PROPOSE_GOALS_TOOL = {
         },
       },
     },
-    required: ["goals"],
+    required: ["reply", "goals"],
     additionalProperties: false,
   },
 };
@@ -92,17 +93,12 @@ ${lightened ? `\nThe user told Scaffold they're feeling overwhelmed this week. L
 
 For each action, also give daysNeeded — your honest estimate of how many calendar days it needs end to end, not how long one focused sitting on it takes. Most multi-step or wait-on-someone/something actions (drafting something that needs revision, recruiting/outreach, building a guide or handbook, running a multi-day thing) often span several days even if no single session is long — don't default everything to 1. A same-day, one-sitting action (send a form, host an event, make a decision) is genuinely 1. Be honest and varied here; this directly controls how far apart due dates land, so calling everything 1 day crowds a project's actions on top of each other.
 
-Alongside the propose_goals call itself, also write a short reply (one sentence, two at most). Not "here's your plan" — something that names the specific reason this order/pacing sets them up to stick with it, tied to whatever they told you about why this goal matters. Specific to their plan, not generic cheerleading.
+In the "reply" field of propose_goals, write a short message to go with the plan (one sentence, two at most). Not "here's your plan" — something that names the specific reason this order/pacing sets them up to stick with it, tied to whatever they told you about why this goal matters. Specific to their plan, not generic cheerleading.
 
 When you're just chatting (not proposing yet), reply with plain text only — no tool call.
 
 Never use the words "real," "actual," "really," or "actually" in anything you write to the user, and never use an em dash (—). There's always a cleaner way to say it.`;
 }
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -110,72 +106,31 @@ serve(async (req) => {
   try {
     const { messages, categoryKeys, existingGoal, lightened } = await req.json();
     if (!Array.isArray(messages) || messages.length === 0) {
-      return new Response(JSON.stringify({ error: "missing messages" }), { status: 400, headers: corsHeaders });
+      return jsonResponse({ error: "missing messages" }, 400);
     }
     if (!Array.isArray(categoryKeys) || categoryKeys.length === 0) {
-      return new Response(JSON.stringify({ error: "missing categoryKeys" }), { status: 400, headers: corsHeaders });
-    }
-    if (!ANTHROPIC_API_KEY) {
-      return new Response(JSON.stringify({ error: "ANTHROPIC_API_KEY not set" }), { status: 500, headers: corsHeaders });
+      return jsonResponse({ error: "missing categoryKeys" }, 400);
     }
 
-    const body = {
-      model: "claude-opus-5",
-      max_tokens: 3000,
+    const data = await askClaude({
+      output_config: { effort: "medium" },
       system: systemPrompt(categoryKeys, existingGoal || null, !!lightened),
       messages: messages.map((m: { role: string; content: string }) => ({ role: m.role, content: m.content })),
       tools: [PROPOSE_GOALS_TOOL],
-    };
-
-    // Anthropic's API occasionally returns a transient overloaded_error / 429 —
-    // retry a couple times with backoff before giving up.
-    let res: Response | null = null;
-    let lastErrText = "";
-    for (let attempt = 0; attempt < 3; attempt++) {
-      res = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "x-api-key": ANTHROPIC_API_KEY,
-          "anthropic-version": "2023-06-01",
-          "content-type": "application/json",
-        },
-        body: JSON.stringify(body),
-      });
-
-      if (res.ok) break;
-
-      lastErrText = await res.text();
-      const retryable = res.status === 429 || res.status === 529 || lastErrText.includes("overloaded_error");
-      if (!retryable || attempt === 2) break;
-      await new Promise((r) => setTimeout(r, 600 * (attempt + 1) * (attempt + 1))); // 600ms, 2400ms
-    }
-
-    if (!res || !res.ok) {
-      const friendly = lastErrText.includes("overloaded_error")
-        ? "Claude is a bit overloaded right now. Try again in a few seconds."
-        : lastErrText;
-      return new Response(JSON.stringify({ error: friendly }), { status: 502, headers: corsHeaders });
-    }
-
-    const data = await res.json();
-
-    if (data.stop_reason === "refusal") {
-      return new Response(JSON.stringify({ error: "The request was declined. Try rephrasing." }), { status: 422, headers: corsHeaders });
-    }
-
+    });
     const blocks = data.content || [];
-    const textBlocks = blocks.filter((b: { type: string }) => b.type === "text");
-    const toolBlock = blocks.find((b: { type: string; name?: string }) => b.type === "tool_use" && b.name === "propose_goals");
+    const toolBlock = blocks.find((b) => b.type === "tool_use" && b.name === "propose_goals");
+    // The line that goes with a proposal travels inside the tool call: text written next
+    // to a tool call can come back empty.
+    const proposed = toolBlock?.input as { reply?: string; goals: unknown[] } | undefined;
+    const text = blocks.filter((b) => b.type === "text").map((b) => b.text).join("\n\n").trim();
+    const reply = proposed?.reply?.trim() || text || null;
+    const proposal = proposed ? { goals: proposed.goals } : null;
 
-    const reply = textBlocks.map((b: { text: string }) => b.text).join("\n\n").trim() || null;
-    const proposal = toolBlock ? toolBlock.input : null;
+    if (!reply && !proposal) throw new AIError("No response came back. Try again.");
 
-    if (!reply && !proposal) {
-      return new Response(JSON.stringify({ error: "No response came back. Try again." }), { status: 502, headers: corsHeaders });
-    }
-
-    return new Response(JSON.stringify({ reply, proposal }), { status: 200, headers: { ...corsHeaders, "content-type": "application/json" } });
+    return jsonResponse({ reply, proposal });
   } catch (e) {
-    return new Response(JSON.stringify({ error: String(e) }), { status: 500, headers: corsHeaders });
+    return errorResponse(e);
   }
 });

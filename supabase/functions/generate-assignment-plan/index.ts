@@ -6,8 +6,7 @@
 //   supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
 
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-
-const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
+import { askForJSON, corsHeaders, errorResponse, jsonResponse, photoNote, readPhotos, scheduleNote } from "../_shared/claude.ts";
 
 const PLAN_SCHEMA = {
   type: "object",
@@ -21,26 +20,20 @@ const PLAN_SCHEMA = {
         additionalProperties: false,
       },
     },
+    problem: { type: ["string", "null"] },
   },
-  required: ["steps"],
+  required: ["steps", "problem"],
   additionalProperties: false,
-};
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const { title, type, details, dueDate, stepHint, lightened } = await req.json();
-    if (!details || !details.trim()) {
-      return new Response(JSON.stringify({ error: "missing assignment details" }), { status: 400, headers: corsHeaders });
-    }
-    if (!ANTHROPIC_API_KEY) {
-      return new Response(JSON.stringify({ error: "ANTHROPIC_API_KEY not set" }), { status: 500, headers: corsHeaders });
+    const { title, type, details, dueDate, stepHint, lightened, images, schedule } = await req.json();
+    const photos = readPhotos(images);
+    if (!details?.trim() && photos.length === 0) {
+      return jsonResponse({ error: "missing assignment details" }, 400);
     }
 
     // An Assessment (studying for a test) gets a materially different prompt than an
@@ -49,11 +42,12 @@ serve(async (req) => {
     // chapter numbers) it has no real basis for, which could send a student studying the
     // wrong thing entirely. The anti-hallucination instruction below is the point of
     // this whole branch; everything else just carries over the same sizing/title rules.
+    const typed = details?.trim() || "(nothing typed, see the attached photos)";
     const isAssessment = type === "Assessment";
-    const prompt = isAssessment ? `A student is studying for${title ? ` "${title}"` : " a test"}${dueDate ? `, on ${dueDate}` : ""}. Here's what they gave as context:
+    const basePrompt = isAssessment ? `A student is studying for${title ? ` "${title}"` : " a test"}${dueDate ? `, on ${dueDate}` : ""}. Here's what they gave as context:
 
 """
-${details.trim()}
+${typed}
 """
 
 Break this into an ordered list of study sessions leading up to the test.
@@ -72,7 +66,7 @@ Titles matter a lot here because they get shown as small chips on a calendar, so
 The student told Scaffold they're feeling overwhelmed this week. Lean shorter on the early/light sessions (closer to 20-30 minutes) and keep the schedule from ramping up too aggressively — still intensify toward the test, just more gently.` : ""}` : `A student has this assignment${title ? ` titled "${title}"` : ""}${dueDate ? `, due ${dueDate}` : ""}. Here are the assignment details/instructions:
 
 """
-${details.trim()}
+${typed}
 """
 
 Break this into an ordered list of concrete work steps a student would do in sequence to complete and turn in the assignment — from the first step to final submission.
@@ -91,59 +85,11 @@ Titles matter a lot here because they get shown as small chips on a calendar, so
 - Never use a comma anywhere in a title, including a list like "Revise, format, and submit" — that reads as several separate items elsewhere in the app, not one. Pick the single most important verb+object instead (e.g. "Proofread and submit"), and drop the rest.${lightened ? `
 
 The student told Scaffold they're feeling overwhelmed this week. Lean toward the smaller, lighter end of everything above: steps closer to 15-25 minutes rather than up near 45, and fewer of them overall where the scope genuinely allows it — the goal right now is "this feels doable," not maximum thoroughness.` : ""}`;
+    const prompt = basePrompt + scheduleNote(schedule) + photoNote(photos.length);
 
-    // Anthropic's API occasionally returns a transient overloaded_error / 429 —
-    // retry a couple times with backoff before giving up.
-    let res: Response | null = null;
-    let lastErrText = "";
-    for (let attempt = 0; attempt < 3; attempt++) {
-      res = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "x-api-key": ANTHROPIC_API_KEY,
-          "anthropic-version": "2023-06-01",
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "claude-opus-5",
-          max_tokens: 1500,
-          output_config: {
-            effort: "medium",
-            format: { type: "json_schema", schema: PLAN_SCHEMA },
-          },
-          messages: [{ role: "user", content: prompt }],
-        }),
-      });
-
-      if (res.ok) break;
-
-      lastErrText = await res.text();
-      const retryable = res.status === 429 || res.status === 529 || lastErrText.includes("overloaded_error");
-      if (!retryable || attempt === 2) break;
-      await new Promise((r) => setTimeout(r, 600 * (attempt + 1) * (attempt + 1))); // 600ms, 2400ms
-    }
-
-    if (!res || !res.ok) {
-      const friendly = lastErrText.includes("overloaded_error")
-        ? "Claude is a bit overloaded right now. Try again in a few seconds."
-        : lastErrText;
-      return new Response(JSON.stringify({ error: friendly }), { status: 502, headers: corsHeaders });
-    }
-
-    const data = await res.json();
-
-    if (data.stop_reason === "refusal") {
-      return new Response(JSON.stringify({ error: "The request was declined. Try rephrasing the details." }), { status: 422, headers: corsHeaders });
-    }
-
-    const textBlock = (data.content || []).find((b: { type: string }) => b.type === "text");
-    if (!textBlock) {
-      return new Response(JSON.stringify({ error: "no plan returned" }), { status: 502, headers: corsHeaders });
-    }
-
-    const plan = JSON.parse(textBlock.text);
-    return new Response(JSON.stringify(plan), { status: 200, headers: { ...corsHeaders, "content-type": "application/json" } });
+    const plan = await askForJSON(prompt, PLAN_SCHEMA, photos);
+    return jsonResponse({ ...plan, photosRead: photos.length });
   } catch (e) {
-    return new Response(JSON.stringify({ error: String(e) }), { status: 500, headers: corsHeaders });
+    return errorResponse(e);
   }
 });

@@ -3,7 +3,7 @@ import { Pencil, Check, X, Plus } from "lucide-react";
 import { useCategoryColors, useCategoryKeys } from "../../hooks/CategoryColorsContext";
 import { decimalToTimeInput, decimalToTimeLabel, formatShortDate, timeToDecimal } from "../../lib/dateHelpers";
 import { nextGoalStep } from "../../lib/goals";
-import { supabase } from "../../lib/supabase";
+import { askAI } from "../../lib/ai";
 import { BORDER, CARD, CARD_SHADOW, FIELD_TINT, INK, MUTED, PRIMARY, PRIMARY_TEXT_ON_TINT, SURFACE, serifFont } from "../../lib/constants";
 import { deleteBtn, inputStyle, ghostBtn, noTypeDateProps } from "../../lib/styles";
 import FreehandIcon from "../shared/FreehandIcon";
@@ -79,11 +79,7 @@ export default function GoalCard({ goal, onRemoveGoal, onRenameGoal, onSetGoalCa
     setFilling(true);
     setFillError(null);
     try {
-      const { data, error } = await supabase.functions.invoke("generate-goal-plan", {
-        body: { outcome: goal.title, category: goal.category, lightened: stressLightened },
-      });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
+      const data = await askAI("generate-goal-plan", { outcome: goal.title, category: goal.category, lightened: stressLightened });
       const milestones = data?.milestones || [];
       if (milestones.length === 0) throw new Error("No plan came back. Try renaming the goal to be more specific.");
       for (const m of milestones) {

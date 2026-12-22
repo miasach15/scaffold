@@ -8,8 +8,7 @@
 //   supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
 
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-
-const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
+import { askForJSON, corsHeaders, errorResponse, jsonResponse, photoNote, readPhotos, scheduleNote } from "../_shared/claude.ts";
 
 const PLAN_SCHEMA = {
   type: "object",
@@ -23,26 +22,20 @@ const PLAN_SCHEMA = {
         additionalProperties: false,
       },
     },
+    problem: { type: ["string", "null"] },
   },
-  required: ["steps"],
+  required: ["steps", "problem"],
   additionalProperties: false,
-};
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const { title, details, dueDate, lightened } = await req.json();
+    const { title, details, dueDate, lightened, images, schedule } = await req.json();
+    const photos = readPhotos(images);
     if (!title || !title.trim()) {
-      return new Response(JSON.stringify({ error: "missing task title" }), { status: 400, headers: corsHeaders });
-    }
-    if (!ANTHROPIC_API_KEY) {
-      return new Response(JSON.stringify({ error: "ANTHROPIC_API_KEY not set" }), { status: 500, headers: corsHeaders });
+      return jsonResponse({ error: "missing task title" }, 400);
     }
 
     const prompt = `Someone has this task/project to get done: "${title.trim()}"${dueDate ? `, due ${dueDate}` : ""}.${details && details.trim() ? `\n\nMore details:\n"""\n${details.trim()}\n"""` : ""}
@@ -61,60 +54,11 @@ Titles matter a lot here because they get shown as small chips on a calendar, so
 - Max ~4-5 words, under 30 characters. Lead with a verb (e.g. "Draft outline", "Analyze survey data", "Build first slides") — no filler words like "consider" or "try to", no sub-clauses, no trailing detail after a comma or "for"/"about".
 - Never use a comma anywhere in a title, including a list like "Revise, format, and submit" — that reads as several separate items elsewhere in the app, not one. Pick the single most important verb+object instead (e.g. "Proofread and submit"), and drop the rest.${lightened ? `
 
-The student told Scaffold they're feeling overwhelmed this week. Lean toward the smaller, lighter end of everything above: steps closer to 15-25 minutes rather than up near 45, and fewer of them overall where the scope genuinely allows it — the goal right now is "this feels doable," not maximum thoroughness.` : ""}`;
+The student told Scaffold they're feeling overwhelmed this week. Lean toward the smaller, lighter end of everything above: steps closer to 15-25 minutes rather than up near 45, and fewer of them overall where the scope genuinely allows it — the goal right now is "this feels doable," not maximum thoroughness.` : ""}${scheduleNote(schedule)}${photoNote(photos.length)}`;
 
-    // Anthropic's API occasionally returns a transient overloaded_error / 429 —
-    // retry a couple times with backoff before giving up.
-    let res: Response | null = null;
-    let lastErrText = "";
-    for (let attempt = 0; attempt < 3; attempt++) {
-      res = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "x-api-key": ANTHROPIC_API_KEY,
-          "anthropic-version": "2023-06-01",
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "claude-opus-5",
-          max_tokens: 1500,
-          output_config: {
-            effort: "medium",
-            format: { type: "json_schema", schema: PLAN_SCHEMA },
-          },
-          messages: [{ role: "user", content: prompt }],
-        }),
-      });
-
-      if (res.ok) break;
-
-      lastErrText = await res.text();
-      const retryable = res.status === 429 || res.status === 529 || lastErrText.includes("overloaded_error");
-      if (!retryable || attempt === 2) break;
-      await new Promise((r) => setTimeout(r, 600 * (attempt + 1) * (attempt + 1))); // 600ms, 2400ms
-    }
-
-    if (!res || !res.ok) {
-      const friendly = lastErrText.includes("overloaded_error")
-        ? "Claude is a bit overloaded right now. Try again in a few seconds."
-        : lastErrText;
-      return new Response(JSON.stringify({ error: friendly }), { status: 502, headers: corsHeaders });
-    }
-
-    const data = await res.json();
-
-    if (data.stop_reason === "refusal") {
-      return new Response(JSON.stringify({ error: "The request was declined. Try rephrasing the details." }), { status: 422, headers: corsHeaders });
-    }
-
-    const textBlock = (data.content || []).find((b: { type: string }) => b.type === "text");
-    if (!textBlock) {
-      return new Response(JSON.stringify({ error: "no plan returned" }), { status: 502, headers: corsHeaders });
-    }
-
-    const plan = JSON.parse(textBlock.text);
-    return new Response(JSON.stringify(plan), { status: 200, headers: { ...corsHeaders, "content-type": "application/json" } });
+    const plan = await askForJSON(prompt, PLAN_SCHEMA, photos);
+    return jsonResponse({ ...plan, photosRead: photos.length });
   } catch (e) {
-    return new Response(JSON.stringify({ error: String(e) }), { status: 500, headers: corsHeaders });
+    return errorResponse(e);
   }
 });

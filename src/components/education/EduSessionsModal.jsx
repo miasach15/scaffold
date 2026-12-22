@@ -6,6 +6,7 @@ import { deleteBtn, ghostBtn, inputStyle, modalStyle, noTypeDateProps, overlaySt
 import { EmptyState } from "../shared/Misc";
 import Checkbox from "../shared/Checkbox";
 import ModalPortal from "../shared/ModalPortal";
+import PhotoPicker from "../shared/PhotoPicker";
 
 // Opened by clicking a deadline row on Education — see which sessions are done, rename
 // or remove any of them, add another, or hand the whole thing to AI to re-plan. The
@@ -34,6 +35,8 @@ export default function EduSessionsModal({ item, col, sessions, onClose, onMarkD
   const [editingDateId, setEditingDateId] = useState(null);
   const [showAI, setShowAI] = useState(false);
   const [details, setDetails] = useState("");
+  const [photos, setPhotos] = useState([]);
+  const canBreakDown = (details.trim() || photos.length > 0) && !breakingDown;
   const [editingDeadline, setEditingDeadline] = useState(false);
   const [addingNewSubject, setAddingNewSubject] = useState(false);
   const [newSubjectDraft, setNewSubjectDraft] = useState("");
@@ -256,13 +259,14 @@ export default function EduSessionsModal({ item, col, sessions, onClose, onMarkD
                   onChange={(e) => setDetails(e.target.value)}
                   placeholder="Paste or describe what's involved. We'll turn it into ordered steps leading up to the due date."
                   rows={3}
-                  style={{ ...inputStyle, width: "100%", resize: "vertical", marginBottom: 8 }}
+                  style={{ ...inputStyle, width: "100%", resize: "vertical" }}
                 />
+                <PhotoPicker photos={photos} onChange={setPhotos} disabled={breakingDown} />
                 <button
-                  onClick={() => onBreakDown(details)}
-                  disabled={!details.trim() || breakingDown}
+                  onClick={() => onBreakDown(details, photos)}
+                  disabled={!canBreakDown}
                   className="btn-primary"
-                  style={{ ...primaryBtn, background: col.accent, opacity: details.trim() && !breakingDown ? 1 : 0.5 }}
+                  style={{ ...primaryBtn, background: col.accent, marginTop: 10, opacity: canBreakDown ? 1 : 0.5 }}
                 >
                   {breakingDown ? "Breaking it down..." : "Replace with AI plan"}
                 </button>

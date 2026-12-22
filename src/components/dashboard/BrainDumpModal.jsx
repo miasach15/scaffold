@@ -7,7 +7,7 @@ import { deleteBtn, ghostBtn, inputStyle, modalStyle, overlayStyle, primaryBtn }
 import { DatePickerButton } from "../shared/Misc";
 import { uid } from "../../lib/id";
 import { dayBefore, distributeDatesByLoad, groupItemsByDate, toISO } from "../../lib/dateHelpers";
-import { supabase } from "../../lib/supabase";
+import { askAI, daySchedule } from "../../lib/ai";
 import ModalPortal from "../shared/ModalPortal";
 
 // A raw brain-dump line is spoken, not written — "i have to like buy school supplies" —
@@ -68,11 +68,9 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
   // load-balanced date spread (with the same "pick days" = a count of your quietest
   // free days, not a choice of weekdays), same single-step-collapses-to-a-plain-task rule.
   const addAsBreakdown = async (d) => {
-    const { data, error } = await supabase.functions.invoke("generate-task-plan", {
-      body: { title: d.title, details: "", dueDate: d.date, lightened: stressLightened },
+    const data = await askAI("generate-task-plan", {
+      title: d.title, details: "", dueDate: d.date, lightened: stressLightened, schedule: daySchedule(d.date, tasks, events, blockedDates),
     });
-    if (error) throw error;
-    if (data?.error) throw new Error(data.error);
     const stepTitles = (data?.steps || []).map((s) => s.title).filter(Boolean);
     if (stepTitles.length === 0) {
       onAddTask({ title: d.title, date: d.date, start: null, duration: null, category: d.category });

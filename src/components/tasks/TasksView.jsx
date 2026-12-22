@@ -5,10 +5,11 @@ import { addDays, dayBefore, distributeDatesByLoad, groupItemsByDate, lightestDa
 import { compareTaskPriority } from "../../lib/taskPriority";
 import { uid } from "../../lib/id";
 import { sanitizeStepTitle } from "../../lib/text";
-import { supabase } from "../../lib/supabase";
+import { askAI, daySchedule, photosForAI } from "../../lib/ai";
 import { inputStyle, primaryBtn } from "../../lib/styles";
 import { AddRow, DatePickerButton, EmptyState, List, SectionHeader, SubHeader } from "../shared/Misc";
 import BreakdownPreviewModal from "../shared/BreakdownPreviewModal";
+import PhotoPicker from "../shared/PhotoPicker";
 import TodaySection from "./TodaySection";
 import GroupedTaskRow from "./GroupedTaskRow";
 import EduDeadlineRow from "./EduDeadlineRow";
@@ -34,6 +35,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
   const [pickDaysCount, setPickDaysCount] = useState(""); // how many days, not which — see distributeDatesByLoad's maxDays
   const [startFrom, setStartFrom] = useState("today"); // "today" or "tomorrow" — only matters in "every day" mode
   const [details, setDetails] = useState("");
+  const [photos, setPhotos] = useState([]);
   const [breakingDown, setBreakingDown] = useState(false);
   const [breakdownError, setBreakdownError] = useState(null);
   const [pendingPlan, setPendingPlan] = useState(null); // { items } — shown for review before anything is added
@@ -54,7 +56,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
   };
 
   const resetForm = () => {
-    setTitle(""); setDate(""); setTime(""); setDetails(""); setUseAI(false); setScheduleMode("every"); setPickDaysCount(""); setStartFrom("today"); setShowMore(false); setShowAddForm(false);
+    setTitle(""); setDate(""); setTime(""); setDetails(""); setPhotos([]); setBreakdownError(null); setUseAI(false); setScheduleMode("every"); setPickDaysCount(""); setStartFrom("today"); setShowMore(false); setShowAddForm(false);
   };
 
   const breakDownTask = async () => {
@@ -62,13 +64,12 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
     setBreakingDown(true);
     setBreakdownError(null);
     try {
-      const { data, error } = await supabase.functions.invoke("generate-task-plan", {
-        body: { title: title.trim(), details: details.trim(), dueDate: date, lightened: stressLightened },
+      const data = await askAI("generate-task-plan", {
+        title: title.trim(), details: details.trim(), dueDate: date, lightened: stressLightened,
+        images: photosForAI(photos), schedule: daySchedule(date, tasks, events, blockedDates),
       });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
       const rawSteps = (data?.steps || []).filter((s) => s.title);
-      if (rawSteps.length === 0) throw new Error("No steps came back. Try adding a bit more detail.");
+      if (rawSteps.length === 0) throw new Error(data?.problem || "No steps came back. Try adding a bit more detail.");
       const steps = rawSteps.map((s) => sanitizeStepTitle(s.title));
       const stepMinutes = rawSteps.map((s) => (typeof s.minutes === "number" ? s.minutes : 60));
 
@@ -544,6 +545,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
                       rows={2}
                       style={{ ...inputStyle, width: "100%", resize: "vertical" }}
                     />
+                    <PhotoPicker photos={photos} onChange={(update) => { setPhotos(update); setBreakdownError(null); }} disabled={breakingDown} />
                     {breakdownError && <div style={{ fontSize: 12, color: "#B03A3A", marginTop: 6 }}>{breakdownError}</div>}
                   </div>
                 </>

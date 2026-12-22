@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { askAI } from "../lib/ai";
 import { uid } from "../lib/id";
 import { addDays, dayBefore, distributeDatesByLoad, toISO } from "../lib/dateHelpers";
 import { saveWithOptionalColumn } from "../lib/optionalColumns";
@@ -462,24 +463,20 @@ export function useGoals(userId, tasks, events, blockedDates) {
     const milestoneIndex = goal.milestones.findIndex((m) => m.id === milestoneId) + 1;
     const rejectedMilestone = { title: milestone.title, actions: milestone.actions.map((a) => ({ title: a.title })) };
 
-    let data, error;
+    let data;
     try {
-      ({ data, error } = await supabase.functions.invoke("generate-goal-milestone", {
-        body: {
-          outcome: goal.title,
-          category: goal.category,
-          priorMilestones: otherMilestones,
-          milestoneIndex,
-          totalMilestones: goal.milestones.length,
-          rejectedMilestone,
-          feedback: feedback?.trim() || null,
-        },
-      }));
+      data = await askAI("generate-goal-milestone", {
+        outcome: goal.title,
+        category: goal.category,
+        priorMilestones: otherMilestones,
+        milestoneIndex,
+        totalMilestones: goal.milestones.length,
+        rejectedMilestone,
+        feedback: feedback?.trim() || null,
+      });
     } catch (e) {
       return { ok: false, error: e.message || "Couldn't reach the planner." };
     }
-    if (error) return { ok: false, error: error.message || "Couldn't reach the planner." };
-    if (data?.error) return { ok: false, error: data.error };
     if (!data?.milestone) return { ok: false, error: "No milestone came back. Try again." };
 
     const newTitle = data.milestone.title?.trim() || milestone.title;

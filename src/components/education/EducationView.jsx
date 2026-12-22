@@ -2,11 +2,12 @@ import { useMemo, useState } from "react";
 import { ChevronUp, Plus } from "lucide-react";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { addDays, assessmentStudyDates, dateRangeISO, dayBefore, decimalToTimeLabel, distributeDatesByLoad, groupItemsByDate, sessionMinutesByLoad, studyRampMinutes, timeToDecimal, toISO } from "../../lib/dateHelpers";
-import { supabase } from "../../lib/supabase";
+import { askAI, daySchedule, photosForAI } from "../../lib/ai";
 import { sanitizeStepTitle } from "../../lib/text";
 import { inputStyle, primaryBtn } from "../../lib/styles";
 import { AddRow, DatePickerButton, EmptyState, FilterPill, SectionHeader, SubHeader } from "../shared/Misc";
 import BreakdownPreviewModal from "../shared/BreakdownPreviewModal";
+import PhotoPicker from "../shared/PhotoPicker";
 import EduItemRow from "./EduItemRow";
 import WorkItemRow from "./WorkItemRow";
 import { remainingNoteSteps } from "../../lib/stepNotes";
@@ -66,6 +67,7 @@ export default function EducationView({
   const [startFrom, setStartFrom] = useState("today"); // "today" or "tomorrow" — only matters in "every day" mode
   const [useAI, setUseAI] = useState(false); // break it down with AI, applied on top of whichever schedule above is picked
   const [assignmentDetails, setAssignmentDetails] = useState("");
+  const [photos, setPhotos] = useState([]); // of the task sheet, instead of (or alongside) typing it out
   const [breakingDown, setBreakingDown] = useState(false);
   const [breakdownError, setBreakdownError] = useState(null);
   const [pendingPlan, setPendingPlan] = useState(null); // { schedule, repeatValue, items } — reviewed before anything is added
@@ -102,11 +104,11 @@ export default function EducationView({
     const startISO = dueDate > todayISO ? todayISO : dueDate;
     const lastWorkDay = dayBefore(dueDate);
     const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
-    return dateRangeISO(startISO, endISO).length;
+    return filterBlocked(dateRangeISO(startISO, endISO)).length;
   };
 
   const resetAddForm = () => {
-    setTitle(""); setDueDate(""); setDueTime(""); setAssignmentDetails(""); setAddError(null); setShowAddForm(false); setAddingNewSubject(false);
+    setTitle(""); setDueDate(""); setDueTime(""); setAssignmentDetails(""); setPhotos([]); setBreakdownError(null); setAddError(null); setShowAddForm(false); setAddingNewSubject(false);
   };
 
   const schedulable = type === "Assignment" || type === "Assessment";
@@ -191,17 +193,20 @@ export default function EducationView({
   };
 
   const breakDownAssignment = async () => {
-    if (!title.trim() || !dueDate || !assignmentDetails.trim() || breakingDown) return;
+    if (!title.trim() || !dueDate || breakingDown) return;
+    if (!assignmentDetails.trim() && photos.length === 0) {
+      setBreakdownError("Paste the instructions or add a photo of them first.");
+      return;
+    }
     setBreakingDown(true);
     setBreakdownError(null);
     try {
-      const { data, error } = await supabase.functions.invoke("generate-assignment-plan", {
-        body: { title: title.trim(), type, details: assignmentDetails.trim(), dueDate, stepHint: scheduleDayCount(), lightened: stressLightened },
+      const data = await askAI("generate-assignment-plan", {
+        title: title.trim(), type, details: assignmentDetails.trim(), dueDate, stepHint: scheduleDayCount(), lightened: stressLightened,
+        images: photosForAI(photos), schedule: daySchedule(dueDate, tasks, events, blockedDates),
       });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
       const steps = (data?.steps || []).filter((s) => s.title).map((s) => ({ title: sanitizeStepTitle(s.title), minutes: typeof s.minutes === "number" ? s.minutes : 60 }));
-      if (steps.length === 0) throw new Error("No steps came back. Try adding more detail.");
+      if (steps.length === 0) throw new Error(data?.problem || "No steps came back. Try adding more detail.");
       const schedule = { steps };
       setPendingPlan({ schedule, repeatValue: "None", items: previewSchedule(schedule) });
     } catch (e) {
@@ -410,7 +415,7 @@ export default function EducationView({
                   // Homework) through the AI-steps scheduling path — no night-before
                   // guarantee, no week-out cap, dates picked by distributeDatesByLoad
                   // instead of assessmentStudyDates — with nothing in the UI hinting why.
-                  if (t !== "Assignment") { setUseAI(false); setAssignmentDetails(""); }
+                  if (t !== "Assignment") { setUseAI(false); setAssignmentDetails(""); setPhotos([]); }
                 }}
                 style={{
                   padding: "7px 11px", borderRadius: 8, fontSize: 12.5, fontWeight: type === t ? 600 : 500, whiteSpace: "nowrap", border: "none",
@@ -448,7 +453,7 @@ export default function EducationView({
               <option value="__new__">+ New class…</option>
             </select>
           )}
-          <DatePickerButton value={dueDate} onChange={(e) => { setDueDate(e.target.value); setAddError(null); }} placeholder="Due date" style={{ border: addError === "Add a due date first." ? "1.5px solid #B03A3A" : undefined }} />
+          <DatePickerButton value={dueDate} onChange={(e) => { setDueDate(e.target.value); setAddError(null); }} placeholder="Due date" style={{ border: addError === "Add a due date first." ? "1.5px solid #B03A3A" : "none" }} />
           {dueDate && (
             <input
               type="time"
@@ -552,6 +557,7 @@ export default function EducationView({
                     rows={3}
                     style={{ ...inputStyle, width: "100%", resize: "vertical" }}
                   />
+                  <PhotoPicker photos={photos} onChange={(update) => { setPhotos(update); setBreakdownError(null); }} disabled={breakingDown} />
                   {breakdownError && <div style={{ fontSize: 12, color: "#B03A3A", marginTop: 6 }}>{breakdownError}</div>}
                 </div>
               )}
