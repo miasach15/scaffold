@@ -12,6 +12,7 @@ import { useUsageTracking } from "./hooks/useUsageTracking";
 import { useFeedback } from "./hooks/useFeedback";
 import { supabase } from "./lib/supabase";
 import { askAI, daySchedule, photosForAI } from "./lib/ai";
+import { canUndoMoves, mergeMoves, movesLabel } from "./lib/autoMoves";
 
 import AuthScreen from "./components/auth/AuthScreen";
 import ResetPasswordScreen from "./components/auth/ResetPasswordScreen";
@@ -245,8 +246,8 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
 
   // Automatic overdue-session reflow (see src/lib/overdueSessions.js) — runs once
   // tasks/edu items have loaded, and again at every local midnight the app happens to
-  // still be open across, so a session's own date never sits in the past. Silent by
-  // design: nothing in the UI announces it, it just keeps the calendar looking right.
+  // still be open across, so a session's own date never sits in the past. A short note
+  // says what moved (see noteAutoMoves).
   // Refs (not the tasks/eduItems values themselves) back both the callback and the
   // dependency check so the midnight timer always plans against whatever's actually
   // loaded at the moment it fires, not a stale snapshot from when the effect first ran.
@@ -254,11 +255,25 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   const eduItemsRef = useRef(eduItems);
   useEffect(() => { tasksRef.current = tasks; }, [tasks]);
   useEffect(() => { eduItemsRef.current = eduItems; }, [eduItems]);
+  // Whatever the app reschedules by itself gets a short note at the bottom of the screen,
+  // with an undo when there's a day to go back to. Several passes close together share one
+  // note, and each new move keeps it up a little longer.
+  const [autoMoves, setAutoMoves] = useState([]);
+  const noteAutoMoves = useCallback((ops) => {
+    const snapshot = tasksRef.current;
+    setAutoMoves((prev) => mergeMoves(prev, ops, snapshot));
+  }, []);
+  useEffect(() => {
+    if (autoMoves.length === 0) return;
+    const timer = setTimeout(() => setAutoMoves([]), 12000);
+    return () => clearTimeout(timer);
+  }, [autoMoves]);
   const runOverdueSessionReflow = useCallback(async () => {
     const ops = planOverdueSessionReflow(tasksRef.current, eduItemsRef.current, undefined, new Set(profile?.blockedDates || []));
     if (ops.length === 0) return;
+    noteAutoMoves(ops);
     await applyOverdueSessionOps(ops, tasksRef.current, { setTaskDate, setTaskNotes, setTaskCheckedSteps, removeTask });
-  }, [setTaskDate, setTaskNotes, setTaskCheckedSteps, removeTask, profile?.blockedDates]);
+  }, [setTaskDate, setTaskNotes, setTaskCheckedSteps, removeTask, profile?.blockedDates, noteAutoMoves]);
   // Waits for the profile too: blocked days live there, and running before it arrives
   // would happily catch missed work up onto a day that's been blocked off. The callback is
   // read through a ref so blocking a day (which rebuilds it) doesn't tear down the
@@ -321,7 +336,10 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     const todayISO = toISO(new Date());
     if (key === "overwhelmed") {
       const ops = planStressLighten(tasks, eduItems, todayISO, new Set(profile?.blockedDates || []));
-      if (ops.length > 0) applyStressLighten(ops, setTaskDate);
+      if (ops.length > 0) {
+        noteAutoMoves(ops);
+        applyStressLighten(ops, setTaskDate);
+      }
       updateProfile({ stressCheckinLastShown: todayISO, stressLightenedUntil: toISO(addDays(new Date(), 7)) });
     } else if (key === "good") {
       updateProfile({ stressCheckinLastShown: todayISO, stressLightenedUntil: null });
@@ -336,7 +354,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   // of what was already a busy day), so this re-plans every time tasks/events/edu items
   // actually change, not just at midnight. Capacity is the same usable-window math
   // "What now?"/Dashboard already use (profile's start/end hours minus the after-school
-  // buffer), converted to minutes. Silent by design, same as the reflow — it only ever
+  // buffer), converted to minutes. It only ever
   // moves an Education work session (never a fixed-time task, a one-off with its own
   // real due date, or a plain task's own "break it down" step — see overloadRebalance.js
   // for why those stay put once scheduled), and only when a genuinely lighter day
@@ -358,8 +376,21 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     const capacityMinutes = Math.max(0, dayHours * 60 - (profile.afterSchoolBufferMinutes ?? 0));
     const ops = planOverloadRebalance(tasksRef.current, eventsRef.current, eduItemsRef.current, capacityMinutes, toISO(new Date()), manualTaskDatePins.current, new Set(profile.blockedDates || []));
     if (ops.length === 0) return;
+    noteAutoMoves(ops);
     await applyOverloadRebalance(ops, setTaskDate);
-  }, [profile, setTaskDate]);
+  }, [profile, setTaskDate, noteAutoMoves]);
+  // Undoing pins each step to the day it came from, so no later pass moves it again. The
+  // rest of that day is left alone for this visit too: otherwise the day is over capacity
+  // once more and a different step would get moved the moment this one came back.
+  const undoAutoMoves = () => {
+    const days = new Set(autoMoves.map((m) => m.fromDate));
+    tasks.forEach((t) => { if (days.has(t.date)) manualTaskDatePins.current.set(t.id, t.date); });
+    autoMoves.forEach((m) => {
+      const t = tasks.find((x) => x.id === m.taskId);
+      if (t && !t.done && t.date === m.toDate) setTaskDate(m.taskId, m.fromDate, true);
+    });
+    setAutoMoves([]);
+  };
   useEffect(() => {
     if (tasksLoading || eduItemsLoading || eventsLoading || !profile) return;
     runOverloadRebalance();
@@ -766,6 +797,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     if (blocking) {
       const ops = planClearBlockedDay(tasks, events, eduItems, iso, toISO(new Date()), new Set(next));
       clearedByBlockRef.current.set(iso, ops);
+      noteAutoMoves(ops);
       ops.forEach((op) => setTaskDate(op.taskId, op.toDate));
     } else {
       // Unblocking puts back whatever blocking moved, as long as nothing has touched it
@@ -2098,6 +2130,13 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
       {eduDeleteUndo.pending && <UndoToast label={eduDeleteUndo.pending.label} onUndo={undoEduDelete} />}
       {stepDoneUndo.pending && <UndoToast label={stepDoneUndo.pending.label} onUndo={undoStepDone} />}
       {noteStepDoneUndo.pending && <UndoToast label={noteStepDoneUndo.pending.label} onUndo={undoNoteStepDone} />}
+      {autoMoves.length > 0 && !taskDeleteUndo.pending && !eduDeleteUndo.pending && !stepDoneUndo.pending && !noteStepDoneUndo.pending && (
+        <UndoToast
+          label={movesLabel(autoMoves)}
+          // No undo onto a blocked day: unblocking it is what puts those back.
+          onUndo={canUndoMoves(autoMoves, toISO(new Date())) && !autoMoves.some((m) => (profile?.blockedDates || []).includes(m.fromDate)) ? undoAutoMoves : null}
+        />
+      )}
       {hwFollowUp && (
         <HomeworkFollowUpToast
           title={hwFollowUp.title}

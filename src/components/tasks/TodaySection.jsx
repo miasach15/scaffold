@@ -16,6 +16,13 @@ const OVERDUE_VISIBLE_CAP = 3;
 
 const VISIBLE_CAP = 5; // more than this and it stops being a glance — collapse the rest behind "Show more"
 
+// Whether a one-off task has a spot in Today or "From earlier" above it.
+export const isTaskInToday = (t, todayISO) => {
+  if (!t.date || t.date <= todayISO) return true;
+  if (t.dueDate && t.date !== t.dueDate) return false;
+  return inLeadWindow(t.dueDate ?? t.date, defaultLeadDays(t), false);
+};
+
 // A deliberately calm, low-chrome view of what's on your plate — no category cycling,
 // just a checkbox, a title, and a delete button. Every row's title renders at the same
 // size and weight — nothing here gets bolded over anything else; a slightly dimmed
@@ -83,9 +90,7 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
   const taskItems = tasks
     .filter((t) => {
       if ((t.done && !justDone.has(t.id)) || t.groupId || t.eduId || isOverdueTask(t, todayISO)) return false;
-      if (!t.date || t.date === todayISO) return true;
-      if (t.dueDate && t.date !== t.dueDate) return false;
-      return inLeadWindow(t.dueDate ?? t.date, defaultLeadDays(t), t.done);
+      return isTaskInToday(t, todayISO);
     })
     .map((t) => ({
       id: t.id, title: t.title, date: t.date, dueDate: t.dueDate, leadDays: defaultLeadDays(t), isGroup: false, focusId: t.id, done: t.done, duration: t.duration,

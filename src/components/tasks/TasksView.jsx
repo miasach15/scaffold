@@ -10,7 +10,7 @@ import { inputStyle, primaryBtn } from "../../lib/styles";
 import { AddRow, DatePickerButton, EmptyState, List, SectionHeader, SubHeader } from "../shared/Misc";
 import BreakdownPreviewModal from "../shared/BreakdownPreviewModal";
 import PhotoPicker from "../shared/PhotoPicker";
-import TodaySection from "./TodaySection";
+import TodaySection, { isTaskInToday } from "./TodaySection";
 import GroupedTaskRow from "./GroupedTaskRow";
 import EduDeadlineRow from "./EduDeadlineRow";
 import GoalDeadlineRow from "./GoalDeadlineRow";
@@ -39,6 +39,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
   const [breakingDown, setBreakingDown] = useState(false);
   const [breakdownError, setBreakdownError] = useState(null);
   const [pendingPlan, setPendingPlan] = useState(null); // { items } — shown for review before anything is added
+  const [showInToday, setShowInToday] = useState(false);
   const [showLater, setShowLater] = useState(false); // "Later" bucket in the main list stays collapsed by default — don't turn a long task list into its own wall of overwhelm
   // Checking something off here shouldn't yank it out of the list mid-glance — same
   // session-local carry-over TodaySection gives its own rows: it stays put, visibly
@@ -245,12 +246,28 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
     ...milestoneDeadlines.map((c) => ({ type: "goal", date: c.date, chip: c, title: c.title, duration: null })),
   ].sort((a, b) => compareTaskPriority(a, b, todayISO));
 
+  // Today, at the top of this page, already lists some of these. Listing them again right
+  // underneath made the page read as twice the work, so they sit behind one button here,
+  // which is still where their dates, category and steps can be edited.
+  const isInToday = (item) => {
+    const due = (t) => !t.done && t.date && t.date <= todayISO;
+    if (item.type === "single") return isTaskInToday(item.task, todayISO);
+    if (item.type === "group") return item.group.items.some(due);
+    if (item.type === "edu") {
+      const sessions = tasks.filter((t) => t.eduId === item.edu.id);
+      return sessions.length > 0 ? sessions.some(due) : item.edu.dueDate <= todayISO;
+    }
+    return false; // a milestone's deadline never shows in Today, only its steps do
+  };
+  const inTodayItems = combined.filter(isInToday);
+  const rest = combined.filter((item) => !isInToday(item));
+
   // Same instinct as Today's cap — a long flat list is its own kind of overwhelm. Split
   // into what actually needs attention this week (overdue counts as "this week" too) vs.
   // everything further out or with no date at all, which stays collapsed until you ask.
   const weekAheadISO = toISO(addDays(new Date(), 7));
-  const thisWeekItems = combined.filter((item) => item.date && item.date <= weekAheadISO);
-  const laterItems = combined.filter((item) => !item.date || item.date > weekAheadISO);
+  const thisWeekItems = rest.filter((item) => item.date && item.date <= weekAheadISO);
+  const laterItems = rest.filter((item) => !item.date || item.date > weekAheadISO);
 
   // No stored series id for repeating edu items — same "rest of the series" logic as
   // Education's own delete control (see EducationView's eduHasFollowing), so deleting an
@@ -564,9 +581,28 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
         <>
           <SubHeader>This week</SubHeader>
           {thisWeekItems.length === 0 ? (
-            <EmptyState text="Nothing due this week." />
+            <EmptyState text={inTodayItems.length > 0 ? "Nothing else due this week." : "Nothing due this week."} />
           ) : (
             <List>{thisWeekItems.map(renderComboItem)}</List>
+          )}
+
+          {inTodayItems.length > 0 && (
+            <>
+              <button
+                onClick={() => setShowInToday((x) => !x)}
+                aria-expanded={showInToday}
+                className="hoverable"
+                style={{
+                  display: "flex", alignItems: "center", gap: 5, background: FIELD_TINT, border: "none",
+                  borderRadius: 10, padding: "6px 12px 6px 9px", fontSize: 12, fontWeight: 600, color: "#7B8794", cursor: "pointer",
+                  marginTop: 14, marginBottom: showInToday ? 10 : 0,
+                }}
+              >
+                {showInToday ? <ChevronUp size={13} strokeWidth={2.5} /> : <ChevronDown size={13} strokeWidth={2.5} />}
+                {showInToday ? "Hide what's in Today" : `Edit the ${inTodayItems.length} already in Today`}
+              </button>
+              {showInToday && <List>{inTodayItems.map(renderComboItem)}</List>}
+            </>
           )}
 
           {laterItems.length > 0 && (
