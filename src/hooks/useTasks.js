@@ -30,6 +30,11 @@ const fromRow = (row) => ({
   orderSetDate: row.order_set_date || null,
   actualMinutes: row.actual_minutes == null ? null : Number(row.actual_minutes),
   createdAt: row.created_at,
+  // True once the student herself picked this task's date (see setTaskDueDate) — the
+  // overdue-session reflow skips any not-yet-overdue session carrying this, rather than
+  // treating her choice as just another auto-assigned date it's free to move around the
+  // moment some other session in the same series needs reflowing.
+  dateManual: !!row.date_manual,
 });
 
 export function useTasks(userId) {
@@ -136,8 +141,8 @@ export function useTasks(userId) {
   // this day now" decision, not a carry-forward nudge, so there's no old due date left
   // worth preserving once they've actively chosen a new one.
   const setTaskDueDate = useCallback(async (id, date) => {
-    setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, date: date || null, dueDate: date || null } : t)));
-    const { error } = await supabase.from("tasks").update({ date: date || null, due_date: date || null }).eq("id", id);
+    setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, date: date || null, dueDate: date || null, dateManual: !!date } : t)));
+    const { error } = await supabase.from("tasks").update({ date: date || null, due_date: date || null, date_manual: !!date }).eq("id", id);
     if (error) reportSaveError();
   }, []);
 
@@ -265,6 +270,7 @@ export function useTasks(userId) {
         order_index: t.orderIndex,
         order_set_date: t.orderSetDate,
         actual_minutes: t.actualMinutes,
+        date_manual: !!t.dateManual,
       }));
       setTasks((ts) => [...ts, ...rows.map(fromRow)]);
       const { error } = await supabase.from("tasks").insert(rows);

@@ -84,13 +84,26 @@ function reflowSeries(working, dueISO, todayISO, ops, blockedDates) {
   // actually depends on (e.g. "name the doc"). Laying every one of them out together
   // up front, in their original order, can't do that: whichever was scheduled first
   // always gets whichever slot comes first.
-  const queue = working.filter((s) => !s.done && s.date && s.date <= maxWorkDay).sort((a, b) => a.date.localeCompare(b.date));
+  // A not-yet-overdue session the student herself deliberately moved (see
+  // setTaskDueDate/dateManual) is never swept up into this layout just because some
+  // OTHER session in the same series is overdue — e.g. moving "Film NYC shots" off a
+  // day she'll be traveling shouldn't get undone the moment some other step in the
+  // same project needs reflowing. Still counts as occupying its own day, same as a
+  // done session does, so nothing else lands on it. One that's manual but has ITSELF
+  // gone overdue isn't protected — it still needs the same resolution anything else
+  // overdue gets, manual or not.
+  const manual = working.filter((s) => !s.done && s.dateManual && s.date && s.date >= todayISO);
+  const manualIds = new Set(manual.map((s) => s.id));
+  const queue = working.filter((s) => !s.done && s.date && s.date <= maxWorkDay && !manualIds.has(s.id)).sort((a, b) => a.date.localeCompare(b.date));
   if (queue.length === 0) return;
 
-  const doneDays = new Set(working.filter((s) => s.done && s.date >= todayISO && s.date <= maxWorkDay).map((s) => s.date));
+  const claimedDays = new Set([
+    ...working.filter((s) => s.done && s.date >= todayISO && s.date <= maxWorkDay).map((s) => s.date),
+    ...manual.map((s) => s.date),
+  ]);
   const allSlots = [];
   for (let day = todayISO; day <= maxWorkDay; day = nextDayISO(day)) {
-    if (!doneDays.has(day)) allSlots.push(day);
+    if (!claimedDays.has(day)) allSlots.push(day);
   }
   // A day the student's marked fully off-limits (see Calendar's long-press) is excluded
   // outright, same as every other scheduler here — unless that would leave nothing to
@@ -152,10 +165,10 @@ export function planOverdueSessionReflow(tasks, eduItems, todayISO = getLocalTod
   for (const t of tasks) {
     if (t.eduId) {
       if (!sessionsByEdu.has(t.eduId)) sessionsByEdu.set(t.eduId, []);
-      sessionsByEdu.get(t.eduId).push({ id: t.id, date: t.date, done: t.done, notes: t.notes, checkedSteps: t.checkedSteps });
+      sessionsByEdu.get(t.eduId).push({ id: t.id, date: t.date, done: t.done, notes: t.notes, checkedSteps: t.checkedSteps, dateManual: t.dateManual });
     } else if (t.groupId) {
       if (!groupSeries.has(t.groupId)) groupSeries.set(t.groupId, { dueISO: t.groupDueDate, sessions: [] });
-      groupSeries.get(t.groupId).sessions.push({ id: t.id, date: t.date, done: t.done, notes: t.notes, checkedSteps: t.checkedSteps });
+      groupSeries.get(t.groupId).sessions.push({ id: t.id, date: t.date, done: t.done, notes: t.notes, checkedSteps: t.checkedSteps, dateManual: t.dateManual });
     }
   }
 

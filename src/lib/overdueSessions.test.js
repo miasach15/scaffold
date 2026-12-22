@@ -8,7 +8,7 @@ import { getLocalToday } from "./dateHelpers";
 import { applyOverdueSessionOps, mergeAbsorbedNotes, planEarlyCompletionShift, planOverdueSessionReflow, planPushTaskToNextDay, planStressLighten } from "./overdueSessions";
 
 // A minimal session-task factory — only the fields planOverdueSessionReflow reads.
-const session = (id, date, { done = false, notes = null, eduId = "e1" } = {}) => ({ id, eduId, date, done, notes });
+const session = (id, date, { done = false, notes = null, eduId = "e1", dateManual = false } = {}) => ({ id, eduId, date, done, notes, dateManual });
 const opsFor = (ops, taskId) => ops.filter((o) => (o.type === "move" ? o.taskId : o.overdueTaskId) === taskId);
 
 describe("planOverdueSessionReflow — SHIFT (a free day exists in the window)", () => {
@@ -90,7 +90,7 @@ describe("planOverdueSessionReflow — ABSORB (no free day in the window)", () =
 // A "break it down" task's own steps carry groupId/groupDueDate directly instead of
 // having a separate parent table (there's no "group_items" the way Education items
 // exist) — same reflow algorithm, just keyed and due-dated differently.
-const groupSession = (id, date, { done = false, notes = null, groupId = "g1", groupDueDate = "2026-09-17" } = {}) => ({ id, groupId, groupDueDate, date, done, notes });
+const groupSession = (id, date, { done = false, notes = null, groupId = "g1", groupDueDate = "2026-09-17", dateManual = false } = {}) => ({ id, groupId, groupDueDate, date, done, notes, dateManual });
 
 describe("planOverdueSessionReflow — now covers \"break it down\" group steps too, not just Education sessions", () => {
   it("shifts an overdue group step onto the next free day instead of doubling up with an already-scheduled one — the exact fix for two rows of the same project landing on the same day", () => {
@@ -145,6 +145,16 @@ describe("planOverdueSessionReflow — now covers \"break it down\" group steps 
       { type: "absorb", overdueTaskId: "edu-mon", targetTaskId: "edu-tue", absorbedNotes: "edu work" },
       { type: "absorb", overdueTaskId: "grp-mon", targetTaskId: "grp-tue", absorbedNotes: "group work" },
     ]);
+  });
+
+  it("a manually-moved future step (\"Film NYC shots\" moved off a travel day) stays put even though an earlier step in the same project is overdue", () => {
+    const tasks = [
+      groupSession("research", "2026-12-10", { notes: "Research", groupDueDate: "2027-01-07" }), // overdue by one day
+      groupSession("nyc", "2026-12-20", { notes: "Film NYC shots", groupDueDate: "2027-01-07", dateManual: true }), // deliberately moved here, well in the future
+    ];
+    const ops = planOverdueSessionReflow(tasks, [], "2026-12-11");
+    expect(opsFor(ops, "nyc").length).toBe(0);
+    expect(ops).toEqual([{ type: "move", taskId: "research", toDate: "2026-12-11" }]);
   });
 });
 
