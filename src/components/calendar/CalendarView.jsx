@@ -323,6 +323,9 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
           </div>
         </div>
       </div>
+      <div style={{ fontSize: 11.5, color: "#93A0AD", marginTop: 4, flexShrink: 0 }}>
+        Hold a day's name at the top to block it off (or unblock it).
+      </div>
     </div>
   );
 }
