@@ -59,6 +59,11 @@ const fromRow = (row) => ({
   bestFocusTime: row.best_focus_time || null,
   biggestStruggle: row.biggest_struggle || null,
   bedtimeHour: row.bedtime_hour == null ? null : Number(row.bedtime_hour),
+  // The student's own Canvas LMS login, entered once in Settings — see App.jsx's
+  // syncCanvas, which reads these back out and sends them to the sync-canvas edge
+  // function on each manual sync rather than storing them server-side as a shared secret.
+  canvasDomain: row.canvas_domain || "",
+  canvasToken: row.canvas_token || "",
 });
 
 export function useProfile(userId) {
@@ -115,6 +120,8 @@ export function useProfile(userId) {
       if ("bestFocusTime" in patch) dbPatch.best_focus_time = patch.bestFocusTime;
       if ("biggestStruggle" in patch) dbPatch.biggest_struggle = patch.biggestStruggle;
       if ("bedtimeHour" in patch) dbPatch.bedtime_hour = patch.bedtimeHour;
+      if ("canvasDomain" in patch) dbPatch.canvas_domain = patch.canvasDomain || null;
+      if ("canvasToken" in patch) dbPatch.canvas_token = patch.canvasToken || null;
       const { error } = await supabase.from("profiles").update(dbPatch).eq("id", userId);
       if (error) {
         console.error("updateProfile failed:", error.message);

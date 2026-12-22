@@ -97,7 +97,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   const { goals, loading: goalsLoading, addGoal, removeGoal, renameGoal, setGoalCategory, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setActionDone, removeAction, renameAction, setActionDueDate, setMilestoneDashboardOrder, setActionDashboardOrder, regenerateMilestoneWithAI, renameCategoryEverywhere: renameCategoryInGoals } = useGoals(userId, tasks, events);
   const { habits, loading: habitsLoading, addHabit, addHabitsBulk, removeHabit, setDone: setHabitDone } = useHabits(userId);
   const { lists, addList, removeList, renameList, addItem: addListItem, setItemDone: setListItemDone, removeItem: removeListItem, renameItem: renameListItem } = useLists(userId);
-  const { eduItems, loading: eduItemsLoading, addEduItems, setDone: setEduDoneRaw, removeItem: removeEduItemRaw, restoreItems: restoreEduItems, setScore: setEduScore, setGradeCategory: setEduGradeCategory, setItemWeight: setEduItemWeight, setDeadline: setEduDeadlineRaw, setFlexible: setEduFlexible, setSubject: setEduSubject } = useEduItems(userId);
+  const { eduItems, loading: eduItemsLoading, addEduItems, setDone: setEduDoneRaw, removeItem: removeEduItemRaw, restoreItems: restoreEduItems, setScore: setEduScore, setGradeCategory: setEduGradeCategory, setItemWeight: setEduItemWeight, setDeadline: setEduDeadlineRaw, setFlexible: setEduFlexible, setSubject: setEduSubject, setCanvasId } = useEduItems(userId);
   // A little celebration the moment a whole assignment actually finishes — not a mini-
   // step, not a session, the deadline itself going from not-done to done, however that
   // happens (the deadline row's own checkbox, the auto-complete cascade once every
@@ -991,6 +991,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
         }
       });
     }
+    return rows;
   };
 
   // Changing an Education deadline after it's already been created — the date/time
@@ -1021,6 +1022,56 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
       dates = distributeDatesByLoad(startISO, endISO, linked.length, tasks, events);
     }
     linked.forEach((t, i) => setTaskDate(t.id, dates[i]));
+  };
+
+  // Pulls in Canvas assignments/quizzes with due dates (see Settings' Canvas section,
+  // the sync-canvas edge function) — a manual, tap-whenever sync, never automatic.
+  // Anything new becomes a normal Education item with its usual auto-scheduled work/
+  // study sessions, same as adding one by hand, tagged with canvasAssignmentId so a
+  // repeat sync recognizes it next time instead of creating a duplicate; an
+  // already-imported item just gets its due date refreshed if Canvas's own changed.
+  const [canvasSyncing, setCanvasSyncing] = useState(false);
+  const [canvasSyncResult, setCanvasSyncResult] = useState(null); // { added, updated } | { error } | null
+  const syncCanvas = async () => {
+    if (canvasSyncing) return;
+    if (!profile?.canvasDomain || !profile?.canvasToken) {
+      setCanvasSyncResult({ error: "Add your Canvas domain and access token above first." });
+      return;
+    }
+    setCanvasSyncing(true);
+    setCanvasSyncResult(null);
+    try {
+      const { data, error } = await supabase.functions.invoke("sync-canvas", {
+        body: { domain: profile.canvasDomain, token: profile.canvasToken },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      const items = data?.items || [];
+      let added = 0;
+      let updated = 0;
+      for (const item of items) {
+        const dueDate = toISO(new Date(item.dueAt));
+        const existing = eduItems.find((e) => e.canvasAssignmentId === item.externalId);
+        if (existing) {
+          if (existing.dueDate !== dueDate) {
+            await updateEduDeadline(existing.id, dueDate, null);
+            updated++;
+          }
+        } else {
+          const workDays = item.type === "Assessment" ? 3 : "everyday";
+          const rows = await addEduItem(item.title, item.type, item.subject || "", dueDate, null, "None", workDays, false);
+          if (rows && rows[0]) {
+            await setCanvasId(rows[0].id, item.externalId);
+            added++;
+          }
+        }
+      }
+      setCanvasSyncResult({ added, updated });
+    } catch (e) {
+      setCanvasSyncResult({ error: e.message || "Couldn't reach Canvas." });
+    } finally {
+      setCanvasSyncing(false);
+    }
   };
 
   // Same idea as updateEduDeadline above, for a "break it down" group's own overall due
@@ -1635,6 +1686,11 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
           paceMultiplier={profile.paceMultiplier}
           afterSchoolBufferMinutes={profile.afterSchoolBufferMinutes}
           transitionBufferMinutes={profile.transitionBufferMinutes}
+          canvasDomain={profile.canvasDomain}
+          canvasToken={profile.canvasToken}
+          onSyncCanvas={syncCanvas}
+          canvasSyncing={canvasSyncing}
+          canvasSyncResult={canvasSyncResult}
           onUpdateProfile={updateProfile}
           onSignOut={onSignOut}
           onDeleteAccount={deleteAccount}

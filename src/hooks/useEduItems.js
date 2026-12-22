@@ -20,6 +20,10 @@ const fromRow = (row) => ({
   // close/overdue instead of spiking it the same way a fixed deadline does (see
   // inLeadWindow/urgency sort in DashboardView and EducationView).
   flexible: !!row.flexible,
+  // Which Canvas assignment/quiz this came from, if it was imported rather than added
+  // by hand — lets a repeat sync recognize it instead of creating a duplicate. Null for
+  // anything added by hand.
+  canvasAssignmentId: row.canvas_assignment_id || null,
 });
 
 export function useEduItems(userId) {
@@ -126,6 +130,7 @@ export function useEduItems(userId) {
         grade_category_id: it.gradeCategoryId,
         item_weight: it.itemWeight,
         flexible: it.flexible,
+        canvas_assignment_id: it.canvasAssignmentId,
       }));
       setEduItems((e) => [...e, ...rows.map(fromRow)]);
       const { error } = await supabase.from("edu_items").insert(rows);
@@ -170,6 +175,15 @@ export function useEduItems(userId) {
     if (error) reportSaveError();
   }, []);
 
+  // Tags a just-created item with which Canvas assignment/quiz it came from (see
+  // App.jsx's syncCanvas) — a separate write from addEduItems' own insert since that
+  // function has no idea where its caller's title/dates came from.
+  const setCanvasId = useCallback(async (id, canvasAssignmentId) => {
+    setEduItems((e) => e.map((x) => (x.id === id ? { ...x, canvasAssignmentId } : x)));
+    const { error } = await supabase.from("edu_items").update({ canvas_assignment_id: canvasAssignmentId }).eq("id", id);
+    if (error) reportSaveError();
+  }, []);
+
   // Picking "No subject" at creation time (or just not knowing yet) shouldn't be
   // permanent — this is the same free-text field addEduItems sets, just editable after
   // the fact. Doesn't touch grade_category_id/item_weight even if the new subject
@@ -182,5 +196,5 @@ export function useEduItems(userId) {
     if (error) reportSaveError();
   }, []);
 
-  return { eduItems, loading, addEduItems, setDone, removeItem, restoreItems, setScore, setGradeCategory, setItemWeight, setDeadline, setFlexible, setSubject };
+  return { eduItems, loading, addEduItems, setDone, removeItem, restoreItems, setScore, setGradeCategory, setItemWeight, setDeadline, setFlexible, setSubject, setCanvasId };
 }

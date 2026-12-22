@@ -57,10 +57,18 @@ const TRANSITION_BUFFER_OPTIONS = [
   { value: 20, label: "20 min" },
 ];
 
-export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTheme, onSetCategoryColor, categoryKeys, onRenameCategory, onAddCategory, onRemoveCategory, protectedCategory, onReplayTour, darkMode, onToggleDarkMode, userId, push, whatnowNotifications, whatnowIntervalMinutes, whatnowWindowStart, whatnowWindowEnd, startReminders, morningPush, morningPushHour, paceMultiplier, afterSchoolBufferMinutes, transitionBufferMinutes, onUpdateProfile, onSignOut, onDeleteAccount, onClose }) {
+export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTheme, onSetCategoryColor, categoryKeys, onRenameCategory, onAddCategory, onRemoveCategory, protectedCategory, onReplayTour, darkMode, onToggleDarkMode, userId, push, whatnowNotifications, whatnowIntervalMinutes, whatnowWindowStart, whatnowWindowEnd, startReminders, morningPush, morningPushHour, paceMultiplier, afterSchoolBufferMinutes, transitionBufferMinutes, canvasDomain, canvasToken, onSyncCanvas, canvasSyncing, canvasSyncResult, onUpdateProfile, onSignOut, onDeleteAccount, onClose }) {
   const resolvedColors = useCategoryColors();
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState(null);
+  // Local drafts so typing a domain/token doesn't write to the database on every
+  // keystroke — committed on blur, same as any other free-text field elsewhere in the
+  // app. Re-synced from props with a key on the wrapping section (see below) rather
+  // than an effect, since these only ever change from outside when the modal itself
+  // re-opens with a freshly-loaded profile.
+  const [canvasDomainDraft, setCanvasDomainDraft] = useState(canvasDomain || "");
+  const [canvasTokenDraft, setCanvasTokenDraft] = useState(canvasToken || "");
+  const [showCanvasHelp, setShowCanvasHelp] = useState(false);
   // iOS Safari only ever delivers a web push to a copy of the site added to the Home
   // Screen (display-mode: standalone) — a regular browser tab can request permission and
   // even create a subscription, but it can never actually show a notification. Detected
@@ -386,6 +394,55 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
                   {TRANSITION_BUFFER_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
               </div>
+            </div>
+          </div>
+        )}
+
+        {onSyncCanvas && (
+          <div style={{ marginTop: 22 }}>
+            <div style={{ fontSize: 12.5, color: "#9CA3AF", marginBottom: 10 }}>Canvas</div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <input
+                value={canvasDomainDraft}
+                onChange={(e) => setCanvasDomainDraft(e.target.value)}
+                onBlur={() => { if (canvasDomainDraft.trim() !== (canvasDomain || "")) onUpdateProfile({ canvasDomain: canvasDomainDraft.trim() }); }}
+                placeholder="yourschool.instructure.com"
+                style={{ ...inputStyle, fontSize: 12.5, padding: "7px 9px" }}
+              />
+              <input
+                value={canvasTokenDraft}
+                onChange={(e) => setCanvasTokenDraft(e.target.value)}
+                onBlur={() => { if (canvasTokenDraft.trim() !== (canvasToken || "")) onUpdateProfile({ canvasToken: canvasTokenDraft.trim() }); }}
+                placeholder="Access token"
+                type="password"
+                style={{ ...inputStyle, fontSize: 12.5, padding: "7px 9px" }}
+              />
+              <button onClick={() => setShowCanvasHelp((x) => !x)} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 11, color: "#9CA3AF", textAlign: "left", textDecoration: "underline" }}>
+                {showCanvasHelp ? "Hide" : "Where do I find these?"}
+              </button>
+              {showCanvasHelp && (
+                <div style={{ fontSize: 11.5, color: "#5A6472", background: FIELD_TINT, borderRadius: 8, padding: "8px 10px" }}>
+                  The domain is whatever you see in your browser when you're logged into Canvas (just the part before any "/courses/..."). For the token: in Canvas, go to Account → Settings, scroll to "Approved Integrations," and click "+ New Access Token" — paste the token it gives you here, you won't see it again after.
+                </div>
+              )}
+              <button
+                onClick={onSyncCanvas}
+                disabled={canvasSyncing}
+                style={{ ...ghostBtn, width: "100%", opacity: canvasSyncing ? 0.6 : 1 }}
+              >
+                {canvasSyncing ? "Syncing..." : "Sync with Canvas"}
+              </button>
+              {canvasSyncResult && (
+                canvasSyncResult.error ? (
+                  <div style={{ fontSize: 11.5, color: "#B03A3A" }}>{canvasSyncResult.error}</div>
+                ) : (
+                  <div style={{ fontSize: 11.5, color: "#5A6472" }}>
+                    {canvasSyncResult.added === 0 && canvasSyncResult.updated === 0
+                      ? "Nothing new — already up to date."
+                      : `Added ${canvasSyncResult.added}, updated ${canvasSyncResult.updated}.`}
+                  </div>
+                )
+              )}
             </div>
           </div>
         )}
