@@ -14,7 +14,7 @@ import ModalPortal from "../shared/ModalPortal";
 // Subject can be left unset at creation and picked up here later — same free-text
 // field, same "No subject" default, just not locked in at add-time. `col` is your
 // actual School category color (see EducationView).
-export default function EduSessionsModal({ item, col, sessions, onClose, onMarkDone, onToggleSession, onSetSessionNotes, onRemoveSession, onAddSession, onUpdateDeadline, onSetFlexible, onSetSubject, knownSubjects, onBreakDown, breakingDown, breakdownError }) {
+export default function EduSessionsModal({ item, col, sessions, onClose, onMarkDone, onToggleSession, onSetSessionNotes, onRemoveSession, onAddSession, onUpdateDeadline, onSetFlexible, onSetSubject, knownSubjects, onBreakDown, breakingDown, breakdownError, onResetSchedule }) {
   const todayISOlocal = toISO(new Date());
   // A study session for an Assessment is only ever offered a day from the same
   // never-more-than-a-week-out window assessmentStudyDates itself would choose from
@@ -178,6 +178,19 @@ export default function EduSessionsModal({ item, col, sessions, onClose, onMarkD
                 + Add {actionLabel}
               </button>
             </div>
+
+            {/* For sessions laid out before a scheduling fix existed and never
+                reshuffled since (an Assessment's week-before cap, say) — re-lays out
+                every not-done one from scratch under whatever the rule is right now.
+                Not offered for a single session; there's nothing to redistribute. */}
+            {onResetSchedule && sorted.filter((s) => !s.done).length > 1 && (
+              <button
+                onClick={onResetSchedule}
+                style={{ background: "none", border: "none", padding: 0, marginBottom: 14, cursor: "pointer", fontSize: 11.5, color: "#93A0AD", textDecoration: "underline" }}
+              >
+                Reset to automatic schedule
+              </button>
+            )}
 
             {/* A way to call the whole thing done right here regardless of which
                 sessions are checked off — finishing early, or deciding the rest no

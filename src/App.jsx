@@ -1000,29 +1000,48 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   // work session tied to it (via eduId) gets re-dated to spread across the new window,
   // same load-balancing this item's sessions were originally scheduled with. A done
   // session stays put — it already happened on the day it happened.
+  // Re-lays out an Education item's own not-done work/study sessions using whichever
+  // scheduling rule its type gets RIGHT NOW — the same cram-before-the-test,
+  // never-more-than-a-week, night-before-is-non-negotiable rule a brand new Assessment
+  // gets (see assessmentStudyDates), or the usual load-aware spread for an Assignment.
+  // Shared by updateEduDeadline below (whenever the due date itself actually moves) and
+  // resetEduSchedule (an explicit "fix this up" ask, same due date, for sessions that
+  // only look wrong because they were laid out under an older, since-fixed version of
+  // one of these rules — a week-before cap that didn't used to exist, say).
+  const reflowEduSessions = (item) => {
+    const linked = tasks.filter((t) => t.eduId === item.id && !t.done).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+    if (linked.length === 0) return;
+    let dates;
+    if (item.type === "Assessment") {
+      dates = assessmentStudyDates(item.dueDate, linked.length, tasks, events);
+    } else {
+      const todayISO = toISO(new Date());
+      const startISO = item.dueDate > todayISO ? todayISO : item.dueDate;
+      const lastWorkDay = dayBefore(item.dueDate);
+      const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
+      dates = distributeDatesByLoad(startISO, endISO, linked.length, tasks, events);
+    }
+    linked.forEach((t, i) => setTaskDate(t.id, dates[i]));
+  };
+
   const updateEduDeadline = async (id, dueDate, dueStart) => {
     const item = eduItems.find((e) => e.id === id);
     if (!item || !dueDate) return;
     const dateChanged = dueDate !== item.dueDate;
     await setEduDeadlineRaw(id, dueDate, dueStart);
     if (!dateChanged) return;
-    const linked = tasks.filter((t) => t.eduId === id && !t.done).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-    if (linked.length === 0) return;
-    let dates;
-    if (item.type === "Assessment") {
-      // Same cram-before-the-test, never-more-than-a-week, load-balanced-within-that
-      // rule a newly-added Assessment's sessions get (see assessmentStudyDates) — a
-      // rescheduled one shouldn't fall back to spreading evenly across the whole new
-      // window just because this is a move instead of a fresh add.
-      dates = assessmentStudyDates(dueDate, linked.length, tasks, events);
-    } else {
-      const todayISO = toISO(new Date());
-      const startISO = dueDate > todayISO ? todayISO : dueDate;
-      const lastWorkDay = dayBefore(dueDate);
-      const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
-      dates = distributeDatesByLoad(startISO, endISO, linked.length, tasks, events);
-    }
-    linked.forEach((t, i) => setTaskDate(t.id, dates[i]));
+    reflowEduSessions({ ...item, dueDate });
+  };
+
+  // "Reset to automatic schedule" in the Education step editor — for a test/assignment
+  // whose sessions were laid out before a scheduling fix existed (the week-before cap on
+  // Assessments, say) and never got touched since, so nothing ever re-triggered a reflow
+  // for it. Same reflow as above, just without requiring the due date to actually change
+  // first.
+  const resetEduSchedule = (id) => {
+    const item = eduItems.find((e) => e.id === id);
+    if (!item) return;
+    reflowEduSessions(item);
   };
 
   // Pulls in Canvas assignments/quizzes with due dates (see Settings' Canvas section,
@@ -1887,6 +1906,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             onBreakDown={(details) => breakDownExistingEduItem(editingEduItem, details)}
             breakingDown={eduSessionBreakingDown}
             breakdownError={eduSessionBreakdownError}
+            onResetSchedule={() => resetEduSchedule(editingEduItem.id)}
           />
         );
       })()}
