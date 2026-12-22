@@ -3,6 +3,10 @@ import { supabase } from "../lib/supabase";
 
 const AuthContext = createContext(null);
 
+// Where email links bring people back to. Inside the iPhone app the page's own address
+// isn't one a mail app can open, so it's left out there and Supabase uses the Site URL.
+const emailReturnURL = () => (window.location.protocol.startsWith("http") && window.location.hostname !== "localhost" ? window.location.origin : undefined);
+
 // A one-time forced sign-out of every existing session, enforced here instead of by
 // rotating Supabase's JWT key — the dashboard's key rotation keeps the previous signing
 // key valid for a transition window on purpose (zero-downtime by design), so it doesn't
@@ -35,10 +39,11 @@ export function AuthProvider({ children }) {
     return () => listener.subscription.unsubscribe();
   }, []);
 
-  const signUp = (email, password) => supabase.auth.signUp({ email, password });
+  const signUp = (email, password) => supabase.auth.signUp({ email, password, options: { emailRedirectTo: emailReturnURL() } });
+  const resendConfirmation = (email) => supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: emailReturnURL() } });
   const signIn = (email, password) => supabase.auth.signInWithPassword({ email, password });
   const signOut = () => supabase.auth.signOut();
-  const sendPasswordReset = (email) => supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+  const sendPasswordReset = (email) => supabase.auth.resetPasswordForEmail(email, { redirectTo: emailReturnURL() });
   const updatePassword = async (password) => {
     const res = await supabase.auth.updateUser({ password });
     if (!res.error) setPasswordRecovery(false);
@@ -51,6 +56,7 @@ export function AuthProvider({ children }) {
     loading: session === undefined,
     passwordRecovery,
     signUp,
+    resendConfirmation,
     signIn,
     signOut,
     sendPasswordReset,
