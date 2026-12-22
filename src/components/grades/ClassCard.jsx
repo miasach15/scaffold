@@ -234,7 +234,7 @@ export default function ClassCard({
                                   style={{
                                     border: "none", borderRadius: 6, padding: "4px 8px", fontSize: 11, fontWeight: 600, cursor: "pointer",
                                     background: (cat.scoreMode || "sum") === m.key ? "#fff" : "transparent",
-                                    color: (cat.scoreMode || "sum") === m.key ? "#4A5568" : "#93A0AD",
+                                    color: (cat.scoreMode || "sum") === m.key ? "var(--body-text, #4A5568)" : "#93A0AD",
                                     boxShadow: (cat.scoreMode || "sum") === m.key ? "0 1px 2px rgba(0,0,0,0.08)" : "none",
                                   }}
                                 >
@@ -249,7 +249,7 @@ export default function ClassCard({
                           <button onClick={() => onRemoveCategory(cls.id, cat.id)} style={deleteBtn}>×</button>
                         </div>
                         {catPct != null && (
-                          <div style={{ height: 5, borderRadius: 3, background: "#EDEDED", marginTop: 6, overflow: "hidden" }}>
+                          <div style={{ height: 5, borderRadius: 3, background: "var(--track, #EDEDED)", marginTop: 6, overflow: "hidden" }}>
                             <div style={{ width: `${Math.min(100, catPct)}%`, height: "100%", background: col.accent || col.text, borderRadius: 3 }} />
                           </div>
                         )}
@@ -461,7 +461,7 @@ export default function ClassCard({
               <div style={{ fontSize: 12.5, fontWeight: 600, color: "#93A0AD", marginBottom: 8 }}>Past terms</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {cls.pastTerms.map((t) => (
-                  <div key={t.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 13.5, color: "#4A5568" }}>
+                  <div key={t.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 13.5, color: "var(--body-text, #4A5568)" }}>
                     <span>{t.label || `Ended ${formatShortDate(t.endedAt)}`}</span>
                     <span style={{ fontWeight: 600, color: INK }}>{t.finalPercent}%</span>
                   </div>

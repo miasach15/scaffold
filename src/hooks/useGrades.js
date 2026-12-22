@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { uid } from "../lib/id";
 import { reportSaveError } from "../lib/saveErrors";
 import { useRealtimeSync } from "./useRealtimeSync";
+import { useRows } from "./useRows";
 import { toISO } from "../lib/dateHelpers";
 
 const categoryFromRow = (row) => ({ id: row.id, name: row.name, weight: Number(row.weight) || 0, orderIndex: row.order_index, scoreMode: row.score_mode || "sum" });
@@ -28,30 +29,17 @@ const classFromRow = (row) => ({
 // its settings; until then it's implicitly "points" mode with no categories.
 export function useGrades(userId) {
   const [classes, setClasses] = useState([]);
-  const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
-    if (!userId) return;
-    setLoading(true);
-    const { data, error } = await supabase
+  const { loading, reload } = useRows(
+    userId,
+    () => supabase
       .from("grade_classes")
       .select("*, grade_categories(*), grade_terms(*)")
       .eq("user_id", userId)
-      .order("subject");
-    // This used to fail silently (data came back null/undefined and just rendered as "no
-    // classes set up yet", indistinguishable from genuinely having none) — e.g. the
-    // grade_terms table/relationship not existing yet (see migration_grade_terms.sql)
-    // would break this exact query with no visible sign anything was wrong.
-    if (error) console.error("useGrades load failed:", error);
-    setClasses((data || []).map(classFromRow));
-    setLoading(false);
-  }, [userId]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  useRealtimeSync(["grade_classes", "grade_terms", "grade_categories"], userId, load);
+      .order("subject"),
+    (data) => setClasses((data || []).map(classFromRow))
+  );
+  useRealtimeSync(["grade_classes", "grade_terms", "grade_categories"], userId, reload);
 
   // Returns the class row for `subject`, creating one (no categories yet, everything
   // counts by points) the first time it's touched — e.g. adding its first category.

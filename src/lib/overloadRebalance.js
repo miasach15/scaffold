@@ -63,7 +63,7 @@ export function planOverloadRebalance(tasks, events, eduItems, capacityMinutes, 
     // as the date silently correcting itself to something else.
     const movable = (tasks || []).filter((t) => {
       if (!(t.date === date && !t.done && t.start == null && t.eduId)) return false;
-      if (manualPins && manualPins.get(t.id) === t.date) return false;
+      if (t.dateManual || (manualPins && manualPins.get(t.id) === t.date)) return false;
       const deadline = eduDueById.get(t.eduId);
       return !deadline || t.date !== dayBefore(deadline);
     });

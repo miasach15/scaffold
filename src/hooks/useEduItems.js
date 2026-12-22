@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { uid } from "../lib/id";
 import { reportSaveError } from "../lib/saveErrors";
 import { useRealtimeSync } from "./useRealtimeSync";
+import { useRows } from "./useRows";
 
 const fromRow = (row) => ({
   id: row.id,
@@ -28,21 +29,13 @@ const fromRow = (row) => ({
 
 export function useEduItems(userId) {
   const [eduItems, setEduItems] = useState([]);
-  const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
-    if (!userId) return;
-    setLoading(true);
-    const { data } = await supabase.from("edu_items").select("*").eq("user_id", userId).order("due_date");
-    setEduItems((data || []).map(fromRow));
-    setLoading(false);
-  }, [userId]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  useRealtimeSync(["edu_items"], userId, load);
+  const { loading, reload } = useRows(
+    userId,
+    () => supabase.from("edu_items").select("*").eq("user_id", userId).order("due_date"),
+    (data) => setEduItems((data || []).map(fromRow))
+  );
+  useRealtimeSync(["edu_items"], userId, reload);
 
   // occurrences: array of due-date ISO strings. Returns the inserted rows (id + due_date)
   // so callers can schedule linked work sessions off the real generated ids — an empty

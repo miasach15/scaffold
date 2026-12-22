@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { uid } from "../lib/id";
 import { addDays, dayBefore, distributeDatesByLoad, toISO } from "../lib/dateHelpers";
+import { saveWithOptionalColumn } from "../lib/optionalColumns";
 import { reportSaveError } from "../lib/saveErrors";
 import { useRealtimeSync } from "./useRealtimeSync";
+import { useRows } from "./useRows";
 
 // Every write below used to call reportSaveError() bare on failure — the toast always
 // said the same generic "check your connection" regardless of what actually went wrong,
@@ -80,7 +82,7 @@ const actionFromRow = (row) => ({
   id: row.id, title: row.title, dueDate: row.due_date, done: row.done, orderIndex: row.order_index, daysNeeded: row.days_needed,
   dashboardOrderIndex: row.dashboard_order_index, dashboardOrderSetDate: row.dashboard_order_set_date,
   // True once the student herself picked this action's date (see setActionDueDate) —
-  // the auto-redistribution in setMilestoneDueDate/redistributeActionDates skips any
+  // the auto-redistribution in setMilestoneDueDate skips any
   // action carrying this, rather than treating her choice as just another auto-assigned
   // date it's free to move around the moment something else in the milestone changes.
   dateManual: !!row.date_manual,
@@ -125,26 +127,17 @@ export function useGoals(userId, tasks, events, blockedDates) {
   // actually changes, not on every render.
   const blockedSet = useMemo(() => new Set(blockedDates || []), [blockedDates]);
   const [goals, setGoals] = useState([]);
-  const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
-    if (!userId) return;
-    setLoading(true);
-    const { data, error } = await supabase
+  const { loading, reload } = useRows(
+    userId,
+    () => supabase
       .from("goals")
       .select("*, milestones(*, goal_actions(*))")
       .eq("user_id", userId)
-      .order("created_at");
-    if (error) console.error("useGoals load failed:", error);
-    setGoals((data || []).map(goalFromRow));
-    setLoading(false);
-  }, [userId]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  useRealtimeSync(["goals", "milestones", "goal_actions"], userId, load);
+      .order("created_at"),
+    (data) => setGoals((data || []).map(goalFromRow))
+  );
+  useRealtimeSync(["goals", "milestones", "goal_actions"], userId, reload);
 
   const addGoal = useCallback(
     async (title, category, deadline = null) => {
@@ -389,7 +382,7 @@ export function useGoals(userId, tasks, events, blockedDates) {
         ...g,
         milestones: g.milestones.map((m) => m.id !== milestoneId ? m : { ...m, actions: [...m.actions, actionFromRow(row)] }),
       }));
-      const { error } = await supabase.from("goal_actions").insert(row);
+      const { error } = await saveWithOptionalColumn("goal_actions", "date_manual", row, (r) => supabase.from("goal_actions").insert(r));
       if (error) fail("addAction", error);
     },
     [userId, goals]
@@ -542,7 +535,7 @@ export function useGoals(userId, tasks, events, blockedDates) {
   }, []);
 
   // A date set here is the student's own deliberate choice — marked dateManual so
-  // setMilestoneDueDate/redistributeActionDates leave it alone from now on instead of
+  // setMilestoneDueDate leaves it alone from now on instead of
   // sweeping it back into their auto-distribution the next time anything else in the
   // milestone changes. Clearing the date back to none (dueDate falsy) lifts the lock
   // too, so an emptied action goes back to being eligible for auto-scheduling.
@@ -555,7 +548,8 @@ export function useGoals(userId, tasks, events, blockedDates) {
         actions: m.actions.map((a) => (a.id === actionId ? { ...a, dueDate: dueDate || null, dateManual } : a)),
       }),
     }));
-    const { error } = await supabase.from("goal_actions").update({ due_date: dueDate || null, date_manual: dateManual }).eq("id", actionId);
+    const patch = { due_date: dueDate || null, date_manual: dateManual };
+    const { error } = await saveWithOptionalColumn("goal_actions", "date_manual", patch, (p) => supabase.from("goal_actions").update(p).eq("id", actionId));
     if (error) fail("setActionDueDate", error);
   }, []);
 
@@ -572,89 +566,6 @@ export function useGoals(userId, tasks, events, blockedDates) {
     if (error) fail("renameAction", error);
   }, []);
 
-  // A one-time cleanup for goals/actions that already got their dates assigned before
-  // the cross-goal-awareness fix above existed — those were spread blind to each other,
-  // so two unrelated actions could easily have landed on the same day even with open
-  // days sitting unused elsewhere in the window. Re-spreads every not-done action in
-  // every milestone that has its own due date, across the same window the original
-  // auto-fill would have used, this time with full visibility of everything else. A
-  // milestone with no due date of its own is left alone (there's no window to spread
-  // across), same as a manually-typed action date would be if this ever ran again.
-  const redistributeActionDates = useCallback(async () => {
-    const todayISO = toISO(new Date());
-    const dateForAction = new Map();
-    const milestoneDateFor = new Map(); // milestoneId -> adjusted dueDate, only when it actually changed
-    const settled = []; // {date, duration} for every action already placed in this pass
-    goals.forEach((g) => {
-      // Sorted so each milestone's window (via milestoneWindowStart) never starts before
-      // the previous one's own due date — otherwise every milestone's actions independently
-      // start back at today and can land out of milestone order.
-      const orderedMilestones = g.milestones.filter((m) => m.dueDate).slice().sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-      const spacedDueDates = spaceMilestonesForActions(
-        todayISO,
-        orderedMilestones.map((m) => ({ dueDate: m.dueDate, activeCount: m.actions.filter((a) => !a.done).length }))
-      );
-      let previousDue = null;
-      orderedMilestones.forEach((m, i) => {
-        const dueDate = spacedDueDates[i];
-        if (dueDate !== m.dueDate) milestoneDateFor.set(m.id, dueDate);
-        const active = m.actions.filter((a) => !a.done);
-        const manual = active.filter((a) => a.dateManual && a.dueDate);
-        const toSchedule = active.filter((a) => !(a.dateManual && a.dueDate));
-        manual.forEach((a) => settled.push({ date: a.dueDate, duration: 30 }));
-        if (toSchedule.length === 0) { previousDue = dueDate; return; }
-        const startISO = milestoneWindowStart(todayISO, dueDate, previousDue ? [previousDue] : []);
-        const lastWorkDay = dayBefore(dueDate);
-        const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
-        const weights = toSchedule.map((a) => a.daysNeeded || 1);
-        const autoDates = distributeDatesByLoad(startISO, endISO, toSchedule.length, [...tasks, ...settled], events, null, weights, blockedSet);
-        toSchedule.forEach((a, i) => {
-          dateForAction.set(a.id, autoDates[i]);
-          settled.push({ date: autoDates[i], duration: 30 });
-        });
-        previousDue = dueDate;
-      });
-    });
-
-    setGoals((gs) => gs.map((g) => ({
-      ...g,
-      milestones: g.milestones.map((m) => ({
-        ...m,
-        dueDate: milestoneDateFor.get(m.id) ?? m.dueDate,
-        actions: m.actions.map((a) => (dateForAction.has(a.id) ? { ...a, dueDate: dateForAction.get(a.id) } : a)),
-      })),
-    })));
-
-    const results = await Promise.all([
-      ...Array.from(dateForAction, ([actionId, d]) => supabase.from("goal_actions").update({ due_date: d }).eq("id", actionId)),
-      ...Array.from(milestoneDateFor, ([milestoneId, d]) => supabase.from("milestones").update({ due_date: d }).eq("id", milestoneId)),
-    ]);
-    const firstError = results.find((r) => r.error)?.error;
-    if (firstError) fail("redistributeActionDates", firstError);
-  }, [goals, tasks, events, blockedSet]);
-
-  // Runs the cleanup above by itself, once, instead of waiting for her to find and press
-  // a button for it. Gated on a per-user localStorage flag so it fires exactly once per
-  // device (not on every load) and a ref so a goals/tasks/events change mid-run can't
-  // trigger it a second time before that flag is set. The key is versioned because
-  // redistributeActionDates (or, as of v3, distributeDatesByLoad itself; or, as of v5,
-  // spaceMilestonesForActions — when milestones are due only a day or two apart, there
-  // isn't enough room for each one's own actions without two DIFFERENT milestones' actions
-  // colliding on the same date, so milestone due dates themselves now get pushed apart
-  // when needed) keeps picking up real fixes after an earlier version already ran for some
-  // users — bumping it lets everyone's existing goals get redistributed once more under
-  // the corrected logic, instead of staying stuck with dates an older version already got
-  // wrong.
-  const autoRedistributedRef = useRef(false);
-  useEffect(() => {
-    if (loading || !userId || autoRedistributedRef.current) return;
-    if (goals.length === 0) return;
-    const key = `scaffold_goals_redistributed_v5_${userId}`;
-    if (localStorage.getItem(key)) return;
-    autoRedistributedRef.current = true;
-    redistributeActionDates().finally(() => localStorage.setItem(key, "1"));
-  }, [loading, userId, goals, redistributeActionDates]);
-
   // See useTasks' renameCategoryEverywhere — carries every goal already tagged with the
   // old category name over to the new one.
   const renameCategoryEverywhere = useCallback(async (oldKey, newKey) => {
@@ -663,5 +574,5 @@ export function useGoals(userId, tasks, events, blockedDates) {
     if (error) fail("renameCategoryEverywhere", error);
   }, [userId]);
 
-  return { goals, loading, addGoal, removeGoal, renameGoal, setGoalCategory, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setActionDone, removeAction, renameAction, setActionDueDate, setMilestoneDashboardOrder, setActionDashboardOrder, regenerateMilestoneWithAI, redistributeActionDates, renameCategoryEverywhere };
+  return { goals, loading, addGoal, removeGoal, renameGoal, setGoalCategory, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setActionDone, removeAction, renameAction, setActionDueDate, setMilestoneDashboardOrder, setActionDashboardOrder, regenerateMilestoneWithAI, renameCategoryEverywhere };
 }

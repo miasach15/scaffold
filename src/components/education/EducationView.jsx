@@ -481,7 +481,7 @@ export default function EducationView({
 
           {schedulable && (
             <div>
-              <div style={{ fontSize: 12.5, color: "#4A5568", marginBottom: 6 }}>{workVerb} it:</div>
+              <div style={{ fontSize: 12.5, color: "var(--body-text, #4A5568)", marginBottom: 6 }}>{workVerb} it:</div>
               <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                 {/* An assessment always crams into the N days right before it — no "every day" option, that's an assignment-only spread. */}
                 {type !== "Assessment" && (

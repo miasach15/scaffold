@@ -231,7 +231,7 @@ function Bubble({ role, text, typing, system }) {
           maxWidth: "82%", padding: "9px 13px", borderRadius: 14,
           borderBottomRightRadius: isUser ? 4 : 14,
           borderBottomLeftRadius: isUser ? 14 : 4,
-          background: isUser ? PRIMARY_DARK : system ? "#F0EEFB" : "#fff",
+          background: isUser ? PRIMARY_DARK : system ? "var(--track, #F0EEFB)" : "var(--raised, #fff)",
           color: isUser ? PRIMARY_ON_FILL : INK,
           border: isUser ? "none" : `1px solid ${BORDER}`,
           fontSize: 13.5, lineHeight: 1.45, whiteSpace: "pre-wrap", overflowWrap: "break-word",

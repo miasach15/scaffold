@@ -138,7 +138,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
     // shows up in the calendar's "Due" row like everything else that's actually due.
     const groupDueDate = groupId ? date : null;
     const groupDueStart = groupId && time ? timeToDecimal(time) : null;
-    pendingPlan.items.forEach((it) => onAddTask({ title: it.title, date: it.date, start: null, duration: it.duration ?? null, category, groupId, groupTitle, groupDueDate, groupDueStart, notes: it.notes || null }));
+    pendingPlan.items.forEach((it) => onAddTask({ title: it.title, date: it.date, start: null, duration: it.duration ?? null, category, groupId, groupTitle, groupDueDate, groupDueStart, notes: it.notes || null, dateManual: !!it.dateManual }));
     setPendingPlan(null);
     resetForm();
   };
@@ -157,7 +157,7 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
     const dayAfterLast = lastDate ? toISO(addDays(new Date(lastDate + "T00:00:00"), 1)) : todayISO;
     const floor = dayAfterLast < todayISO ? todayISO : dayAfterLast;
     const cap = group.groupDueDate ? dayBefore(group.groupDueDate) : null;
-    const newDate = cap ? (floor > cap ? cap : lightestDateInRange(floor, cap, tasks, events)) : floor;
+    const newDate = cap ? (floor > cap ? cap : lightestDateInRange(floor, cap, tasks, events, new Set(blockedDates || []))) : floor;
     onAddTask({ title: group.groupTitle, date: newDate, start: null, duration: null, category, groupId: group.groupId, groupTitle: group.groupTitle, groupDueDate: group.groupDueDate, groupDueStart: group.groupDueStart, notes: null });
   };
 

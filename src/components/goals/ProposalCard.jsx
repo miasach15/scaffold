@@ -24,7 +24,7 @@ export default function ProposalCard({ goals, categoryKeys, created, creating, o
                 value={g.title}
                 disabled={created}
                 onChange={(e) => onSetGoalField(gi, "title", e.target.value)}
-                style={{ ...inputStyle, flex: 1, fontSize: 14, fontWeight: 600, padding: "6px 9px", background: created ? "transparent" : "#fff", border: created ? "none" : undefined }}
+                style={{ ...inputStyle, flex: 1, fontSize: 14, fontWeight: 600, padding: "6px 9px", background: created ? "transparent" : "var(--raised, #fff)", border: created ? "none" : undefined }}
               />
               {!created && (
                 <select
@@ -47,7 +47,7 @@ export default function ProposalCard({ goals, categoryKeys, created, creating, o
                       value={m.title}
                       disabled={created}
                       onChange={(e) => onSetMilestoneTitle(gi, mj, e.target.value)}
-                      style={{ ...inputStyle, flex: 1, fontSize: 12.5, fontWeight: 600, padding: "4px 7px", background: created ? "transparent" : "#fff", border: created ? "none" : undefined }}
+                      style={{ ...inputStyle, flex: 1, fontSize: 12.5, fontWeight: 600, padding: "4px 7px", background: created ? "transparent" : "var(--raised, #fff)", border: created ? "none" : undefined }}
                     />
                     {!created && <button onClick={() => onRemoveMilestone(gi, mj)} style={deleteBtn}>×</button>}
                   </div>
@@ -59,7 +59,7 @@ export default function ProposalCard({ goals, categoryKeys, created, creating, o
                           value={a.title}
                           disabled={created}
                           onChange={(e) => onSetActionTitle(gi, mj, aj, e.target.value)}
-                          style={{ ...inputStyle, flex: 1, fontSize: 12, padding: "3px 6px", background: created ? "transparent" : "#fff", border: created ? "none" : undefined }}
+                          style={{ ...inputStyle, flex: 1, fontSize: 12, padding: "3px 6px", background: created ? "transparent" : "var(--raised, #fff)", border: created ? "none" : undefined }}
                         />
                         {!created && <button onClick={() => onRemoveAction(gi, mj, aj)} style={{ ...deleteBtn, padding: "2px 6px" }}>×</button>}
                       </div>

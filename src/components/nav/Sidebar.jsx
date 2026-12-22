@@ -56,8 +56,8 @@ export default function Sidebar({ view, setView, onOpenWeeklyReview, onOpenSetti
       <style>{`
         .sb-bottom-tabbar { display: none; }
         .sb-backdrop { display: none; }
-        .sb-icon-btn:hover { background: #F0F1F4 !important; color: ${INK} !important; }
-        .sb-menu-row:hover { background: #F0F1F4 !important; }
+        .sb-icon-btn:hover { background: var(--cell-drop, #F0F1F4) !important; color: ${INK} !important; }
+        .sb-menu-row:hover { background: var(--cell-drop, #F0F1F4) !important; }
         /* The tour's "one more thing" step points at this exact button instead of just
            describing it — a pulsing ring, not a static one, so it still reads as "look
            here" even sitting still in a row of otherwise-identical icon buttons. Backs

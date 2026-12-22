@@ -35,7 +35,7 @@ function InsightCard({ title, body }) {
 function ReviewSection({ title, items, color }) {
   return (
     <div style={{ marginBottom: 16 }}>
-      <div style={{ fontSize: 12, fontWeight: 600, color: "#5A6472", marginBottom: 6 }}>{title}</div>
+      <div style={{ fontSize: 12, fontWeight: 600, color: "var(--body-text, #5A6472)", marginBottom: 6 }}>{title}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
         {items.map((it, i) => (
           <div key={i} style={{ fontSize: 13, display: "flex", alignItems: "center", gap: 8 }}>

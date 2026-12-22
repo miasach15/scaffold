@@ -193,7 +193,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
                   />
                 ))}
               </div>
-              <span style={{ fontSize: 11.5, fontWeight: 500, color: "#4A5568", display: "flex", alignItems: "center", gap: 3 }}>
+              <span style={{ fontSize: 11.5, fontWeight: 500, color: "var(--body-text, #4A5568)", display: "flex", alignItems: "center", gap: 3 }}>
                 {bundle.dark && <Moon size={10} strokeWidth={2.4} />}
                 {bundle.label}
               </span>
@@ -217,7 +217,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
                 }}
               >
                 <div style={{ width: 28, height: 28, borderRadius: "50%", background: theme.primaryDark }} />
-                <span style={{ fontSize: 12, fontWeight: 500, color: active ? theme.primaryDark : "#4A5568" }}>{theme.label}</span>
+                <span style={{ fontSize: 12, fontWeight: 500, color: active ? theme.primaryDark : "var(--body-text, #4A5568)" }}>{theme.label}</span>
               </button>
             );
           })}
@@ -244,7 +244,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
                 >
                   {!isCustom && <ColorWheelIcon size={16} />}
                 </div>
-                <span style={{ fontSize: 12, fontWeight: 500, color: isCustom ? customHex : "#4A5568" }}>Custom</span>
+                <span style={{ fontSize: 12, fontWeight: 500, color: isCustom ? customHex : "var(--body-text, #4A5568)" }}>Custom</span>
                 <input
                   type="color"
                   value={customHex}
@@ -296,7 +296,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
                 <ToggleRow icon={<Bell size={14} strokeWidth={2.3} color={morningPush ? PRIMARY_TEXT_ON_TINT : "#8A94A0"} />} label="Good morning plan" on={morningPush} onToggle={toggleMorningPush} disabled={push.busy} />
                 {morningPush && (
                   <div style={{ display: "flex", gap: 8, marginTop: 8, alignItems: "center" }}>
-                    <span style={{ fontSize: 12, color: "#5A6472" }}>Every day at</span>
+                    <span style={{ fontSize: 12, color: "var(--body-text, #5A6472)" }}>Every day at</span>
                     <select
                       value={morningPushHour}
                       onChange={(e) => onUpdateProfile({ morningPushHour: Number(e.target.value) })}
@@ -312,7 +312,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
                 <ToggleRow icon={<Bell size={14} strokeWidth={2.3} color={whatnowNotifications ? PRIMARY_TEXT_ON_TINT : "#8A94A0"} />} label="What now? nudges" on={whatnowNotifications} onToggle={toggleWhatnow} disabled={push.busy} />
                 {whatnowNotifications && (
                   <div style={{ display: "flex", gap: 8, marginTop: 8, alignItems: "center", flexWrap: "wrap" }}>
-                    <span style={{ fontSize: 12, color: "#5A6472" }}>Every</span>
+                    <span style={{ fontSize: 12, color: "var(--body-text, #5A6472)" }}>Every</span>
                     <select
                       value={whatnowIntervalMinutes}
                       onChange={(e) => onUpdateProfile({ whatnowIntervalMinutes: Number(e.target.value) })}
@@ -320,7 +320,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
                     >
                       {[30, 60, 90, 120].map((m) => <option key={m} value={m}>{m < 60 ? `${m} min` : `${m / 60}h`}</option>)}
                     </select>
-                    <span style={{ fontSize: 12, color: "#5A6472" }}>between</span>
+                    <span style={{ fontSize: 12, color: "var(--body-text, #5A6472)" }}>between</span>
                     <select
                       value={whatnowWindowStart}
                       onChange={(e) => onUpdateProfile({ whatnowWindowStart: Number(e.target.value) })}
@@ -328,7 +328,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
                     >
                       {Array.from({ length: 24 }, (_, h) => h).map((h) => <option key={h} value={h}>{HOUR_LABEL(h)}</option>)}
                     </select>
-                    <span style={{ fontSize: 12, color: "#5A6472" }}>and</span>
+                    <span style={{ fontSize: 12, color: "var(--body-text, #5A6472)" }}>and</span>
                     <select
                       value={whatnowWindowEnd}
                       onChange={(e) => onUpdateProfile({ whatnowWindowEnd: Number(e.target.value) })}
@@ -364,7 +364,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
             <div style={{ fontSize: 12.5, color: "#9CA3AF", marginBottom: 10 }}>Pace &amp; capacity</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <span style={{ fontSize: 12, color: "#5A6472", minWidth: 130 }}>How long things take you</span>
+                <span style={{ fontSize: 12, color: "var(--body-text, #5A6472)", minWidth: 130 }}>How long things take you</span>
                 <select
                   value={paceMultiplier ?? 1}
                   onChange={(e) => onUpdateProfile({ paceMultiplier: Number(e.target.value) })}
@@ -374,7 +374,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
                 </select>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <span style={{ fontSize: 12, color: "#5A6472", minWidth: 130 }}>After-school buffer</span>
+                <span style={{ fontSize: 12, color: "var(--body-text, #5A6472)", minWidth: 130 }}>After-school buffer</span>
                 <select
                   value={afterSchoolBufferMinutes ?? 0}
                   onChange={(e) => onUpdateProfile({ afterSchoolBufferMinutes: Number(e.target.value) })}
@@ -384,7 +384,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
                 </select>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <span style={{ fontSize: 12, color: "#5A6472", minWidth: 130 }}>Buffer around each thing</span>
+                <span style={{ fontSize: 12, color: "var(--body-text, #5A6472)", minWidth: 130 }}>Buffer around each thing</span>
                 <select
                   value={transitionBufferMinutes ?? 0}
                   onChange={(e) => onUpdateProfile({ transitionBufferMinutes: Number(e.target.value) })}
@@ -421,7 +421,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
                 {showCanvasHelp ? "Hide" : "Where do I find these?"}
               </button>
               {showCanvasHelp && (
-                <div style={{ fontSize: 11.5, color: "#5A6472", background: FIELD_TINT, borderRadius: 8, padding: "8px 10px" }}>
+                <div style={{ fontSize: 11.5, color: "var(--body-text, #5A6472)", background: FIELD_TINT, borderRadius: 8, padding: "8px 10px" }}>
                   The domain is whatever you see in your browser when you're logged into Canvas (just the part before any "/courses/..."). For the token: in Canvas, go to Account → Settings, scroll to "Approved Integrations," and click "+ New Access Token" — paste the token it gives you here, you won't see it again after.
                 </div>
               )}
@@ -436,7 +436,7 @@ export default function SettingsModal({ themeColor, onSetTheme, onApplyBundledTh
                 canvasSyncResult.error ? (
                   <div style={{ fontSize: 11.5, color: "#B03A3A" }}>{canvasSyncResult.error}</div>
                 ) : (
-                  <div style={{ fontSize: 11.5, color: "#5A6472" }}>
+                  <div style={{ fontSize: 11.5, color: "var(--body-text, #5A6472)" }}>
                     {canvasSyncResult.added === 0 && canvasSyncResult.updated === 0
                       ? "Nothing new — already up to date."
                       : `Added ${canvasSyncResult.added}, updated ${canvasSyncResult.updated}.`}

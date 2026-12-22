@@ -51,7 +51,7 @@ export default function GoalTile({ goal, nextStep, onOpen }) {
       </div>
       {total > 0 && (
         <div style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", marginTop: 2 }}>
-          <div style={{ flex: 1, height: 5, borderRadius: 3, background: "#DDE1EE", overflow: "hidden" }}>
+          <div style={{ flex: 1, height: 5, borderRadius: 3, background: "var(--track, #DDE1EE)", overflow: "hidden" }}>
             <div style={{ height: "100%", width: `${pct}%`, background: accent, borderRadius: 3 }} />
           </div>
           <div style={{ fontSize: 10.5, fontWeight: 600, color: MUTED, flexShrink: 0 }}>{pct}%</div>

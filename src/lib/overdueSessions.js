@@ -21,6 +21,63 @@ export const mergeAbsorbedNotes = (existingNotes, absorbedNotes) => {
   return `${absorbed}, ${existing}`;
 };
 
+// Whether the student picked this session's day herself and that day hasn't passed yet.
+// No automatic pass may move one of these. Once the day is missed it's ordinary overdue
+// work again and gets caught up like anything else.
+export const isPinned = (t, todayISO) => !!t.dateManual && !!t.date && !t.done && t.date >= todayISO;
+
+const daysBetween = (a, b) => Math.abs(Math.round((parseISO(a) - parseISO(b)) / 86400000));
+
+// The reflow for a test or quiz, which follows a different rule from other schoolwork:
+// studying happens only in the week before, and always the night before. Sessions already
+// sitting inside that week stay exactly where they are. Only the misplaced ones (missed,
+// or scheduled before the week starts) get new days: the night before first if nothing is
+// on it, then whichever open days sit furthest from the sessions already there. Notes keep
+// their original order across the final set of days.
+function reflowAssessment(working, dueISO, todayISO, ops, blockedDates) {
+  const lastDay = dayBefore(dueISO);
+  const weekBefore = toISO(addDays(parseISO(dueISO), -7));
+  const firstDay = weekBefore > todayISO ? weekBefore : todayISO;
+  const pending = working.filter((s) => !s.done && s.date && !isPinned(s, todayISO)).sort((a, b) => a.date.localeCompare(b.date));
+  const misplaced = pending.filter((s) => s.date < firstDay);
+  if (misplaced.length === 0) return;
+
+  const taken = new Set(working.filter((s) => s.date && (s.done || isPinned(s, todayISO))).map((s) => s.date));
+  const allSlots = [];
+  for (let day = firstDay; day <= lastDay; day = nextDayISO(day)) if (!taken.has(day)) allSlots.push(day);
+  const openSlots = allSlots.filter((d) => !blockedDates?.has(d));
+  const slots = openSlots.length > 0 ? openSlots : allSlots;
+  // Every day of the week is spoken for by finished or hand-placed sessions. Stack onto
+  // the night before instead of leaving missed work in the past.
+  if (slots.length === 0) slots.push(lastDay);
+
+  const overflow = Math.max(0, pending.length - slots.length);
+  for (let i = overflow - 1; i >= 0; i--) {
+    const absorbed = pending[i];
+    const target = pending[overflow];
+    ops.push({ type: "absorb", overdueTaskId: absorbed.id, targetTaskId: target.id, absorbedNotes: absorbed.notes, absorbedCheckedSteps: absorbed.checkedSteps });
+    target.notes = mergeAbsorbedNotes(target.notes, absorbed.notes);
+  }
+  const placed = pending.slice(overflow);
+
+  const chosen = new Set(placed.map((s) => s.date).filter((d) => slots.includes(d)));
+  while (chosen.size < placed.length) {
+    const free = slots.filter((d) => !chosen.has(d));
+    const nightBefore = slots[slots.length - 1];
+    let pick = nightBefore;
+    if (chosen.has(nightBefore)) {
+      const others = [...chosen, ...taken];
+      const gap = (d) => Math.min(...others.map((o) => daysBetween(d, o)));
+      pick = free.reduce((best, d) => (gap(d) > gap(best) ? d : best));
+    }
+    chosen.add(pick);
+  }
+  const days = [...chosen].sort();
+  for (let i = placed.length - 1; i >= 0; i--) {
+    if (placed[i].date !== days[i]) ops.push({ type: "move", taskId: placed[i].id, toDate: days[i] });
+  }
+}
+
 // The actual per-series algorithm, shared by both Education sessions and "break it
 // down" group steps below — given one assignment/project's own still-undone work
 // sessions, its due date, and today, resolves every overdue one: shift it onto the
@@ -92,7 +149,7 @@ function reflowSeries(working, dueISO, todayISO, ops, blockedDates) {
   // done session does, so nothing else lands on it. One that's manual but has ITSELF
   // gone overdue isn't protected — it still needs the same resolution anything else
   // overdue gets, manual or not.
-  const manual = working.filter((s) => !s.done && s.dateManual && s.date && s.date >= todayISO);
+  const manual = working.filter((s) => isPinned(s, todayISO));
   const manualIds = new Set(manual.map((s) => s.id));
   const queue = working.filter((s) => !s.done && s.date && s.date <= maxWorkDay && !manualIds.has(s.id)).sort((a, b) => a.date.localeCompare(b.date));
   if (queue.length === 0) return;
@@ -181,7 +238,8 @@ export function planOverdueSessionReflow(tasks, eduItems, todayISO = getLocalTod
     const working = sessionsByEdu.get(item.id);
     if (!working || working.length === 0) continue;
     const dueISO = item.dueDate || toISO(addDays(parseISO(todayISO), 7));
-    reflowSeries(working, dueISO, todayISO, ops, blockedDates);
+    if (item.type === "Assessment" && dueISO > todayISO) reflowAssessment(working, dueISO, todayISO, ops, blockedDates);
+    else reflowSeries(working, dueISO, todayISO, ops, blockedDates);
   }
 
   for (const { dueISO, sessions } of groupSeries.values()) {
@@ -252,7 +310,7 @@ export function planEarlyCompletionShift(tasks, completedTaskId, todayISO) {
   if (!t || !t.date || t.date <= todayISO) return [];
   if (!t.groupId && !t.eduId) return [];
   const siblings = (tasks || [])
-    .filter((x) => x.id !== t.id && !x.done && x.date && x.date > t.date && ((t.groupId && x.groupId === t.groupId) || (t.eduId && x.eduId === t.eduId)))
+    .filter((x) => x.id !== t.id && !x.done && !x.dateManual && x.date && x.date > t.date && ((t.groupId && x.groupId === t.groupId) || (t.eduId && x.eduId === t.eduId)))
     .sort((a, b) => a.date.localeCompare(b.date));
   if (siblings.length === 0) return [];
   const slots = [t.date, ...siblings.slice(0, -1).map((s) => s.date)];
@@ -320,7 +378,7 @@ export function planStressLighten(tasks, eduItems, todayISO, blockedDates) {
   });
 
   const ops = [];
-  const todays = (tasks || []).filter((t) => !t.done && t.date === todayISO);
+  const todays = (tasks || []).filter((t) => !t.done && t.date === todayISO && !t.dateManual);
   for (const t of todays) {
     const dueISO = t.groupId ? t.groupDueDate : t.eduId ? eduDueById.get(t.eduId) : t.dueDate;
     if (isUrgentSoon(dueISO || t.date, todayISO)) continue;
@@ -351,4 +409,43 @@ export function planStressLighten(tasks, eduItems, todayISO, blockedDates) {
 // Applies a plan from planStressLighten.
 export async function applyStressLighten(ops, setTaskDate) {
   for (const op of ops) await setTaskDate(op.taskId, op.toDate);
+}
+
+// Plans what happens to work already sitting on a day that just got blocked off. Blocking
+// used to only stop NEW work from landing there, so a travel day blocked after the fact
+// still had its study session on it. Only app-scheduled school and project sessions move,
+// each to the lightest open day before its own deadline (and inside the study week for a
+// test), never onto a day that already has a session for the same thing. Hand-placed days,
+// timed tasks, plain tasks and Homework's daily reminders stay put.
+export function planClearBlockedDay(tasks, events, eduItems, blockedISO, todayISO, blockedDates) {
+  if (blockedISO < todayISO) return [];
+  const eduById = new Map((eduItems || []).map((e) => [e.id, e]));
+  const load = {};
+  const addLoad = (date, minutes) => { if (date) load[date] = (load[date] || 0) + minutes; };
+  (tasks || []).forEach((t) => { if (!t.done) addLoad(t.date, t.duration ?? 30); });
+  (events || []).forEach((e) => addLoad(e.date, e.duration ?? 60));
+
+  const ops = [];
+  for (const t of tasks || []) {
+    if (t.date !== blockedISO || t.done || t.dateManual || t.start != null || (!t.eduId && !t.groupId)) continue;
+    const item = t.eduId ? eduById.get(t.eduId) : null;
+    if (t.eduId && (!item || item.done || item.type === "Homework")) continue;
+    const dueISO = item ? item.dueDate : t.groupDueDate;
+    if (!dueISO) continue;
+    const weekBefore = toISO(addDays(parseISO(dueISO), -7));
+    const firstDay = item?.type === "Assessment" && weekBefore > todayISO ? weekBefore : todayISO;
+    const moved = new Map(ops.map((op) => [op.taskId, op.toDate]));
+    const sameSeries = new Set(
+      tasks.filter((o) => o.id !== t.id && (t.eduId ? o.eduId === t.eduId : o.groupId === t.groupId)).map((o) => moved.get(o.id) || o.date)
+    );
+    let best = null;
+    for (let day = firstDay; day < dueISO; day = nextDayISO(day)) {
+      if (day === blockedISO || blockedDates?.has(day) || sameSeries.has(day)) continue;
+      if (best === null || (load[day] || 0) < (load[best] || 0)) best = day;
+    }
+    if (!best) continue;
+    ops.push({ taskId: t.id, fromDate: blockedISO, toDate: best });
+    addLoad(best, t.duration ?? 30);
+  }
+  return ops;
 }

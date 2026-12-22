@@ -66,7 +66,9 @@ export default function TaskRow({ t, onToggleDone, onRemove, showDate, onOpenDet
           color={col}
         />
       </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
+      {/* A 140px floor, so on a phone the date and buttons wrap to a second line instead of
+          squeezing the title down to a single letter. */}
+      <div style={{ flex: "1 1 140px", minWidth: 0 }}>
         <button
           onClick={() => (onOpenFocus ? onOpenFocus(t.id, t.title) : onOpenDetail(t.id))}
           title="Click to start a focus session on this"
@@ -93,7 +95,7 @@ export default function TaskRow({ t, onToggleDone, onRemove, showDate, onOpenDet
             {extraDueSteps.map((s) => (
               <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <Checkbox checked={false} onClick={s.onToggle} color={{ border: col.accent || col.border }} size={12} />
-                <span style={{ fontSize: 11, color: "#5B6572", flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.notes || s.title}</span>
+                <span style={{ fontSize: 11, color: "var(--body-text, #5B6572)", flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.notes || s.title}</span>
                 {s.onRemove && <button onClick={s.onRemove} title="Remove this step" className="btn-delete" style={{ ...deleteBtn, flexShrink: 0 }}>×</button>}
               </div>
             ))}

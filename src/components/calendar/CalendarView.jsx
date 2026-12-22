@@ -20,15 +20,15 @@ function DayHeaderCell({ iso, isDay, isToday, isBlocked, onZoom, onToggleBlocked
       {...longPress}
       onClick={isDay ? undefined : () => onZoom(iso)}
       title={isDay ? (isBlocked ? "Blocked — hold to unblock" : "Hold to block this day") : isBlocked ? "Blocked — hold to unblock, tap to zoom in" : "Hold to block this day, tap to zoom in"}
-      style={{ padding: "12px 6px", textAlign: "center", borderLeft: "1px solid #E8EBEF", cursor: isDay ? "default" : "pointer", touchAction: "none", background: isBlocked ? "#F4EDED" : undefined }}
+      style={{ padding: "12px 6px", textAlign: "center", borderLeft: "1px solid var(--line, #E8EBEF)", cursor: isDay ? "default" : "pointer", touchAction: "none", background: isBlocked ? "var(--blocked-bg, #F4EDED)" : undefined }}
     >
       <div style={{ fontSize: 11, color: "#9CA3AF", fontWeight: 600, letterSpacing: 0.6 }}>{dayLabel(new Date(iso + "T00:00:00")).toUpperCase()}</div>
       <div style={{
         fontFamily: "'DM Sans', sans-serif", fontSize: 15, fontWeight: 600, marginTop: 3, width: 32, height: 32, lineHeight: "32px",
         borderRadius: "50%", margin: "3px auto 0",
-        background: isToday ? PRIMARY : "transparent", color: isToday ? PRIMARY_ON_FILL : "#000000",
+        background: isToday ? PRIMARY : "transparent", color: isToday ? PRIMARY_ON_FILL : "var(--strong, #000000)",
       }}>{dateLabel(new Date(iso + "T00:00:00"))}</div>
-      {isBlocked && <div style={{ fontSize: 9, color: "#A3544C", fontWeight: 600, marginTop: 2 }}>Blocked</div>}
+      {isBlocked && <div style={{ fontSize: 9, color: "var(--blocked-text, #A3544C)", fontWeight: 600, marginTop: 2 }}>Blocked</div>}
     </div>
   );
 }
@@ -172,7 +172,7 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
             <button
               onClick={() => onToggleBlockedDay(dayView)}
               className="btn-ghost"
-              style={{ ...ghostBtn, color: blockedSet.has(dayView) ? "#A3544C" : undefined, display: "flex", alignItems: "center", gap: 5 }}
+              style={{ ...ghostBtn, color: blockedSet.has(dayView) ? "var(--blocked-text, #A3544C)" : undefined, display: "flex", alignItems: "center", gap: 5 }}
             >
               <Ban size={13} strokeWidth={2.2} />
               {blockedSet.has(dayView) ? "Unblock day" : "Block day"}
@@ -192,7 +192,7 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
             forcing a scroll). */}
         <div style={{ overflowX: isDay ? "auto" : "hidden", overflowY: "hidden", WebkitOverflowScrolling: "touch", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
           <div style={{ minWidth: isDay ? 320 : 0, flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "grid", gridTemplateColumns: `56px repeat(${days.length}, minmax(0, 1fr))`, borderBottom: "1px solid #EDF0F3", flexShrink: 0, paddingRight: scrollbarWidth }}>
+            <div style={{ display: "grid", gridTemplateColumns: `56px repeat(${days.length}, minmax(0, 1fr))`, borderBottom: "1px solid var(--line, #EDF0F3)", flexShrink: 0, paddingRight: scrollbarWidth }}>
               <div />
               {days.map((d) => {
                 const iso = toISO(d);
@@ -248,7 +248,7 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
                   const iso = toISO(d);
                   const isBlocked = blockedSet.has(iso);
                   return (
-                    <div key={iso} style={{ position: "relative", borderLeft: "1px solid #E8EBEF", height: 24 * ROW_H, background: isBlocked ? "rgba(163,84,76,0.045)" : undefined }}>
+                    <div key={iso} style={{ position: "relative", borderLeft: "1px solid var(--line, #E8EBEF)", height: 24 * ROW_H, background: isBlocked ? "rgba(163,84,76,0.045)" : undefined }}>
                       {Array.from({ length: 24 }, (_, h) => (
                         <div
                           key={h}
@@ -256,10 +256,10 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
                           data-drop-hour={h}
                           onClick={() => onCellClick(iso, h)}
                           style={{
-                            position: "absolute", top: h * ROW_H, left: 0, right: 0, height: ROW_H, borderTop: "1px solid #E8EBEF", cursor: "pointer",
-                            background: drag && drag.overIso === iso && drag.overHour === h ? "#EEF1FB" : undefined,
+                            position: "absolute", top: h * ROW_H, left: 0, right: 0, height: ROW_H, borderTop: "1px solid var(--line, #E8EBEF)", cursor: "pointer",
+                            background: drag && drag.overIso === iso && drag.overHour === h ? "var(--cell-drop, #EEF1FB)" : undefined,
                           }}
-                          onMouseEnter={(e) => (e.currentTarget.style.background = "#FAFBFC")}
+                          onMouseEnter={(e) => (e.currentTarget.style.background = "var(--cell-hover, #FAFBFC)")}
                           onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                         />
                       ))}

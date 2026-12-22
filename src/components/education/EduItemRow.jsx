@@ -25,7 +25,7 @@ export default function EduItemRow({ item, col, onToggleDone, onRemove, onOpen, 
           {item.subject && <div style={{ fontSize: 10, color: "#93A0AD" }}>{item.subject}</div>}
           {showProgress && (
             <>
-              <div style={{ width: 40, height: 4, borderRadius: 2, background: "#EDEDED", overflow: "hidden" }}>
+              <div style={{ width: 40, height: 4, borderRadius: 2, background: "var(--track, #EDEDED)", overflow: "hidden" }}>
                 <div style={{ width: `${Math.round((sessionsDone / sessionsTotal) * 100)}%`, height: "100%", background: col.accent || col.border, borderRadius: 2 }} />
               </div>
               <div style={{ fontSize: 10, color: "#93A0AD" }}>{sessionsDone}/{sessionsTotal}</div>

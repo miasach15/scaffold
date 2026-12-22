@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { uid } from "../lib/id";
 import { reportSaveError } from "../lib/saveErrors";
 import { useRealtimeSync } from "./useRealtimeSync";
+import { useRows } from "./useRows";
 
 const fromRow = (row) => ({
   id: row.id,
@@ -15,21 +16,13 @@ const fromRow = (row) => ({
 
 export function useEvents(userId) {
   const [events, setEvents] = useState([]);
-  const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
-    if (!userId) return;
-    setLoading(true);
-    const { data } = await supabase.from("events").select("*").eq("user_id", userId).order("date");
-    setEvents((data || []).map(fromRow));
-    setLoading(false);
-  }, [userId]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  useRealtimeSync(["events"], userId, load);
+  const { loading, reload } = useRows(
+    userId,
+    () => supabase.from("events").select("*").eq("user_id", userId).order("date"),
+    (data) => setEvents((data || []).map(fromRow))
+  );
+  useRealtimeSync(["events"], userId, reload);
 
   // occurrences: array of {title, date, start, duration, category}
   const addEvents = useCallback(

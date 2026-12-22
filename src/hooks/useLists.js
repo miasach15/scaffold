@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { uid } from "../lib/id";
 import { reportSaveError } from "../lib/saveErrors";
 import { useRealtimeSync } from "./useRealtimeSync";
+import { useRows } from "./useRows";
 
 const itemFromRow = (row) => ({ id: row.id, text: row.text, done: row.done });
 const listFromRow = (row) => ({
@@ -18,25 +19,17 @@ const listFromRow = (row) => ({
 // whatever else) — one flexible table pair instead of a fixed page per list type.
 export function useLists(userId) {
   const [lists, setLists] = useState([]);
-  const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
-    if (!userId) return;
-    setLoading(true);
-    const { data } = await supabase
+  const { loading, reload } = useRows(
+    userId,
+    () => supabase
       .from("custom_lists")
       .select("*, custom_list_items(*)")
       .eq("user_id", userId)
-      .order("created_at");
-    setLists((data || []).map(listFromRow));
-    setLoading(false);
-  }, [userId]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  useRealtimeSync(["custom_lists", "custom_list_items"], userId, load);
+      .order("created_at"),
+    (data) => setLists((data || []).map(listFromRow))
+  );
+  useRealtimeSync(["custom_lists", "custom_list_items"], userId, reload);
 
   const addList = useCallback(
     async (title) => {

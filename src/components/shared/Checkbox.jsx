@@ -41,8 +41,8 @@ export default function Checkbox({ checked, onClick, color, size = 18, title }) 
       onClick={onClick}
       title={title}
       style={{
-        width: size, height: size, borderRadius: radius, border: `1.5px solid ${checked ? color.border : "#D1D5DB"}`,
-        background: checked ? color.border : "#fff", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
+        width: size, height: size, borderRadius: radius, border: `1.5px solid ${checked ? color.border : "var(--check-border, #D1D5DB)"}`,
+        background: checked ? color.border : "var(--check-bg, #fff)", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
         position: "relative", transform: pop ? "scale(1.2)" : "scale(1)",
         transition: "transform 300ms cubic-bezier(.34,1.56,.64,1), background-color 150ms, border-color 150ms",
       }}

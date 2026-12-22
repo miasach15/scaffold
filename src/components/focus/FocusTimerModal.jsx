@@ -912,11 +912,11 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
                   disabled={finished}
                   style={{
                     flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                    padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: phase === "work" ? "#1A1A2E" : TONE.soon.text, color: "#FDFCFB",
+                    padding: compact ? "10px" : "13px", borderRadius: 14, border: "none", background: phase === "work" ? "var(--strong, #1A1A2E)" : TONE.soon.text, color: phase === "work" ? "var(--on-strong, #FDFCFB)" : "#FDFCFB",
                     fontSize: 14.5, fontWeight: 500, opacity: finished ? 0.4 : 1, cursor: finished ? "default" : "pointer",
                   }}
                 >
-                  {running ? <Pause size={16} color="#fff" /> : <Play size={16} color="#fff" />}
+                  {running ? <Pause size={16} color="currentColor" /> : <Play size={16} color="currentColor" />}
                   {running ? (phase === "work" ? "Pause Session" : "Pause Break") : (phase === "work" ? "Start Session" : "Start Break")}
                 </button>
                 <button
@@ -942,7 +942,7 @@ export default function FocusTimerModal({ task, tasks, eduItems, profile, setVie
           </div>
 
           {!compact && steps.length > 0 && (
-            <div style={{ textAlign: "left", borderTop: "1px solid #F0F0F0", marginTop: 12, paddingTop: 12 }}>
+            <div style={{ textAlign: "left", borderTop: "1px solid var(--line, #F0F0F0)", marginTop: 12, paddingTop: 12 }}>
               <div style={{ fontSize: 12, color: MUTED, fontWeight: 600, marginBottom: 8 }}>
                 Whole breakdown
               </div>

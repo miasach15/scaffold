@@ -103,7 +103,7 @@ export function SectionHeader({ title, subtitle, right }) {
 // repeated on every page; a rule under the text does the same "here's a new group" job
 // without looking manufactured.
 export function SubHeader({ children }) {
-  return <div style={{ fontSize: 13.5, fontWeight: 600, color: "#4A5568", margin: "20px 0 10px", paddingBottom: 6, borderBottom: "1px solid #EDEDED" }}>{children}</div>;
+  return <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--body-text, #4A5568)", margin: "20px 0 10px", paddingBottom: 6, borderBottom: "1px solid var(--line, #EDEDED)" }}>{children}</div>;
 }
 export function AddRow({ children }) {
   return <div style={{ display: "flex", gap: 8, marginBottom: 6, flexWrap: "wrap" }}>{children}</div>;
@@ -172,7 +172,7 @@ export function Switch({ on, onChange, disabled }) {
       disabled={disabled}
       style={{
         position: "relative", width: 46, height: 27, borderRadius: 14, border: "none", padding: 0, flexShrink: 0,
-        background: on ? PRIMARY : "#D9DEE4",
+        background: on ? PRIMARY : "var(--track, #D9DEE4)",
         transition: "background-color .2s ease", cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.55 : 1,
       }}
     >

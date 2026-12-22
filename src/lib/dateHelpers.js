@@ -479,7 +479,8 @@ export const distributeDatesByLoad = (startISO, endISO, count, existingTasks, ex
 // adds keep pulling toward balance the same way a full breakdown's initial spread does,
 // instead of mechanically landing on a fixed day (like "right after the last one")
 // regardless of how loaded that day already is.
-export const lightestDateInRange = (startISO, endISO, existingTasks, existingEvents) => {
+// A blocked day is only used when the whole range is blocked.
+export const lightestDateInRange = (startISO, endISO, existingTasks, existingEvents, blockedDates) => {
   const start = new Date(startISO + "T00:00:00");
   const end = new Date(endISO + "T00:00:00");
   const totalDays = Math.max(0, Math.round((end - start) / 86400000));
@@ -494,6 +495,7 @@ export const lightestDateInRange = (startISO, endISO, existingTasks, existingEve
   let bestLoad = Infinity;
   for (let o = 0; o <= totalDays; o++) {
     const iso = toISO(addDays(start, o));
+    if (blockedDates?.has(iso)) continue;
     const l = loadByDate[iso] || 0;
     if (l < bestLoad) { bestLoad = l; best = iso; }
   }

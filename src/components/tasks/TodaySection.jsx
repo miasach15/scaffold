@@ -344,7 +344,7 @@ export default function TodaySection({ tasks, onToggleDone, onCheckOffStep, onRe
               className="hoverable"
               style={{
                 display: "inline-flex", alignItems: "center", gap: 6, background: FIELD_TINT, border: "none",
-                borderRadius: 14, padding: "7px 13px 7px 10px", fontSize: 12.5, fontWeight: 500, color: "#1A1A2E", cursor: "pointer",
+                borderRadius: 14, padding: "7px 13px 7px 10px", fontSize: 12.5, fontWeight: 500, color: INK, cursor: "pointer",
               }}
               title="Picks the one most pressing thing and hides everything else"
             >

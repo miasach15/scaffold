@@ -104,7 +104,7 @@ export default function QuickAddModal({ initial, event, hasFollowing, onClose, o
             </div>
           </div>
         )}
-        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "#4A5568", marginTop: 10 }}>
+        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "var(--body-text, #4A5568)", marginTop: 10 }}>
           <input type="checkbox" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} />
           All-day event (shows in the "All day" row instead of a time slot)
         </label>
@@ -114,7 +114,7 @@ export default function QuickAddModal({ initial, event, hasFollowing, onClose, o
           // "actually, block this whole day instead" naturally comes up. Takes effect the
           // moment it's checked, independent of Save, same as toggling it from Calendar
           // itself would.
-          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "#4A5568", marginTop: 8 }}>
+          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "var(--body-text, #4A5568)", marginTop: 8 }}>
             <input
               type="checkbox"
               checked={isBlocked}

@@ -19,7 +19,7 @@ function MonthDayCell({ iso, isToday, inMonth, dateNum, shown, extra, dotColor, 
       onClick={() => onSelect(iso)}
       title={isBlocked ? "Blocked — hold to unblock, tap to zoom in" : "Hold to block this day, tap to zoom in"}
       style={{
-        border: "1px solid #F4F6F8", background: isBlocked ? "#F4EDED" : "none", textAlign: "left", padding: "6px 6px",
+        border: "1px solid var(--line, #F4F6F8)", background: isBlocked ? "var(--blocked-bg, #F4EDED)" : "none", textAlign: "left", padding: "6px 6px",
         display: "flex", flexDirection: "column", gap: 3, cursor: "pointer", minWidth: 0, minHeight: 0, touchAction: "none",
       }}
     >
@@ -30,9 +30,9 @@ function MonthDayCell({ iso, isToday, inMonth, dateNum, shown, extra, dotColor, 
       <div style={{
         fontSize: 12, fontWeight: 600, width: 22, height: 22, lineHeight: "22px", textAlign: "center", borderRadius: "50%",
         background: isToday ? "var(--primary, #7B6EF0)" : "transparent",
-        color: isToday ? "#fff" : inMonth ? "#000000" : "#C4CAD2", flexShrink: 0,
+        color: isToday ? "#fff" : inMonth ? "var(--strong, #000000)" : "#C4CAD2", flexShrink: 0,
       }}>{dateNum}</div>
-      {isBlocked && <div style={{ fontSize: 8.5, color: "#A3544C", fontWeight: 600 }}>Blocked</div>}
+      {isBlocked && <div style={{ fontSize: 8.5, color: "var(--blocked-text, #A3544C)", fontWeight: 600 }}>Blocked</div>}
       <div className="mv-pills" style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
         {shown.map((it, i) => (
           <div key={i} title={dotLabel(it)} style={{
@@ -111,7 +111,7 @@ export default function MonthView({ monthDate, setMonthDate, events, dueChips, o
         }
       `}</style>
       <div style={{ overflow: "hidden", flex: 1, minHeight: 0, display: "flex", flexDirection: "column", borderTop: `1px solid ${BORDER}` }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", borderBottom: "1px solid #EDF0F3", flexShrink: 0 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", borderBottom: "1px solid var(--line, #EDF0F3)", flexShrink: 0 }}>
           {["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"].map((d) => (
             <div key={d} style={{ padding: "8px 4px", textAlign: "center", fontSize: 10.5, color: "#9CA3AF", fontWeight: 600, letterSpacing: 0.6 }}>{d}</div>
           ))}

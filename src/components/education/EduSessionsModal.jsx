@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
-import { assessmentStudyWindow, dateRangeISO, decimalToTimeInput, decimalToTimeLabel, formatShortDate, timeToDecimal, toISO } from "../../lib/dateHelpers";
+import { assessmentStudyWindow, dateRangeISO, dayBefore, decimalToTimeInput, decimalToTimeLabel, formatShortDate, timeToDecimal, toISO } from "../../lib/dateHelpers";
 import { FIELD_TINT } from "../../lib/constants";
 import { deleteBtn, ghostBtn, inputStyle, modalStyle, noTypeDateProps, overlayStyle, primaryBtn } from "../../lib/styles";
 import { EmptyState } from "../shared/Misc";
@@ -14,7 +14,7 @@ import ModalPortal from "../shared/ModalPortal";
 // Subject can be left unset at creation and picked up here later — same free-text
 // field, same "No subject" default, just not locked in at add-time. `col` is your
 // actual School category color (see EducationView).
-export default function EduSessionsModal({ item, col, sessions, onClose, onMarkDone, onToggleSession, onSetSessionNotes, onRemoveSession, onAddSession, onUpdateDeadline, onSetFlexible, onSetSubject, knownSubjects, onBreakDown, breakingDown, breakdownError, onResetSchedule, blockedDates }) {
+export default function EduSessionsModal({ item, col, sessions, onClose, onMarkDone, onToggleSession, onSetSessionNotes, onSetSessionDate, onRemoveSession, onAddSession, onUpdateDeadline, onSetFlexible, onSetSubject, knownSubjects, onBreakDown, breakingDown, breakdownError, onResetSchedule, blockedDates }) {
   const todayISOlocal = toISO(new Date());
   const blockedSet = useMemo(() => new Set(blockedDates || []), [blockedDates]);
   // A study session for an Assessment is only ever offered a day from the same
@@ -31,6 +31,7 @@ export default function EduSessionsModal({ item, col, sessions, onClose, onMarkD
     return open.length > 0 ? open : raw;
   }, [item.dueDate, item.type, todayISOlocal, blockedSet]);
   const [newDate, setNewDate] = useState(dateOptions[0] || todayISOlocal);
+  const [editingDateId, setEditingDateId] = useState(null);
   const [showAI, setShowAI] = useState(false);
   const [details, setDetails] = useState("");
   const [editingDeadline, setEditingDeadline] = useState(false);
@@ -128,7 +129,7 @@ export default function EduSessionsModal({ item, col, sessions, onClose, onMarkD
         )}
 
         {onSetFlexible && (
-          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "#4A5568", cursor: "pointer", marginBottom: 16 }}>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "var(--body-text, #4A5568)", cursor: "pointer", marginBottom: 16 }}>
             <input type="checkbox" checked={!!item.flexible} onChange={(e) => onSetFlexible(item.id, e.target.checked)} aria-label="This deadline can move if it needs to" />
             This deadline can move if it needs to
           </label>
@@ -160,7 +161,30 @@ export default function EduSessionsModal({ item, col, sessions, onClose, onMarkD
                 {sorted.map((s) => (
                   <div key={s.id} className="hoverable" style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 4px 4px 10px", borderRadius: 10, background: s.done ? "transparent" : FIELD_TINT }}>
                     <Checkbox checked={s.done} onClick={() => onToggleSession(s.id, !s.done)} color={col} title="Marks this session done, not the whole assignment" />
-                    <div style={{ fontSize: 11, color: "#93A0AD", whiteSpace: "nowrap" }}>{formatShortDate(s.date)}</div>
+                    {onSetSessionDate && !s.done && editingDateId === s.id ? (
+                      <input
+                        type="date"
+                        autoFocus
+                        aria-label={`Day for this ${actionLabel}`}
+                        value={s.date || ""}
+                        min={dateOptions[0] || todayISOlocal}
+                        max={dayBefore(item.dueDate) >= todayISOlocal ? dayBefore(item.dueDate) : todayISOlocal}
+                        onChange={(e) => { if (e.target.value) { onSetSessionDate(s.id, e.target.value); setEditingDateId(null); } }}
+                        onBlur={() => setEditingDateId(null)}
+                        {...noTypeDateProps}
+                        style={{ ...inputStyle, width: 130, fontSize: 11.5, padding: "3px 6px" }}
+                      />
+                    ) : onSetSessionDate && !s.done ? (
+                      <button
+                        onClick={() => setEditingDateId(s.id)}
+                        title="Click to move this to another day. It stays where you put it."
+                        style={{ background: "none", border: "none", padding: "8px 2px", cursor: "pointer", fontSize: 11, color: "#93A0AD", whiteSpace: "nowrap" }}
+                      >
+                        {s.date ? formatShortDate(s.date) : "Pick a day"}
+                      </button>
+                    ) : (
+                      <div style={{ fontSize: 11, color: "#93A0AD", whiteSpace: "nowrap" }}>{s.date ? formatShortDate(s.date) : "No date"}</div>
+                    )}
                     <input
                       value={drafts[s.id] ?? ""}
                       onChange={(e) => setDrafts((d) => ({ ...d, [s.id]: e.target.value }))}
@@ -212,7 +236,7 @@ export default function EduSessionsModal({ item, col, sessions, onClose, onMarkD
         )}
 
         {item.type === "Assignment" && (
-          <div style={{ borderTop: "1px solid #F0F0F0", paddingTop: 12, marginBottom: 14 }}>
+          <div style={{ borderTop: "1px solid var(--line, #F0F0F0)", paddingTop: 12, marginBottom: 14 }}>
             {!showAI ? (
               <button
                 onClick={() => setShowAI(true)}

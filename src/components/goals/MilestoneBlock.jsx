@@ -21,7 +21,7 @@ const INK_CHECK_COLOR = { border: INK };
 function MiniProgressBar({ pct }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-      <div style={{ width: 56, height: 5, borderRadius: 3, background: "#DDE1EE", overflow: "hidden" }}>
+      <div style={{ width: 56, height: 5, borderRadius: 3, background: "var(--track, #DDE1EE)", overflow: "hidden" }}>
         <div style={{ height: "100%", width: "100%", background: PRIMARY_DARK, borderRadius: 3, transform: `scaleX(${pct / 100})`, transformOrigin: "left", transition: "transform .2s" }} />
       </div>
       <div style={{ fontSize: 10.5, fontWeight: 600, color: PRIMARY_TEXT_ON_TINT, width: 28, textAlign: "right" }}>{pct}%</div>
@@ -111,7 +111,7 @@ export default function MilestoneBlock({ milestone, col, onAddAction, onMoveActi
             <Checkbox checked={milestoneDone} onClick={toggleAll} color={INK_CHECK_COLOR} />
           </div>
         ) : (
-          <div style={{ width: 18, height: 18, borderRadius: 5, border: "1.5px solid #D1D5DB", flexShrink: 0 }} />
+          <div style={{ width: 18, height: 18, borderRadius: 5, border: "1.5px solid var(--check-border, #D1D5DB)", flexShrink: 0 }} />
         )}
         {editingMilestone ? (
           <input
@@ -210,7 +210,7 @@ export default function MilestoneBlock({ milestone, col, onAddAction, onMoveActi
                   onClick={() => onMoveAction(a.id, "up")}
                   disabled={i === 0}
                   title="Move up"
-                  style={{ background: "none", border: "none", cursor: i === 0 ? "default" : "pointer", padding: 0, color: i === 0 ? "#D1D5DB" : MUTED, display: "flex", lineHeight: 0 }}
+                  style={{ background: "none", border: "none", cursor: i === 0 ? "default" : "pointer", padding: 0, color: i === 0 ? "var(--check-border, #D1D5DB)" : MUTED, display: "flex", lineHeight: 0 }}
                 >
                   <ChevronUp size={11} strokeWidth={2.5} />
                 </button>
@@ -218,7 +218,7 @@ export default function MilestoneBlock({ milestone, col, onAddAction, onMoveActi
                   onClick={() => onMoveAction(a.id, "down")}
                   disabled={i === milestone.actions.length - 1}
                   title="Move down"
-                  style={{ background: "none", border: "none", cursor: i === milestone.actions.length - 1 ? "default" : "pointer", padding: 0, color: i === milestone.actions.length - 1 ? "#D1D5DB" : MUTED, display: "flex", lineHeight: 0 }}
+                  style={{ background: "none", border: "none", cursor: i === milestone.actions.length - 1 ? "default" : "pointer", padding: 0, color: i === milestone.actions.length - 1 ? "var(--check-border, #D1D5DB)" : MUTED, display: "flex", lineHeight: 0 }}
                 >
                   <ChevronDown size={11} strokeWidth={2.5} />
                 </button>

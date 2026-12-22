@@ -879,7 +879,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                                 <div
                                   onPointerDown={startDrag(t.id)}
                                   title="Drag to reorder (the top spot is what Start launches)"
-                                  style={{ display: "flex", flexShrink: 0, color: isTop ? PRIMARY_TEXT_ON_TINT : "#D1D5DB", cursor: "grab", touchAction: "none", padding: 5, margin: -5 }}
+                                  style={{ display: "flex", flexShrink: 0, color: isTop ? PRIMARY_TEXT_ON_TINT : "var(--check-border, #D1D5DB)", cursor: "grab", touchAction: "none", padding: 5, margin: -5 }}
                                 >
                                   <GripVertical size={14} strokeWidth={2} />
                                 </div>
@@ -1182,7 +1182,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                         <div
                           onPointerDown={startGoalDrag(g.id)}
                           title="Drag to reorder"
-                          style={{ display: "flex", flexShrink: 0, color: "#D1D5DB", cursor: "grab", touchAction: "none", padding: 5, margin: -5 }}
+                          style={{ display: "flex", flexShrink: 0, color: "var(--check-border, #D1D5DB)", cursor: "grab", touchAction: "none", padding: 5, margin: -5 }}
                         >
                           <GripVertical size={14} strokeWidth={2} />
                         </div>

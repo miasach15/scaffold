@@ -5,6 +5,17 @@ import App from './App.jsx'
 import { AuthProvider } from './hooks/AuthProvider.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 
+// Each deploy replaces the page files, so a tab left open across one asks for a file that's
+// gone the next time it opens a new page. Reloading picks up the new version. The time
+// check stops a reload loop when the cause is something else, like being offline.
+window.addEventListener('vite:preloadError', (event) => {
+  const last = Number(sessionStorage.getItem('scaffold-chunk-reload') || 0)
+  if (!navigator.onLine || Date.now() - last < 30000) return
+  event.preventDefault()
+  sessionStorage.setItem('scaffold-chunk-reload', String(Date.now()))
+  window.location.reload()
+})
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ErrorBoundary>

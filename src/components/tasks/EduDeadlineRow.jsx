@@ -47,7 +47,7 @@ export default function EduDeadlineRow({ item, col, sessions, doneCount, total, 
         </button>
         {expandable && (
           <div style={{ display: "flex", alignItems: "center", gap: 5, flexShrink: 0 }}>
-            <div style={{ width: 40, height: 4, borderRadius: 2, background: "#EDEDED", overflow: "hidden" }}>
+            <div style={{ width: 40, height: 4, borderRadius: 2, background: "var(--track, #EDEDED)", overflow: "hidden" }}>
               <div style={{ width: `${Math.round((doneCount / total) * 100)}%`, height: "100%", background: col.accent || col.border, borderRadius: 2 }} />
             </div>
             <div style={{ fontSize: 11, color: "#93A0AD", whiteSpace: "nowrap" }}>{doneCount}/{total}</div>

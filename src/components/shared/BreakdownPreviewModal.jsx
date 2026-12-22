@@ -33,7 +33,8 @@ export default function BreakdownPreviewModal({ heading, items, onChangeItems, o
   const updateDate = (i, date) => {
     if (!date) return;
     const next = items.slice();
-    next[i] = { ...next[i], date };
+    // Marked so the schedulers know this day was picked by hand (see isPinned).
+    next[i] = { ...next[i], date, dateManual: true };
     next.sort((a, b) => a.date.localeCompare(b.date));
     onChangeItems(next);
     // The edited row likely just moved to a new index — close the date editor rather

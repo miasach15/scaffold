@@ -55,7 +55,7 @@ export default function CategoryEditor({ categoryKeys, categoryColors, onRename,
     <div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
         {categoryKeys.map((key) => {
-          const col = categoryColors[key] || { bg: "#F1F3F5", border: "#C9D0D8", text: "#4A5568" };
+          const col = categoryColors[key] || { bg: "#F1F3F5", border: "#C9D0D8", text: "var(--body-text, #4A5568)" };
           return editingKey === key ? (
             <div key={key} style={{ display: "flex", alignItems: "center", gap: 4 }}>
               <input

@@ -14,7 +14,6 @@ import { supabase } from "./lib/supabase";
 
 import AuthScreen from "./components/auth/AuthScreen";
 import ResetPasswordScreen from "./components/auth/ResetPasswordScreen";
-import OnboardingQuiz from "./components/onboarding/OnboardingQuiz";
 import Sidebar from "./components/nav/Sidebar";
 import DashboardView from "./components/dashboard/DashboardView";
 import CalendarView from "./components/calendar/CalendarView";
@@ -22,7 +21,6 @@ import MonthView from "./components/calendar/MonthView";
 import QuickAddModal from "./components/calendar/QuickAddModal";
 import GroupDetailModal from "./components/calendar/GroupDetailModal";
 import GoalChipModal from "./components/calendar/GoalChipModal";
-import FeedbackModal from "./components/shared/FeedbackModal";
 import TasksView from "./components/tasks/TasksView";
 import FocusTimerModal from "./components/focus/FocusTimerModal";
 import TaskDetailModal from "./components/tasks/TaskDetailModal";
@@ -31,15 +29,10 @@ import HomeworkFollowUpToast from "./components/shared/HomeworkFollowUpToast";
 import SaveErrorToast from "./components/shared/SaveErrorToast";
 import CompletionToast from "./components/shared/CompletionToast";
 import { reportCompletion } from "./lib/completionCelebration";
-import SearchModal from "./components/shared/SearchModal";
 import { useUndoableDelete } from "./hooks/useUndoableDelete";
 import { useDarkMode } from "./hooks/useDarkMode";
 import { usePushNotifications } from "./hooks/usePushNotifications";
-import WeeklyReviewModal from "./components/review/WeeklyReviewModal";
 import EduSessionsModal from "./components/education/EduSessionsModal";
-import CanvasImportModal from "./components/nav/CanvasImportModal";
-import SettingsModal from "./components/nav/SettingsModal";
-import TourOverlay from "./components/nav/TourOverlay";
 import { CategoryColorsProvider } from "./hooks/CategoryColorsContext";
 import PullToRefresh from "./components/shared/PullToRefresh";
 
@@ -51,6 +44,21 @@ const HabitsView = lazy(() => import("./components/habits/HabitsView"));
 const ListsView = lazy(() => import("./components/lists/ListsView"));
 const EducationView = lazy(() => import("./components/education/EducationView"));
 const GradesView = lazy(() => import("./components/grades/GradesView"));
+// Opened now and then, or once ever, so nobody should wait on them to see their day.
+// Each carries its own Suspense so opening one never blanks the page behind it.
+const lazyModal = (load) => {
+  const Loaded = lazy(load);
+  return function LazyModal(props) {
+    return <Suspense fallback={null}><Loaded {...props} /></Suspense>;
+  };
+};
+const FeedbackModal = lazyModal(() => import("./components/shared/FeedbackModal"));
+const CanvasImportModal = lazyModal(() => import("./components/nav/CanvasImportModal"));
+const SettingsModal = lazyModal(() => import("./components/nav/SettingsModal"));
+const TourOverlay = lazyModal(() => import("./components/nav/TourOverlay"));
+const WeeklyReviewModal = lazyModal(() => import("./components/review/WeeklyReviewModal"));
+const OnboardingQuiz = lazyModal(() => import("./components/onboarding/OnboardingQuiz"));
+const SearchModal = lazyModal(() => import("./components/shared/SearchModal"));
 
 import { addDays, assessmentStudyDates, dateRangeISO, dayBefore, distributeDatesByLoad, groupItemsByDate, lightestDateInRange, repeatDates, sessionMinutesByLoad, startOfWeek, studyRampMinutes, timeToDecimal, toISO } from "./lib/dateHelpers";
 import { sanitizeStepTitle } from "./lib/text";
@@ -59,7 +67,7 @@ import { uid } from "./lib/id";
 import BreakdownPreviewModal from "./components/shared/BreakdownPreviewModal";
 import WhatsInTheWayModal from "./components/shared/WhatsInTheWayModal";
 import StressCheckInModal from "./components/shared/StressCheckInModal";
-import { applyEarlyCompletionShift, applyOverdueSessionOps, applyStressLighten, planEarlyCompletionShift, planOverdueSessionReflow, planPushTaskToNextDay, planStressLighten } from "./lib/overdueSessions";
+import { applyEarlyCompletionShift, applyOverdueSessionOps, applyStressLighten, isPinned, planClearBlockedDay, planEarlyCompletionShift, planOverdueSessionReflow, planPushTaskToNextDay, planStressLighten } from "./lib/overdueSessions";
 import { applyOverloadRebalance, planOverloadRebalance } from "./lib/overloadRebalance";
 import { BUNDLED_THEMES, DEFAULT_CATEGORY_COLOR_KEYS, FALLBACK_CATEGORY_COLOR_ROTATION, INK, PAPER_BG, PRIMARY, SURFACE, ensureReadable, resolveCategoryColor, resolveTheme, textColorForFill } from "./lib/constants";
 import { primaryBtn } from "./lib/styles";
@@ -250,11 +258,23 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     if (ops.length === 0) return;
     await applyOverdueSessionOps(ops, tasksRef.current, { setTaskDate, setTaskNotes, setTaskCheckedSteps, removeTask });
   }, [setTaskDate, setTaskNotes, setTaskCheckedSteps, removeTask, profile?.blockedDates]);
-  const reflowStartedRef = useRef(false);
+  // Waits for the profile too: blocked days live there, and running before it arrives
+  // would happily catch missed work up onto a day that's been blocked off. The callback is
+  // read through a ref so blocking a day (which rebuilds it) doesn't tear down the
+  // midnight timer.
+  const runReflowRef = useRef(runOverdueSessionReflow);
+  useEffect(() => { runReflowRef.current = runOverdueSessionReflow; }, [runOverdueSessionReflow]);
+  const reflowReady = !tasksLoading && !eduItemsLoading && !!profile;
+  const lastReflowDayRef = useRef(null);
   useEffect(() => {
-    if (tasksLoading || eduItemsLoading || reflowStartedRef.current) return;
-    reflowStartedRef.current = true;
-    runOverdueSessionReflow();
+    if (!reflowReady) return;
+    const runOncePerDay = () => {
+      const day = toISO(new Date());
+      if (lastReflowDayRef.current === day) return;
+      lastReflowDayRef.current = day;
+      runReflowRef.current();
+    };
+    runOncePerDay();
     let timeoutId;
     const scheduleMidnightRun = () => {
       const now = new Date();
@@ -262,13 +282,27 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
       // new day's side of the boundary rather than racing it.
       const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5);
       timeoutId = setTimeout(() => {
-        runOverdueSessionReflow();
+        runOncePerDay();
         scheduleMidnightRun();
       }, next.getTime() - now.getTime());
     };
     scheduleMidnightRun();
-    return () => clearTimeout(timeoutId);
-  }, [tasksLoading, eduItemsLoading, runOverdueSessionReflow]);
+    // A phone asleep at midnight never fires that timer, so opening the app back up the
+    // next morning checks as well, after the refresh that focus triggers has had time to
+    // land.
+    let wakeId;
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      clearTimeout(wakeId);
+      wakeId = setTimeout(runOncePerDay, 2000);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearTimeout(timeoutId);
+      clearTimeout(wakeId);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [reflowReady]);
 
   // Weekly stress check-in (see StressCheckInModal) — shows once every 7 days, never
   // during first-time onboarding (nothing's even scheduled yet to lighten). Checked
@@ -342,7 +376,9 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     async (taskId) => {
       const ops = planPushTaskToNextDay(tasksRef.current, taskId);
       if (ops.length === 0) return;
-      await applyOverdueSessionOps(ops, tasksRef.current, { setTaskDate, setTaskNotes, setTaskCheckedSteps, removeTask });
+      // Pushing a step off today is the student choosing its day, so it's pinned there.
+      const moveByHand = (id, date) => setTaskDate(id, date, true);
+      await applyOverdueSessionOps(ops, tasksRef.current, { setTaskDate: moveByHand, setTaskNotes, setTaskCheckedSteps, removeTask });
     },
     [setTaskDate, setTaskNotes, setTaskCheckedSteps, removeTask]
   );
@@ -405,7 +441,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     const { taskId, title, date, category, items } = breakdownForExisting;
     const groupId = items.length > 1 ? uid() : null;
     const groupTitle = groupId ? title : null;
-    items.forEach((it) => addTask({ title: it.title, date: it.date, start: null, duration: it.duration ?? null, category, groupId, groupTitle, groupDueDate: groupId ? date : null, groupDueStart: null, notes: it.notes || null }));
+    items.forEach((it) => addTask({ title: it.title, date: it.date, start: null, duration: it.duration ?? null, category, groupId, groupTitle, groupDueDate: groupId ? date : null, groupDueStart: null, notes: it.notes || null, dateManual: !!it.dateManual }));
     requestRemoveTask(taskId);
     setBreakdownForExisting(null);
   };
@@ -567,7 +603,10 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     // up — compacts the rest of this same assignment's remaining steps one slot
     // earlier (see planEarlyCompletionShift). A plain task, or a step finished on/after
     // its own day, has nothing to shift.
-    const shiftOps = planEarlyCompletionShift(tasks, id, toISO(new Date()));
+    // Tests are the exception: pulling every study session a slot earlier would leave
+    // nothing on the night before, which always has to keep one.
+    const isStudySession = eduItems.find((e) => e.id === t.eduId)?.type === "Assessment";
+    const shiftOps = isStudySession ? [] : planEarlyCompletionShift(tasks, id, toISO(new Date()));
     if (shiftOps.length > 0) {
       // Same protection a manual date edit gets (see setTaskDateManual/
       // manualTaskDatePins) — without it, an Education session this just moved could
@@ -717,10 +756,25 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   // scheduler in the app (distributeDatesByLoad, assessmentStudyDates, the overload
   // rebalancer, the overdue reflow, Homework's own daily reminders) treats this the same
   // way it already treats a day that's simply full.
+  const clearedByBlockRef = useRef(new Map());
   const toggleBlockedDay = (iso) => {
     const current = profile.blockedDates || [];
-    const next = current.includes(iso) ? current.filter((d) => d !== iso) : [...current, iso].sort();
+    const blocking = !current.includes(iso);
+    const next = blocking ? [...current, iso].sort() : current.filter((d) => d !== iso);
     updateProfile({ blockedDates: next });
+    if (blocking) {
+      const ops = planClearBlockedDay(tasks, events, eduItems, iso, toISO(new Date()), new Set(next));
+      clearedByBlockRef.current.set(iso, ops);
+      ops.forEach((op) => setTaskDate(op.taskId, op.toDate));
+    } else {
+      // Unblocking puts back whatever blocking moved, as long as nothing has touched it
+      // since, so an accidental tap costs nothing.
+      (clearedByBlockRef.current.get(iso) || []).forEach((op) => {
+        const t = tasks.find((x) => x.id === op.taskId);
+        if (t && !t.done && !t.dateManual && t.date === op.toDate) setTaskDate(op.taskId, op.fromDate);
+      });
+      clearedByBlockRef.current.delete(iso);
+    }
   };
 
   const dueChips = useMemo(() => {
@@ -971,7 +1025,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
           // recalculated, so there's no second calculation that could land on a
           // different date-to-duration pairing than what the preview actually showed.
           previewItems.forEach((it) => {
-            addTask({ title: `${workVerb}: ${title}`, date: it.date, start: null, duration: it.duration, eduId: row.id, category: profile.educationCategory, notes: it.notes || null });
+            addTask({ title: `${workVerb}: ${title}`, date: it.date, start: null, duration: it.duration, eduId: row.id, category: profile.educationCategory, notes: it.notes || null, dateManual: !!it.dateManual });
           });
           return;
         }
@@ -1029,10 +1083,15 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   // resetEduSchedule (an explicit "fix this up" ask, same due date, for sessions that
   // only look wrong because they were laid out under an older, since-fixed version of
   // one of these rules — a week-before cap that didn't used to exist, say).
-  const reflowEduSessions = (item) => {
-    const linked = tasks.filter((t) => t.eduId === item.id && !t.done).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  // A session she placed by hand stays on her day as long as that day still comes before
+  // the due date. `resetAll` (the explicit reset button) is the one thing that overrides
+  // that, and hands those sessions back to automatic scheduling.
+  const reflowEduSessions = (item, resetAll = false) => {
+    const open = tasks.filter((t) => t.eduId === item.id && !t.done);
+    const kept = resetAll ? [] : open.filter((t) => isPinned(t, toISO(new Date())) && t.date < item.dueDate);
+    const linked = open.filter((t) => !kept.includes(t)).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
     if (linked.length === 0) return;
-    const blockedSet = new Set(profile.blockedDates || []);
+    const blockedSet = new Set([...(profile.blockedDates || []), ...kept.map((t) => t.date)]);
     let dates;
     if (item.type === "Assessment") {
       dates = assessmentStudyDates(item.dueDate, linked.length, tasks, events, blockedSet);
@@ -1043,7 +1102,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
       const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
       dates = distributeDatesByLoad(startISO, endISO, linked.length, tasks, events, null, undefined, blockedSet);
     }
-    linked.forEach((t, i) => setTaskDate(t.id, dates[i]));
+    linked.forEach((t, i) => setTaskDate(t.id, dates[Math.min(i, dates.length - 1)], resetAll ? false : undefined));
   };
 
   const updateEduDeadline = async (id, dueDate, dueStart) => {
@@ -1063,7 +1122,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   const resetEduSchedule = (id) => {
     const item = eduItems.find((e) => e.id === id);
     if (!item) return;
-    reflowEduSessions(item);
+    reflowEduSessions(item, true);
   };
 
   // Pulls in Canvas assignments/quizzes with due dates (see Settings' Canvas section,
@@ -1182,13 +1241,14 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     const dateChanged = date !== current.groupDueDate;
     await setGroupDueDate(groupId, date, start);
     if (!dateChanged) return;
-    const undone = groupTasks.filter((t) => !t.done).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-    if (undone.length === 0) return;
     const todayISO = toISO(new Date());
+    const kept = groupTasks.filter((t) => isPinned(t, todayISO) && t.date < date);
+    const undone = groupTasks.filter((t) => !t.done && !kept.includes(t)).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+    if (undone.length === 0) return;
     const startISO = date > todayISO ? todayISO : date;
     const lastWorkDay = dayBefore(date);
     const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
-    const dates = distributeDatesByLoad(startISO, endISO, undone.length, tasks, events, null, undefined, new Set(profile.blockedDates || []));
+    const dates = distributeDatesByLoad(startISO, endISO, undone.length, tasks, events, null, undefined, new Set([...(profile.blockedDates || []), ...kept.map((t) => t.date)]));
     undone.forEach((t, i) => setTaskDate(t.id, dates[i]));
   };
 
@@ -1206,8 +1266,8 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     await setEduScore(id, scoreEarned, scorePossible);
   };
 
-  const addEduSession = (eduId, sessionTitle, date, time, duration, isAllDay) => {
-    addTask({ title: sessionTitle, date, start: isAllDay ? null : timeToDecimal(time), duration: isAllDay ? null : duration, eduId, category: profile.educationCategory });
+  const addEduSession = (eduId, sessionTitle, date, time, duration, isAllDay, dateManual = false) => {
+    addTask({ title: sessionTitle, date, start: isAllDay ? null : timeToDecimal(time), duration: isAllDay ? null : duration, eduId, category: profile.educationCategory, dateManual });
   };
 
   // Which edu item's step-editor popup (EduSessionsModal) is open — one instance for
@@ -1234,7 +1294,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     const item = eduItems.find((e) => e.id === eduId);
     if (!item || !date) return;
     const sessionTitle = item.type === "Assessment" ? `Study: ${item.title}` : item.type === "Homework" ? `Finish: ${item.title}` : `Work on: ${item.title}`;
-    addEduSession(eduId, sessionTitle, date, "17:00", 60, true);
+    addEduSession(eduId, sessionTitle, date, "17:00", 60, true, true);
   };
 
   // Replaces every existing session/sub-task for this item with a fresh AI-generated
@@ -1299,7 +1359,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     const dayAfterLast = lastDate ? toISO(addDays(new Date(lastDate + "T00:00:00"), 1)) : todayISO;
     const floor = dayAfterLast < todayISO ? todayISO : dayAfterLast;
     const cap = dayBefore(item.dueDate);
-    const date = floor > cap ? cap : lightestDateInRange(floor, cap, tasks, events);
+    const date = floor > cap ? cap : lightestDateInRange(floor, cap, tasks, events, new Set(profile.blockedDates || []));
     const sessionTitle = item.type === "Assessment" ? `Study: ${item.title}` : `Work on: ${item.title}`;
     addEduSession(eduId, sessionTitle, date, "17:00", 60, true);
   };
@@ -1443,9 +1503,9 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-thumb { background: #D9D9D9; border-radius: 4px; }
         .btn-primary:hover:not(:disabled) { box-shadow: 0 3px 10px rgba(110,147,183,0.35); transform: translateY(-1px); }
-        .btn-ghost:hover:not(:disabled) { background: #F5F5F5 !important; border-color: #D1D5DB !important; }
+        .btn-ghost:hover:not(:disabled) { background: var(--track, #F5F5F5) !important; border-color: #D1D5DB !important; }
         .btn-delete { border-radius: 999px !important; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; }
-        .btn-delete:hover:not(:disabled) { background: #FBEAEA !important; color: #B03A3A !important; }
+        .btn-delete:hover:not(:disabled) { background: var(--blocked-bg, #FBEAEA) !important; color: #B03A3A !important; }
         /* A full-strength × on every single row makes an accidental delete easy — dimmed
            at rest, full opacity once you're actually looking at that row (hover, or
            keyboard focus so it's still reachable without a mouse). Left at 0.35 rather
@@ -1938,6 +1998,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             onMarkDone={(done) => { setEduDone(editingEduItem.id, done); setEditingEduId(null); }}
             onToggleSession={(id, done) => (done && requestStepDone ? requestStepDone(id) : setTaskDone(id, done))}
             onSetSessionNotes={setTaskNotes}
+            onSetSessionDate={setTaskDateManual}
             onRemoveSession={requestRemoveTask}
             onAddSession={quickAddEduSessionOnDate}
             onUpdateDeadline={updateEduDeadline}
@@ -1956,7 +2017,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
       {editingTask && (
         <TaskDetailModal
           key={editingTask.id}
-          task={editingTask}
+          task={tasks.find((t) => t.id === editingTask.id) || editingTask}
           onClose={() => setEditingTask(null)}
           onRename={renameTask}
           onToggleDone={setTaskDone}
@@ -1980,7 +2041,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             groupDueDate={withDue.groupDueDate}
             groupDueStart={withDue.groupDueStart}
             steps={steps}
-            onSetGroupDeadline={(date, start) => setGroupDueDate(openChip.id, date, start)}
+            onSetGroupDeadline={(date, start) => (date ? updateGroupDueDate(openChip.id, date, start) : setGroupDueDate(openChip.id, date, start))}
             onToggleStepDone={(id, done) => (done ? requestStepDone(id) : setTaskDone(id, false))}
             onOpenStep={(id) => { setOpenChip(null); openTaskDetail(id); }}
             onClose={() => setOpenChip(null)}

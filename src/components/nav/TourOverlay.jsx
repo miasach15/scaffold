@@ -139,7 +139,7 @@ export default function TourOverlay({ setView, onCloseModals, onFinish, onSpotli
       </div>
       {/* A bar reads as "almost there" at a glance, without having to do the math on
           "3 of 4" — a small thing, but one less thing to process. */}
-      <div style={{ height: 4, borderRadius: 2, background: "#EEF0F4", marginBottom: 14, overflow: "hidden" }}>
+      <div style={{ height: 4, borderRadius: 2, background: "var(--track, #EEF0F4)", marginBottom: 14, overflow: "hidden" }}>
         <div
           style={{
             height: "100%", width: "100%", background: PRIMARY, borderRadius: 2,

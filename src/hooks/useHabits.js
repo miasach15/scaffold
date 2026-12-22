@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { uid } from "../lib/id";
 import { toISO } from "../lib/dateHelpers";
 import { reportSaveError } from "../lib/saveErrors";
 import { useRealtimeSync } from "./useRealtimeSync";
+import { useRows } from "./useRows";
 
 const fromRow = (row) => ({
   id: row.id,
@@ -13,25 +14,17 @@ const fromRow = (row) => ({
 
 export function useHabits(userId) {
   const [habits, setHabits] = useState([]);
-  const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
-    if (!userId) return;
-    setLoading(true);
-    const { data } = await supabase
+  const { loading, reload } = useRows(
+    userId,
+    () => supabase
       .from("habits")
       .select("*, habit_done_dates(date)")
       .eq("user_id", userId)
-      .order("created_at");
-    setHabits((data || []).map(fromRow));
-    setLoading(false);
-  }, [userId]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  useRealtimeSync(["habits", "habit_done_dates"], userId, load);
+      .order("created_at"),
+    (data) => setHabits((data || []).map(fromRow))
+  );
+  useRealtimeSync(["habits", "habit_done_dates"], userId, reload);
 
   const addHabit = useCallback(
     async (title) => {

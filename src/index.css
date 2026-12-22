@@ -37,6 +37,22 @@ html[data-theme="dark"] {
   --border: #332F40;
   --card: #1C1A24;
   --field-tint: #272532;
+  color-scheme: dark;
+  /* Everything below only exists in dark mode. Components read each one with its light
+     color as the fallback, e.g. var(--line, #E8EBEF), so light mode never sees these. */
+  --line: #2A2734;
+  --track: #3A3647;
+  --strong: #F2F1F5;
+  --on-strong: #1A1A2E;
+  --body-text: #B9B7C4;
+  --check-bg: transparent;
+  --check-border: #5B5669;
+  --cell-hover: #1A1822;
+  --cell-drop: #2A2838;
+  --blocked-bg: #33222A;
+  --blocked-text: #E59A92;
+  --raised: #272532;
+  --surface-dark: #1C1A24;
 }
 /* Theme changes (and the dark/light swap in particular) ease instead of snapping,
    per the design system's "ease dark<->light theme changes, avoid abrupt

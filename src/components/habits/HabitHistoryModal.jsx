@@ -47,7 +47,7 @@ export default function HabitHistoryModal({ habit, onSetDone, onClose }) {
                 style={{
                   aspectRatio: "1", borderRadius: 8, fontSize: 11.5, fontWeight: 600,
                   border: isToday ? `1.5px solid ${HABIT_COLOR.text}` : "1px solid transparent",
-                  background: isDone ? HABIT_COLOR.bg : "#F4F6F8",
+                  background: isDone ? HABIT_COLOR.bg : "var(--track, #F4F6F8)",
                   color: isDone ? HABIT_COLOR.text : inMonth ? "#8A93A0" : "#D1D5DB",
                   opacity: inMonth ? 1 : 0.5,
                 }}

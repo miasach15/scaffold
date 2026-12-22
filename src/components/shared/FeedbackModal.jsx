@@ -41,18 +41,18 @@ export default function FeedbackModal({ onSubmit, onClose }) {
   return (
     <ModalPortal>
     <div className="sheet-overlay" style={overlayStyle} onClick={onClose}>
-      <div className="sheet-surface" style={{ background: "#FDFCFB", borderRadius: 18, padding: 28, width: 420, maxWidth: "100%", boxShadow: "0 20px 50px rgba(26,26,46,0.18)" }} onClick={(e) => e.stopPropagation()}>
+      <div className="sheet-surface" style={{ background: "var(--surface-dark, #FDFCFB)", borderRadius: 18, padding: 28, width: 420, maxWidth: "100%", boxShadow: "0 20px 50px rgba(26,26,46,0.18)" }} onClick={(e) => e.stopPropagation()}>
         {sent ? (
           <div style={{ textAlign: "center", padding: "24px 0" }}>
             <FreehandIcon name="fireworks-2" size={44} color="#FF9286" style={{ marginBottom: 10 }} />
-            <div style={{ fontSize: 17, fontWeight: 600, color: "#1A1A2E", marginBottom: 4 }}>Thanks. Sent.</div>
-            <div style={{ fontSize: 13, color: "#6B7280" }}>No name attached. We'll take a look.</div>
+            <div style={{ fontSize: 17, fontWeight: 600, color: "var(--strong, #1A1A2E)", marginBottom: 4 }}>Thanks. Sent.</div>
+            <div style={{ fontSize: 13, color: "var(--body-text, #6B7280)" }}>No name attached. We'll take a look.</div>
           </div>
         ) : (
           <form onSubmit={submit}>
             <div style={{ fontSize: 12.5, color: "#8290D8", fontWeight: 600, letterSpacing: 0.2, marginBottom: 6 }}>Feedback</div>
-            <div style={{ fontSize: 21, fontWeight: 600, color: "#1A1A2E", letterSpacing: -0.3, marginBottom: 6 }}>Found a bug, or have an idea?</div>
-            <div style={{ fontSize: 13, color: "#6B7280", lineHeight: 1.45, marginBottom: 18 }}>This goes in anonymously. Nothing ties it back to your account.</div>
+            <div style={{ fontSize: 21, fontWeight: 600, color: "var(--strong, #1A1A2E)", letterSpacing: -0.3, marginBottom: 6 }}>Found a bug, or have an idea?</div>
+            <div style={{ fontSize: 13, color: "var(--body-text, #6B7280)", lineHeight: 1.45, marginBottom: 18 }}>This goes in anonymously. Nothing ties it back to your account.</div>
 
             <div style={{ display: "flex", gap: 8, marginBottom: 18, flexWrap: "wrap" }}>
               {CATEGORIES.map((c) => (
@@ -66,7 +66,7 @@ export default function FeedbackModal({ onSubmit, onClose }) {
                     transition: "background-color 120ms ease, border-color 120ms ease, color 120ms ease",
                     border: "none",
                     background: category === c.key ? PRIMARY_TINT : FIELD_TINT,
-                    color: category === c.key ? "#1A1A2E" : "#4B5563",
+                    color: category === c.key ? "#1A1A2E" : "var(--body-text, #4B5563)",
                   }}
                 >
                   <c.icon size={14} strokeWidth={2.2} />
@@ -75,7 +75,7 @@ export default function FeedbackModal({ onSubmit, onClose }) {
               ))}
             </div>
 
-            <label htmlFor="feedback-message" style={{ fontSize: 12, fontWeight: 600, color: "#6B7280", display: "block", marginBottom: 6 }}>
+            <label htmlFor="feedback-message" style={{ fontSize: 12, fontWeight: 600, color: "var(--body-text, #6B7280)", display: "block", marginBottom: 6 }}>
               What's going on?
             </label>
             <textarea
@@ -98,7 +98,7 @@ export default function FeedbackModal({ onSubmit, onClose }) {
               <button
                 type="button"
                 onClick={onClose}
-                style={{ padding: "11px 18px", borderRadius: 14, border: "none", background: FIELD_TINT, color: "#1A1A2E", fontSize: 13.5, fontWeight: 600, cursor: "pointer", minHeight: 40 }}
+                style={{ padding: "11px 18px", borderRadius: 14, border: "none", background: FIELD_TINT, color: "var(--strong, #1A1A2E)", fontSize: 13.5, fontWeight: 600, cursor: "pointer", minHeight: 40 }}
               >
                 Cancel
               </button>
@@ -107,7 +107,7 @@ export default function FeedbackModal({ onSubmit, onClose }) {
                 disabled={!message.trim() || submitting}
                 style={{
                   flex: 1, padding: "11px 20px", borderRadius: 14, border: "none", cursor: message.trim() ? "pointer" : "default",
-                  background: "#1A1A2E", color: "#FDFCFB", fontSize: 13.5, fontWeight: 600, minHeight: 40,
+                  background: "var(--strong, #1A1A2E)", color: "var(--on-strong, #FDFCFB)", fontSize: 13.5, fontWeight: 600, minHeight: 40,
                   opacity: message.trim() ? 1 : 0.4,
                 }}
               >

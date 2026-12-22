@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { uid } from "../lib/id";
 import { reportSaveError } from "../lib/saveErrors";
 import { toISO } from "../lib/dateHelpers";
+import { saveWithOptionalColumn } from "../lib/optionalColumns";
 import { useRealtimeSync } from "./useRealtimeSync";
+import { useRows } from "./useRows";
 
 const fromRow = (row) => ({
   id: row.id,
@@ -13,7 +15,10 @@ const fromRow = (row) => ({
   // scheduled/shown on) — same split groupId tasks have via groupDueDate. Carrying a
   // task forward (push-to-tomorrow, the automatic rebalancer) only ever moves `date`;
   // this stays put so the due-date badge never silently drifts along with it.
-  dueDate: row.due_date || null,
+  // A project step or school session has no deadline of its own (that's group_due_date or
+  // the edu item's), so a due_date left on one by an earlier date edit is ignored. Its
+  // badge would otherwise keep showing the old day after the step moved.
+  dueDate: row.group_id || row.edu_id ? null : row.due_date || null,
   start: row.start === null ? null : Number(row.start),
   duration: row.duration === null ? null : Number(row.duration),
   done: row.done,
@@ -39,24 +44,16 @@ const fromRow = (row) => ({
 
 export function useTasks(userId) {
   const [tasks, setTasks] = useState([]);
-  const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
-    if (!userId) return;
-    setLoading(true);
-    const { data } = await supabase.from("tasks").select("*").eq("user_id", userId).order("created_at");
-    setTasks((data || []).map(fromRow));
-    setLoading(false);
-  }, [userId]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  useRealtimeSync(["tasks"], userId, load);
+  const { loading, reload } = useRows(
+    userId,
+    () => supabase.from("tasks").select("*").eq("user_id", userId).order("created_at"),
+    (data) => setTasks((data || []).map(fromRow))
+  );
+  useRealtimeSync(["tasks"], userId, reload);
 
   const addTask = useCallback(
-    async ({ title, date = null, start = null, duration = null, category = "Personal", eduId = null, groupId = null, groupTitle = null, groupDueDate = null, groupDueStart = null, leadDays = null, notes = null }) => {
+    async ({ title, date = null, start = null, duration = null, category = "Personal", eduId = null, groupId = null, groupTitle = null, groupDueDate = null, groupDueStart = null, leadDays = null, notes = null, dateManual = false }) => {
       if (!userId) return;
       const row = {
         id: uid(),
@@ -80,9 +77,10 @@ export function useTasks(userId) {
         group_due_start: groupDueStart,
         lead_days: leadDays,
         notes,
+        ...(dateManual ? { date_manual: true } : {}),
       };
       setTasks((ts) => [...ts, fromRow(row)]);
-      const { error } = await supabase.from("tasks").insert(row);
+      const { error } = await saveWithOptionalColumn("tasks", "date_manual", row, (r) => supabase.from("tasks").insert(r));
       if (error) reportSaveError();
       return row.id;
     },
@@ -126,12 +124,15 @@ export function useTasks(userId) {
     if (error) reportSaveError();
   }, []);
 
-  // Only ever moves which day a task is scheduled/shown on — never its due date. Used
-  // by carry-forward paths (Dashboard's push-to-tomorrow arrow, the automatic overload
-  // rebalancer): those mean "I'll get to this a different day," not "the deadline moved."
-  const setTaskDate = useCallback(async (id, date) => {
-    setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, date: date || null } : t)));
-    const { error } = await supabase.from("tasks").update({ date: date || null }).eq("id", id);
+  // Only ever moves which day a task is scheduled/shown on, never its due date.
+  // `manual` says who picked the day: true pins it against every automatic pass, false
+  // hands it back to them, and leaving it out (what the automatic passes do) keeps
+  // whatever it already was.
+  const setTaskDate = useCallback(async (id, date, manual) => {
+    const pin = manual === undefined ? null : manual;
+    setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, date: date || null, ...(pin === null ? {} : { dateManual: pin }) } : t)));
+    const patch = { date: date || null, ...(pin === null ? {} : { date_manual: pin }) };
+    const { error } = await saveWithOptionalColumn("tasks", "date_manual", patch, (p) => supabase.from("tasks").update(p).eq("id", id));
     if (error) reportSaveError();
   }, []);
 
@@ -141,8 +142,9 @@ export function useTasks(userId) {
   // this day now" decision, not a carry-forward nudge, so there's no old due date left
   // worth preserving once they've actively chosen a new one.
   const setTaskDueDate = useCallback(async (id, date) => {
-    setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, date: date || null, dueDate: date || null, dateManual: !!date } : t)));
-    const { error } = await supabase.from("tasks").update({ date: date || null, due_date: date || null, date_manual: !!date }).eq("id", id);
+    setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, date: date || null, dueDate: t.groupId || t.eduId ? null : date || null, dateManual: !!date } : t)));
+    const patch = { date: date || null, due_date: date || null, date_manual: !!date };
+    const { error } = await saveWithOptionalColumn("tasks", "date_manual", patch, (p) => supabase.from("tasks").update(p).eq("id", id));
     if (error) reportSaveError();
   }, []);
 
@@ -255,6 +257,7 @@ export function useTasks(userId) {
         user_id: userId,
         title: t.title,
         date: t.date,
+        due_date: t.dueDate,
         start: t.start,
         duration: t.duration,
         done: t.done,
@@ -271,9 +274,10 @@ export function useTasks(userId) {
         order_set_date: t.orderSetDate,
         actual_minutes: t.actualMinutes,
         date_manual: !!t.dateManual,
+        ...(t.createdAt ? { created_at: t.createdAt } : {}),
       }));
       setTasks((ts) => [...ts, ...rows.map(fromRow)]);
-      const { error } = await supabase.from("tasks").insert(rows);
+      const { error } = await saveWithOptionalColumn("tasks", "date_manual", rows, (r) => supabase.from("tasks").insert(r));
       if (error) {
         reportSaveError();
         setTasks((ts) => ts.filter((t) => !rows.some((r) => r.id === t.id)));
@@ -287,10 +291,13 @@ export function useTasks(userId) {
     // handled server-side too via ON DELETE CASCADE on edu_id
   }, []);
 
+  // Every caller is a person moving something (a calendar drag, "Move to today"), so the
+  // day they picked is pinned the same way a date typed into the task itself is.
   const rescheduleTask = useCallback(async (taskId, dateISO, hour) => {
     const start = hour == null ? null : hour;
-    setTasks((ts) => ts.map((t) => (t.id === taskId ? { ...t, date: dateISO, start } : t)));
-    const { error } = await supabase.from("tasks").update({ date: dateISO, start }).eq("id", taskId);
+    setTasks((ts) => ts.map((t) => (t.id === taskId ? { ...t, date: dateISO, start, dateManual: !!dateISO } : t)));
+    const patch = { date: dateISO, start, date_manual: !!dateISO };
+    const { error } = await saveWithOptionalColumn("tasks", "date_manual", patch, (p) => supabase.from("tasks").update(p).eq("id", taskId));
     if (error) reportSaveError();
   }, []);
 

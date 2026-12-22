@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { DEFAULT_CATEGORY_COLOR_KEYS, DEFAULT_CATEGORY_KEYS, DEFAULT_THEME } from "../lib/constants";
 import { reportSaveError } from "../lib/saveErrors";
+import { saveWithOptionalColumn } from "../lib/optionalColumns";
 import { useRealtimeSync } from "./useRealtimeSync";
+import { useRows } from "./useRows";
 
 const fromRow = (row) => ({
   name: row.name || "",
@@ -72,25 +74,17 @@ const fromRow = (row) => ({
 
 export function useProfile(userId) {
   const [profile, setProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
-    if (!userId) return;
-    setLoading(true);
-    let { data, error } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
-    if (!data && !error) {
-      const insertRes = await supabase.from("profiles").insert({ id: userId }).select().single();
-      data = insertRes.data;
-    }
-    if (data) setProfile(fromRow(data));
-    setLoading(false);
-  }, [userId]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  useRealtimeSync(["profiles"], userId, load, "id");
+  const { loading, reload } = useRows(
+    userId,
+    async () => {
+      const found = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
+      if (found.data || found.error) return found;
+      return supabase.from("profiles").insert({ id: userId }).select().single();
+    },
+    (data) => { if (data) setProfile(fromRow(data)); }
+  );
+  useRealtimeSync(["profiles"], userId, reload, "id");
 
   const updateProfile = useCallback(
     async (patch) => {
@@ -127,7 +121,10 @@ export function useProfile(userId) {
       if ("canvasDomain" in patch) dbPatch.canvas_domain = patch.canvasDomain || null;
       if ("canvasToken" in patch) dbPatch.canvas_token = patch.canvasToken || null;
       if ("blockedDates" in patch) dbPatch.blocked_dates = patch.blockedDates || [];
-      const { error } = await supabase.from("profiles").update(dbPatch).eq("id", userId);
+      const { error, skipped } = await saveWithOptionalColumn("profiles", "blocked_dates", dbPatch, (p) => supabase.from("profiles").update(p).eq("id", userId));
+      if (skipped && "blocked_dates" in dbPatch) {
+        reportSaveError("Blocked days will reset when you reload until the database update has been run.");
+      }
       if (error) {
         console.error("updateProfile failed:", error.message);
         reportSaveError();
