@@ -1,4 +1,3 @@
-import { Ban } from "lucide-react";
 import { BORDER, serifFont } from "../../lib/constants";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { useLongPress } from "../../hooks/useLongPress";
@@ -8,42 +7,22 @@ import { ghostBtn } from "../../lib/styles";
 const DOTS_SHOWN = 4;
 
 // One day cell — its own component purely so useLongPress, a hook, can be called once
-// per cell instead of once per render of the whole month grid. A plain div standing in
-// for the whole-cell button (role="button" below) rather than a real <button>, since it
-// now needs to hold a second, real <button> of its own for the explicit block toggle —
-// nesting a button inside a button isn't valid HTML.
+// per cell instead of once per render of the whole month grid. Blocking a day from here
+// is done by tapping into it (Day view has its own explicit "Block day" button, see
+// CalendarView) rather than a permanent icon on every cell — holding still works too, as
+// a quick mobile shortcut that skips the trip through Day view.
 function MonthDayCell({ iso, isToday, inMonth, dateNum, shown, extra, dotColor, dotLabel, isBlocked, onSelect, onToggleBlocked }) {
   const longPress = useLongPress(() => onToggleBlocked(iso));
   return (
-    <div
+    <button
       {...longPress}
-      role="button"
-      tabIndex={0}
       onClick={() => onSelect(iso)}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onSelect(iso); }}
       title={isBlocked ? "Blocked — hold to unblock, tap to zoom in" : "Hold to block this day, tap to zoom in"}
       style={{
-        position: "relative", border: "1px solid #F4F6F8", background: isBlocked ? "#F4EDED" : "none", textAlign: "left", padding: "6px 6px",
+        border: "1px solid #F4F6F8", background: isBlocked ? "#F4EDED" : "none", textAlign: "left", padding: "6px 6px",
         display: "flex", flexDirection: "column", gap: 3, cursor: "pointer", minWidth: 0, minHeight: 0, touchAction: "none",
       }}
     >
-      {/* The explicit click target for the same toggle the hold-gesture already does —
-          holding works once you know it's there, but there's no reason a mouse/trackpad
-          user would expect that from looking at this cell. */}
-      <button
-        type="button"
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={(e) => { e.stopPropagation(); onToggleBlocked(iso); }}
-        title={isBlocked ? "Unblock this day" : "Block this day — no tasks will schedule onto it"}
-        aria-label={isBlocked ? "Unblock this day" : "Block this day"}
-        style={{
-          position: "absolute", top: 2, right: 2, width: 18, height: 18, display: "flex", alignItems: "center", justifyContent: "center",
-          border: "none", borderRadius: "50%", background: isBlocked ? "#A3544C" : "transparent", color: isBlocked ? "#FFFFFF" : "#C3CBD4",
-          cursor: "pointer", padding: 0, zIndex: 1,
-        }}
-      >
-        <Ban size={11} strokeWidth={2.2} />
-      </button>
       {/* Only the date number itself is muted for a leading/trailing day from
           another month — items on that day (events, due chips) stay at full
           opacity/color so they're never harder to read just for falling on one
@@ -73,7 +52,7 @@ function MonthDayCell({ iso, isToday, inMonth, dateNum, shown, extra, dotColor, 
         ))}
         {extra > 0 && <div style={{ fontSize: 8.5, color: "#B4BCC5", fontWeight: 600, lineHeight: "6px" }}>+{extra}</div>}
       </div>
-    </div>
+    </button>
   );
 }
 
@@ -163,8 +142,8 @@ export default function MonthView({ monthDate, setMonthDate, events, dueChips, o
         </div>
       </div>
       <div style={{ fontSize: 11.5, color: "#93A0AD", marginTop: 6, marginRight: 56, flexShrink: 0 }}>
-        <span className="cal-hint-desktop">Click any day to zoom in, or its ⊘ icon to block/unblock it. Tasks aren't shown at this zoom level: switch to Day or Week to see them.</span>
-        <span className="cal-hint-mobile">Tap any day to zoom in, or its ⊘ icon to block/unblock it. Tasks aren't shown at this zoom level.</span>
+        <span className="cal-hint-desktop">Click any day to zoom in, then use "Block day" up top to block it off. Tasks aren't shown at this zoom level: switch to Day or Week to see them.</span>
+        <span className="cal-hint-mobile">Tap any day to zoom in, then use "Block day" up top to block it off. Tasks aren't shown at this zoom level.</span>
         <style>{`
           .cal-hint-mobile { display: none; }
           @media (max-width: 640px) {
