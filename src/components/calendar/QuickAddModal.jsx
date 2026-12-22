@@ -48,7 +48,13 @@ export default function QuickAddModal({ initial, event, hasFollowing, onClose, o
   // that gap as having wrapped past midnight (add a full day) matches what someone
   // typing those two times together almost always means, instead of silently clamping
   // to the 5-minute floor below and turning a 2-hour overnight event into a 5-minute one.
+  const isBlocked = (blockedDates || []).includes(date);
+
+  // Blocking a day already took effect the moment its checkbox was checked (see below) —
+  // with no title, there's no event left to actually add, just a day she came here to
+  // block and is now done with.
   const save = () => {
+    if (!title.trim()) { onClose(); return; }
     const rawMinutes = (timeToDecimal(endTime) - timeToDecimal(time)) * 60;
     const payload = {
       title: title.trim(), date, category,
@@ -109,7 +115,18 @@ export default function QuickAddModal({ initial, event, hasFollowing, onClose, o
           // moment it's checked, independent of Save, same as toggling it from Calendar
           // itself would.
           <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "#4A5568", marginTop: 8 }}>
-            <input type="checkbox" checked={(blockedDates || []).includes(date)} onChange={() => onToggleBlockedDay(date)} />
+            <input
+              type="checkbox"
+              checked={isBlocked}
+              onChange={() => {
+                // Blocking it (not un-) — a whole day off-limits isn't a specific time
+                // slot, so there's nothing for "Starts/Ends" to mean here. Only forces it
+                // ON: unblocking shouldn't silently flip an event she already set a real
+                // time on back to all-day.
+                if (!isBlocked) setAllDay(true);
+                onToggleBlockedDay(date);
+              }}
+            />
             Block this day (no tasks or sessions will schedule onto it)
           </label>
         )}
@@ -166,12 +183,12 @@ export default function QuickAddModal({ initial, event, hasFollowing, onClose, o
             )}
             <button onClick={onClose} className="btn-ghost" style={ghostBtn}>Cancel</button>
             <button
-              disabled={!title.trim()}
+              disabled={!title.trim() && !isBlocked}
               onClick={save}
               className="btn-primary"
-              style={{ ...primaryBtn, flex: 1, opacity: title.trim() ? 1 : 0.5 }}
+              style={{ ...primaryBtn, flex: 1, opacity: title.trim() || isBlocked ? 1 : 0.5 }}
             >
-              {isEdit ? "Save changes" : "Add event"}
+              {!title.trim() && isBlocked ? "Done" : isEdit ? "Save changes" : "Add event"}
             </button>
           </div>
         )}
