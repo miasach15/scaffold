@@ -1089,7 +1089,31 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     let added = 0;
     for (const item of reviewed) {
       if (!item.selected) continue;
-      const workDays = item.type === "Assessment" ? assessmentWorkDays : assignmentWorkDays;
+      // Flagged for its own plan rather than the shared default schedule (see
+      // CanvasImportModal's per-item "Break down with AI") — same generate-assignment-
+      // plan call a manual add's own AI breakdown makes, just keyed off whatever she
+      // pasted into that one item's details box instead of one schedule applied to
+      // everything. Passing `{ steps }` as `workDays` routes addEduItem into its own
+      // isAiSteps branch, which spreads these across real dates itself — no separate
+      // preview step needed the way Education's own add form builds one, since there's
+      // nothing to show a preview of yet until this call actually returns.
+      let workDays = item.type === "Assessment" ? assessmentWorkDays : assignmentWorkDays;
+      if (item.type === "Assignment" && item.useAI && item.details?.trim()) {
+        try {
+          const { data, error } = await supabase.functions.invoke("generate-assignment-plan", {
+            body: { title: item.title, type: item.type, details: item.details.trim(), dueDate: item.dueDate, lightened: stressLightened },
+          });
+          if (error) throw error;
+          if (data?.error) throw new Error(data.error);
+          const steps = (data?.steps || []).filter((s) => s.title).map((s) => ({ ...s, title: sanitizeStepTitle(s.title) }));
+          if (steps.length > 0) workDays = { steps };
+          // No steps came back — falls through to the default schedule above rather
+          // than dropping the item entirely.
+        } catch {
+          // Same fallback — a planner hiccup on one item shouldn't stop the rest of
+          // the import or lose this one; it just lands with the default schedule instead.
+        }
+      }
       const rows = await addEduItem(item.title, item.type, item.subject || "", item.dueDate, null, "None", workDays, false);
       if (rows && rows[0]) {
         await setCanvasId(rows[0].id, item.externalId);
