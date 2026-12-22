@@ -313,13 +313,24 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
   // have the earliest scheduled date. An action's own date can lag behind where it sits
   // in the list (not yet auto-scheduled, or nudged out of order by a redistribute), and
   // picking by date let a later step jump the queue ahead of an earlier, still-undone one.
-  const dueGoalActionsRaw = (goalActionChips || []).filter((c) => !c.done && c.date);
+  // Same "one row per goal" rule applies across milestones AND actions together, not
+  // just within each kind on its own — a goal whose milestone deadline lands today used
+  // to still also show its next action as a SECOND row for the exact same goal. A
+  // milestone is the real deadline, so it wins; that goal's action row waits its turn,
+  // same as any other action behind an already-showing one for its own goal.
+  const dueGoalMilestonesRaw = (goalMilestoneChips || []).filter((c) => !c.done && c.date && c.date <= todayISO).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  const nextGoalMilestoneByGoal = new Map();
+  dueGoalMilestonesRaw.forEach((c) => {
+    if (!nextGoalMilestoneByGoal.has(c.goalId)) nextGoalMilestoneByGoal.set(c.goalId, c);
+  });
+  const dueGoalMilestones = Array.from(nextGoalMilestoneByGoal.values());
+  const milestoneGoalIds = new Set(dueGoalMilestones.map((c) => c.goalId));
+  const dueGoalActionsRaw = (goalActionChips || []).filter((c) => !c.done && c.date && !milestoneGoalIds.has(c.goalId));
   const nextGoalActionByGoal = new Map();
   dueGoalActionsRaw.forEach((c) => {
     if (!nextGoalActionByGoal.has(c.goalId)) nextGoalActionByGoal.set(c.goalId, c);
   });
   const dueGoalActions = Array.from(nextGoalActionByGoal.values());
-  const dueGoalMilestones = (goalMilestoneChips || []).filter((c) => !c.done && c.date && c.date <= todayISO);
   // Folded into "Anytime today" as plain rows (not a separate labeled section) — same
   // synthetic-item trick TodaySection already uses to merge goal chips into its own
   // unified list. `goalKind` distinguishes the two for the checkbox handler below. Shown
