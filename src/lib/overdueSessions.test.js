@@ -52,6 +52,24 @@ describe("planOverdueSessionReflow — SHIFT (a free day exists in the window)",
   });
 });
 
+describe("planOverdueSessionReflow — leaves a series alone when nothing in it is overdue", () => {
+  it("a Study-Unit-3-Test series correctly placed the week before, well after today, isn't yanked forward just because this ran", () => {
+    // The exact bug: today is 12/22, every session already sits in Jan 5's own
+    // "week before" window (12/29-1/4) — none of them overdue — but the generic
+    // today-to-due-date queue below used to repack them onto the earliest open days
+    // starting from today anyway, landing study sessions weeks before they should ever
+    // show up, the moment this ran (page load, or the nightly midnight run).
+    const tasks = [
+      session("s1", "2026-12-29"),
+      session("s2", "2026-12-30"),
+      session("s3", "2026-12-31"),
+    ];
+    const eduItems = [{ id: "e1", dueDate: "2027-01-05" }];
+    const ops = planOverdueSessionReflow(tasks, eduItems, "2026-12-22");
+    expect(ops).toEqual([]);
+  });
+});
+
 describe("planOverdueSessionReflow — ABSORB (no free day in the window)", () => {
   it("Mon(overdue), Tue(today), Wed, Thu, due Thu: Mon's notes absorb into Tue, Mon deleted", () => {
     const tasks = [

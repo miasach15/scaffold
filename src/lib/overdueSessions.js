@@ -59,6 +59,16 @@ function reflowSeries(working, dueISO, todayISO, ops, blockedDates) {
     return;
   }
 
+  // Nothing to reflow if nothing in this series is actually overdue — a session
+  // already sitting somewhere sensible in the future (an Assessment's own "week
+  // before" window, say) isn't a problem this pass exists to fix, and laying the
+  // whole queue out below doesn't know about that narrower window: left unguarded, it
+  // happily "resolves" a perfectly fine series by yanking every session forward onto
+  // the earliest open days starting from today, the moment this runs (on load, and
+  // every midnight) and today happens to be earlier than where things already sit.
+  const hasOverdue = working.some((s) => !s.done && s.date && s.date < todayISO);
+  if (!hasOverdue) return;
+
   // Every not-done session for this series that belongs somewhere between today and
   // the due date — whether it's overdue already or already sitting in that window —
   // laid out together in ONE pass, in the exact order they're already in (earliest
