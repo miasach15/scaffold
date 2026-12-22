@@ -64,6 +64,10 @@ const fromRow = (row) => ({
   // function on each manual sync rather than storing them server-side as a shared secret.
   canvasDomain: row.canvas_domain || "",
   canvasToken: row.canvas_token || "",
+  // Days fully off-limits to scheduling (see CalendarView/MonthView's long-press) —
+  // plain ISO date strings, always kept sorted so anything that renders them (or just
+  // eyeballs the raw array) sees them in order.
+  blockedDates: (row.blocked_dates || []).slice().sort(),
 });
 
 export function useProfile(userId) {
@@ -122,6 +126,7 @@ export function useProfile(userId) {
       if ("bedtimeHour" in patch) dbPatch.bedtime_hour = patch.bedtimeHour;
       if ("canvasDomain" in patch) dbPatch.canvas_domain = patch.canvasDomain || null;
       if ("canvasToken" in patch) dbPatch.canvas_token = patch.canvasToken || null;
+      if ("blockedDates" in patch) dbPatch.blocked_dates = patch.blockedDates || [];
       const { error } = await supabase.from("profiles").update(dbPatch).eq("id", userId);
       if (error) {
         console.error("updateProfile failed:", error.message);

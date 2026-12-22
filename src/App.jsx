@@ -95,7 +95,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   const stressLightened = !!profile?.stressLightenedUntil && profile.stressLightenedUntil >= toISO(new Date());
   const { events, loading: eventsLoading, addEvents, updateEvent, removeEvent, renameCategoryEverywhere: renameCategoryInEvents } = useEvents(userId);
   const { tasks, loading: tasksLoading, addTask, setTaskDone: setTaskDoneRaw, setTaskCategory, renameTask, setTaskDate, setTaskDueDate, setTaskStart, setTaskDuration, setTaskNotes, toggleCheckedStep, setTaskCheckedSteps, removeTask, restoreTasks, removeTasksByEduId, rescheduleTask, setTaskOrder, renameCategoryEverywhere: renameCategoryInTasks, setGroupDueDate } = useTasks(userId);
-  const { goals, loading: goalsLoading, addGoal, removeGoal, renameGoal, setGoalCategory, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setActionDone, removeAction, renameAction, setActionDueDate, setMilestoneDashboardOrder, setActionDashboardOrder, regenerateMilestoneWithAI, renameCategoryEverywhere: renameCategoryInGoals } = useGoals(userId, tasks, events);
+  const { goals, loading: goalsLoading, addGoal, removeGoal, renameGoal, setGoalCategory, setGoalDeadline, addMilestone, removeMilestone, renameMilestone, setMilestoneDueDate, addAction, moveAction, setActionDone, removeAction, renameAction, setActionDueDate, setMilestoneDashboardOrder, setActionDashboardOrder, regenerateMilestoneWithAI, renameCategoryEverywhere: renameCategoryInGoals } = useGoals(userId, tasks, events, profile?.blockedDates);
   const { habits, loading: habitsLoading, addHabit, addHabitsBulk, removeHabit, setDone: setHabitDone } = useHabits(userId);
   const { lists, addList, removeList, renameList, addItem: addListItem, setItemDone: setListItemDone, removeItem: removeListItem, renameItem: renameListItem } = useLists(userId);
   const { eduItems, loading: eduItemsLoading, addEduItems, setDone: setEduDoneRaw, removeItem: removeEduItemRaw, restoreItems: restoreEduItems, setScore: setEduScore, setGradeCategory: setEduGradeCategory, setItemWeight: setEduItemWeight, setDeadline: setEduDeadlineRaw, setFlexible: setEduFlexible, setSubject: setEduSubject, setCanvasId } = useEduItems(userId);
@@ -246,10 +246,10 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   useEffect(() => { tasksRef.current = tasks; }, [tasks]);
   useEffect(() => { eduItemsRef.current = eduItems; }, [eduItems]);
   const runOverdueSessionReflow = useCallback(async () => {
-    const ops = planOverdueSessionReflow(tasksRef.current, eduItemsRef.current);
+    const ops = planOverdueSessionReflow(tasksRef.current, eduItemsRef.current, undefined, new Set(profile?.blockedDates || []));
     if (ops.length === 0) return;
     await applyOverdueSessionOps(ops, tasksRef.current, { setTaskDate, setTaskNotes, setTaskCheckedSteps, removeTask });
-  }, [setTaskDate, setTaskNotes, setTaskCheckedSteps, removeTask]);
+  }, [setTaskDate, setTaskNotes, setTaskCheckedSteps, removeTask, profile?.blockedDates]);
   const reflowStartedRef = useRef(false);
   useEffect(() => {
     if (tasksLoading || eduItemsLoading || reflowStartedRef.current) return;
@@ -285,7 +285,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   const answerStressCheckin = (key) => {
     const todayISO = toISO(new Date());
     if (key === "overwhelmed") {
-      const ops = planStressLighten(tasks, eduItems, todayISO);
+      const ops = planStressLighten(tasks, eduItems, todayISO, new Set(profile?.blockedDates || []));
       if (ops.length > 0) applyStressLighten(ops, setTaskDate);
       updateProfile({ stressCheckinLastShown: todayISO, stressLightenedUntil: toISO(addDays(new Date(), 7)) });
     } else if (key === "good") {
@@ -321,7 +321,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     if (!profile) return;
     const dayHours = Math.max(0, (profile.whatnowWindowEnd ?? 21) - (profile.whatnowWindowStart ?? 9));
     const capacityMinutes = Math.max(0, dayHours * 60 - (profile.afterSchoolBufferMinutes ?? 0));
-    const ops = planOverloadRebalance(tasksRef.current, eventsRef.current, eduItemsRef.current, capacityMinutes, toISO(new Date()), manualTaskDatePins.current);
+    const ops = planOverloadRebalance(tasksRef.current, eventsRef.current, eduItemsRef.current, capacityMinutes, toISO(new Date()), manualTaskDatePins.current, new Set(profile.blockedDates || []));
     if (ops.length === 0) return;
     await applyOverloadRebalance(ops, setTaskDate);
   }, [profile, setTaskDate]);
@@ -380,7 +380,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
       const dueDate = t.date && t.date > todayISODate ? t.date : toISO(addDays(new Date(), 7));
       const lastWorkDay = dayBefore(dueDate);
       const endISO = lastWorkDay < todayISODate ? todayISODate : lastWorkDay;
-      const dates = distributeDatesByLoad(todayISODate, endISO, steps.length, tasks, events);
+      const dates = distributeDatesByLoad(todayISODate, endISO, steps.length, tasks, events, null, undefined, new Set(profile.blockedDates || []));
       const dateCounts = {};
       dates.forEach((d) => { dateCounts[d] = (dateCounts[d] || 0) + 1; });
       const singleIdxs = dates.map((_, i) => i).filter((i) => dateCounts[dates[i]] === 1);
@@ -712,6 +712,17 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   const enterMonth = () => { setDayViewRaw(null); setMonthView(monthView || new Date()); };
   const exitMonth = () => setMonthView(null);
 
+  // Long-press a day on Calendar (week/day header, or a Month cell) to mark it fully
+  // off-limits to scheduling — a vacation, a day she knows she just can't work. Every
+  // scheduler in the app (distributeDatesByLoad, assessmentStudyDates, the overload
+  // rebalancer, the overdue reflow, Homework's own daily reminders) treats this the same
+  // way it already treats a day that's simply full.
+  const toggleBlockedDay = (iso) => {
+    const current = profile.blockedDates || [];
+    const next = current.includes(iso) ? current.filter((d) => d !== iso) : [...current, iso].sort();
+    updateProfile({ blockedDates: next });
+  };
+
   const dueChips = useMemo(() => {
     const chips = [];
     goals.forEach((g) => {
@@ -909,6 +920,11 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     // everything else on this page.
     const sessionMinutes = Math.round(30 * (profile.paceMultiplier || 1));
     const homeworkMinutesOpts = { min: 20, max: 45 };
+    // Days marked fully off-limits (see Calendar's long-press) — excluded outright
+    // everywhere a session could land below, never just deprioritized, with the same
+    // "don't end up with nowhere to schedule at all" fallback every scheduler here
+    // already gives its own candidate pool.
+    const blockedSet = new Set(profile.blockedDates || []);
 
     if (type === "Homework") {
       // Shows up every day from today through the night before it's due, not just one
@@ -921,8 +937,9 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
       const CROWDED_DAY_THRESHOLD = 5;
       for (const row of rows) {
         const lastWorkDay = dayBefore(row.dueDate);
-        const candidateDays = dateRangeISO(todayISO, lastWorkDay);
-        const workDates = candidateDays.filter((d) => {
+        const candidateDaysAll = dateRangeISO(todayISO, lastWorkDay);
+        const openDays = candidateDaysAll.filter((d) => !blockedSet.has(d));
+        const workDates = (openDays.length > 0 ? openDays : candidateDaysAll).filter((d) => {
           if (d === lastWorkDay) return true;
           const sessionsThatDay = tasks.filter((t) => t.date === d && t.eduId).length;
           return sessionsThatDay < CROWDED_DAY_THRESHOLD;
@@ -964,7 +981,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
         const lastWorkDay = dayBefore(row.dueDate);
         const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
         if (isAiSteps) {
-          const dates = distributeDatesByLoad(startISO, endISO, effectiveSchedule.steps.length, tasks, events);
+          const dates = distributeDatesByLoad(startISO, endISO, effectiveSchedule.steps.length, tasks, events, null, undefined, blockedSet);
           const stepBase = effectiveSchedule.steps.map((s) => (typeof s.minutes === "number" ? s.minutes : 60));
           const minutes = sessionMinutesByLoad(dates, tasks, events, stepBase, stepMinutesOpts);
           effectiveSchedule.steps.forEach((s, i) => {
@@ -977,14 +994,18 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
           // night before (see studyRampMinutes). The usual load adjustment still applies
           // on top of that ramped base, just with the wider 30-90 range this calls for
           // instead of a single sitting's 45-90.
-          const dates = assessmentStudyDates(row.dueDate, effectiveSchedule, tasks, events);
+          const dates = assessmentStudyDates(row.dueDate, effectiveSchedule, tasks, events, blockedSet);
           const rampBase = dates.map((_, i) => studyRampMinutes(i, dates.length));
           const minutes = sessionMinutesByLoad(dates, tasks, events, rampBase, { min: 30, max: 90 });
           dates.forEach((d, i) => {
             addTask({ title: `${workVerb}: ${title}`, date: d, start: null, duration: minutes[i], eduId: row.id, category: profile.educationCategory });
           });
         } else {
-          const dates = effectiveSchedule === "everyday" ? dateRangeISO(startISO, endISO) : distributeDatesByLoad(startISO, endISO, effectiveSchedule, tasks, events);
+          const everydayDates = dateRangeISO(startISO, endISO);
+          const everydayOpen = everydayDates.filter((d) => !blockedSet.has(d));
+          const dates = effectiveSchedule === "everyday"
+            ? (everydayOpen.length > 0 ? everydayOpen : everydayDates)
+            : distributeDatesByLoad(startISO, endISO, effectiveSchedule, tasks, events, null, undefined, blockedSet);
           const minutes = sessionMinutesByLoad(dates, tasks, events, 60, stepMinutesOpts);
           dates.forEach((d, i) => {
             addTask({ title: `${workVerb}: ${title}`, date: d, start: null, duration: minutes[i], eduId: row.id, category: profile.educationCategory });
@@ -1011,15 +1032,16 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   const reflowEduSessions = (item) => {
     const linked = tasks.filter((t) => t.eduId === item.id && !t.done).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
     if (linked.length === 0) return;
+    const blockedSet = new Set(profile.blockedDates || []);
     let dates;
     if (item.type === "Assessment") {
-      dates = assessmentStudyDates(item.dueDate, linked.length, tasks, events);
+      dates = assessmentStudyDates(item.dueDate, linked.length, tasks, events, blockedSet);
     } else {
       const todayISO = toISO(new Date());
       const startISO = item.dueDate > todayISO ? todayISO : item.dueDate;
       const lastWorkDay = dayBefore(item.dueDate);
       const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
-      dates = distributeDatesByLoad(startISO, endISO, linked.length, tasks, events);
+      dates = distributeDatesByLoad(startISO, endISO, linked.length, tasks, events, null, undefined, blockedSet);
     }
     linked.forEach((t, i) => setTaskDate(t.id, dates[i]));
   };
@@ -1166,7 +1188,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
     const startISO = date > todayISO ? todayISO : date;
     const lastWorkDay = dayBefore(date);
     const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
-    const dates = distributeDatesByLoad(startISO, endISO, undone.length, tasks, events);
+    const dates = distributeDatesByLoad(startISO, endISO, undone.length, tasks, events, null, undefined, new Set(profile.blockedDates || []));
     undone.forEach((t, i) => setTaskDate(t.id, dates[i]));
   };
 
@@ -1239,7 +1261,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
       const startISO = item.dueDate > todayISOForPlan ? todayISOForPlan : item.dueDate;
       const lastWorkDay = dayBefore(item.dueDate);
       const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
-      const dates = distributeDatesByLoad(startISO, endISO, steps.length, tasks, events);
+      const dates = distributeDatesByLoad(startISO, endISO, steps.length, tasks, events, null, undefined, new Set(profile.blockedDates || []));
       // The real delete (removeTask), not the undo-toast-wrapped requestRemoveTask —
       // this replaces a whole batch of sessions at once, and awaited so every old one
       // is actually gone before any new one goes in, instead of racing a delete that's
@@ -1601,6 +1623,8 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             onSelectDay={setDayView}
             onExitMonth={exitMonth}
             educationCategory={profile.educationCategory}
+            blockedDates={profile.blockedDates}
+            onToggleBlockedDay={toggleBlockedDay}
           />
         )}
         {view === "calendar" && !monthView && (
@@ -1623,6 +1647,8 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             onOpenTaskDetail={openTaskDetail}
             onSetTaskDone={setTaskDone}
             educationCategory={profile.educationCategory}
+            blockedDates={profile.blockedDates}
+            onToggleBlockedDay={toggleBlockedDay}
           />
         )}
         {view === "tasks" && (
@@ -1655,6 +1681,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             educationCategory={profile.educationCategory}
             onOpenWhatsInTheWay={setStuckTaskId}
             stressLightened={stressLightened}
+            blockedDates={profile.blockedDates}
           />
         )}
         {view === "goals" && (
@@ -1719,6 +1746,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             gradeClasses={gradeClasses}
             setEditingEduId={setEditingEduId}
             stressLightened={stressLightened}
+            blockedDates={profile.blockedDates}
           />
         )}
         {view === "grades" && (
@@ -1916,6 +1944,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             breakingDown={eduSessionBreakingDown}
             breakdownError={eduSessionBreakdownError}
             onResetSchedule={() => resetEduSchedule(editingEduItem.id)}
+            blockedDates={profile.blockedDates}
           />
         );
       })()}

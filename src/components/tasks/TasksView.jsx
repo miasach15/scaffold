@@ -18,7 +18,7 @@ import { FIELD_TINT, INK, PRIMARY_TINT, SURFACE } from "../../lib/constants";
 
 const fieldLabelStyle = { fontSize: 11.5, color: "#93A0AD", fontWeight: 600, marginBottom: 6 };
 
-export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCheckOffStep, onCheckOffNoteStep, onSetCategory, onRemove, onRemoveGroup, onOpenTaskDetail, onSetDate, onRescheduleTask, onSetStart, onUpdateGroupDueDate, onOpenFocus, eduItems, onSetEduDone, onUpdateEduDeadline, onAddEduSession, onRemoveEduItem, onGoToEducation, goalActionChips, goalMilestoneChips, onToggleGoalChip, onGoToGoals, educationCategory, onOpenWhatsInTheWay, stressLightened }) {
+export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCheckOffStep, onCheckOffNoteStep, onSetCategory, onRemove, onRemoveGroup, onOpenTaskDetail, onSetDate, onRescheduleTask, onSetStart, onUpdateGroupDueDate, onOpenFocus, eduItems, onSetEduDone, onUpdateEduDeadline, onAddEduSession, onRemoveEduItem, onGoToEducation, goalActionChips, goalMilestoneChips, onToggleGoalChip, onGoToGoals, educationCategory, onOpenWhatsInTheWay, stressLightened, blockedDates }) {
   const CATEGORY_COLORS = useCategoryColors();
   const categoryKeys = useCategoryKeys();
   const [title, setTitle] = useState("");
@@ -86,11 +86,11 @@ export default function TasksView({ tasks, events, onAddTask, onToggleDone, onCh
       const maxDays = scheduleMode === "pick" && Number(pickDaysCount) >= 1 ? Number(pickDaysCount) : null;
       // Never schedule a step on the day right before a test — that day's for studying,
       // not for also starting on an unrelated project, even if the calendar happens to
-      // look quiet on it.
-      const blockedDates = new Set(
-        (eduItems || []).filter((e) => e.type === "Assessment" && e.dueDate).map((e) => dayBefore(e.dueDate))
-      );
-      const dates = distributeDatesByLoad(startISO, endISO, steps.length, tasks, events, maxDays, undefined, blockedDates);
+      // look quiet on it. Unioned with whatever the student's herself marked fully
+      // off-limits (see Calendar's long-press) — either reason excludes a day outright.
+      const examEveDates = (eduItems || []).filter((e) => e.type === "Assessment" && e.dueDate).map((e) => dayBefore(e.dueDate));
+      const effectiveBlockedDates = new Set([...examEveDates, ...(blockedDates || [])]);
+      const dates = distributeDatesByLoad(startISO, endISO, steps.length, tasks, events, maxDays, undefined, effectiveBlockedDates);
       // distributeDatesByLoad spreads steps evenly across the whole window rather than
       // packing from the front — so shifting the window's start to tomorrow isn't enough
       // on its own; the first step could still land days into it. "Starting tomorrow"

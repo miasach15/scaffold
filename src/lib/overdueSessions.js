@@ -30,7 +30,7 @@ export const mergeAbsorbedNotes = (existingNotes, absorbedNotes) => {
 // mutate as if already applied) so a second overdue session for the same series sees
 // the first one's resolution rather than planning against stale state. Pushes planned
 // operations onto `ops` as it goes.
-function reflowSeries(working, dueISO, todayISO, ops) {
+function reflowSeries(working, dueISO, todayISO, ops, blockedDates) {
   const duePassed = dueISO <= todayISO;
   // Work never lands on the due date itself, same convention every scheduler in this
   // app already follows — so the shift window's last usable day is the day before.
@@ -78,10 +78,16 @@ function reflowSeries(working, dueISO, todayISO, ops) {
   if (queue.length === 0) return;
 
   const doneDays = new Set(working.filter((s) => s.done && s.date >= todayISO && s.date <= maxWorkDay).map((s) => s.date));
-  const slots = [];
+  const allSlots = [];
   for (let day = todayISO; day <= maxWorkDay; day = nextDayISO(day)) {
-    if (!doneDays.has(day)) slots.push(day);
+    if (!doneDays.has(day)) allSlots.push(day);
   }
+  // A day the student's marked fully off-limits (see Calendar's long-press) is excluded
+  // outright, same as every other scheduler here — unless that would leave nothing to
+  // actually resolve this overdue work onto, in which case falling back to using it
+  // anyway beats silently leaving the session stuck in the past forever.
+  const openSlots = blockedDates && blockedDates.size > 0 ? allSlots.filter((d) => !blockedDates.has(d)) : allSlots;
+  const slots = openSlots.length > 0 ? openSlots : allSlots;
 
   // Every day in the window is already taken — not enough slots for the whole queue.
   // The oldest ones beyond capacity absorb into whichever session ends up on today
@@ -129,7 +135,7 @@ function reflowSeries(working, dueISO, todayISO, ops) {
 // picks up exactly where it left off. An absorb is a plain update-then-delete;
 // mergeAbsorbedNotes' "already there" check keeps a re-run from double-absorbing if a
 // refresh lands between those two writes.
-export function planOverdueSessionReflow(tasks, eduItems, todayISO = getLocalToday()) {
+export function planOverdueSessionReflow(tasks, eduItems, todayISO = getLocalToday(), blockedDates) {
   const ops = [];
   const sessionsByEdu = new Map();
   const groupSeries = new Map(); // groupId -> { dueISO, sessions }
@@ -152,7 +158,7 @@ export function planOverdueSessionReflow(tasks, eduItems, todayISO = getLocalTod
     const working = sessionsByEdu.get(item.id);
     if (!working || working.length === 0) continue;
     const dueISO = item.dueDate || toISO(addDays(parseISO(todayISO), 7));
-    reflowSeries(working, dueISO, todayISO, ops);
+    reflowSeries(working, dueISO, todayISO, ops, blockedDates);
   }
 
   for (const { dueISO, sessions } of groupSeries.values()) {
@@ -160,7 +166,7 @@ export function planOverdueSessionReflow(tasks, eduItems, todayISO = getLocalTod
     // reasoning as item.done above, just inferred from the steps themselves since a
     // "break it down" project has no separate done flag of its own.
     if (sessions.every((s) => s.done)) continue;
-    reflowSeries(sessions, dueISO || toISO(addDays(parseISO(todayISO), 7)), todayISO, ops);
+    reflowSeries(sessions, dueISO || toISO(addDays(parseISO(todayISO), 7)), todayISO, ops, blockedDates);
   }
 
   return ops;
@@ -281,7 +287,7 @@ export async function applyOverdueSessionOps(ops, tasks, { setTaskDate, setTaskN
 // groupDueDate, or the parent assignment's dueDate for an Education session) — least of
 // all past tomorrow for anything within a day or two of being due, which isUrgentSoon
 // already protects by leaving it untouched entirely.
-export function planStressLighten(tasks, eduItems, todayISO) {
+export function planStressLighten(tasks, eduItems, todayISO, blockedDates) {
   const eduDueById = new Map((eduItems || []).map((e) => [e.id, e.dueDate]));
   const windowEnd = toISO(addDays(parseISO(todayISO), 6));
   const loadByDate = {};
@@ -303,6 +309,10 @@ export function planStressLighten(tasks, eduItems, todayISO) {
     let best = null;
     let bestLoad = Infinity;
     for (let cursor = nextDayISO(todayISO); cursor <= cap; cursor = nextDayISO(cursor)) {
+      // A day marked fully off-limits (see Calendar's long-press) is never a destination
+      // here either — this is a "spread today's own load out," not "ignore what she's
+      // blocked," pass.
+      if (blockedDates && blockedDates.has(cursor)) continue;
       const l = loadByDate[cursor] || 0;
       if (l < bestLoad) { bestLoad = l; best = cursor; }
     }

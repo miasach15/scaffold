@@ -42,7 +42,7 @@ function cleanupTaskTitle(raw) {
 // set) the same "break it into steps" AI breakdown TasksView offers. Nothing is added
 // until "Add N tasks" is confirmed, same as BreakdownPreviewModal's review-before-confirm
 // pattern.
-export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educationCategory, onGoToEducation, stressLightened }) {
+export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educationCategory, onGoToEducation, stressLightened, blockedDates }) {
   const CATEGORY_COLORS = useCategoryColors();
   const categoryKeys = useCategoryKeys();
   const [dump, setDump] = useState("");
@@ -83,7 +83,7 @@ export default function BrainDumpModal({ onClose, onAddTask, tasks, events, educ
     const lastWorkDay = dayBefore(d.date);
     const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
     const maxDays = d.scheduleMode === "pick" && Number(d.pickDaysCount) >= 1 ? Number(d.pickDaysCount) : null;
-    const dates = distributeDatesByLoad(startISO, endISO, stepTitles.length, tasks, events, maxDays);
+    const dates = distributeDatesByLoad(startISO, endISO, stepTitles.length, tasks, events, maxDays, undefined, new Set(blockedDates || []));
     const grouped = groupItemsByDate(stepTitles.map((title, i) => ({ title, date: dates[i] })), d.title);
     const groupId = grouped.length > 1 ? uid() : null;
     grouped.forEach((it) =>

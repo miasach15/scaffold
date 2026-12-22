@@ -38,7 +38,18 @@ export default function EducationView({
   // the setter is needed here (to open it); App.jsx itself renders the modal.
   setEditingEduId,
   stressLightened,
+  blockedDates,
 }) {
+  const blockedSet = new Set(blockedDates || []);
+  // Same "exclude outright, but never end up with nowhere left to schedule at all"
+  // fallback distributeDatesByLoad/assessmentStudyDates apply themselves — needed here
+  // too for "every day" mode, which otherwise bypasses both and lands straight on
+  // dateRangeISO's unfiltered range.
+  const filterBlocked = (dates) => {
+    if (blockedSet.size === 0) return dates;
+    const open = dates.filter((d) => !blockedSet.has(d));
+    return open.length > 0 ? open : dates;
+  };
   // One color for everything on this page — whatever you've actually set your School
   // category color to in Settings, not a fixed built-in tint.
   const CATEGORY_COLORS = useCategoryColors();
@@ -126,7 +137,7 @@ export default function EducationView({
     // addEduItem now just reads `.duration` straight off each item it's given.
     const stepMinutesOpts = { min: 45, max: 90 };
     if (typeof schedule === "object" && Array.isArray(schedule.steps)) {
-      const dates = distributeDatesByLoad(startISO, endISO, schedule.steps.length, tasks, events);
+      const dates = distributeDatesByLoad(startISO, endISO, schedule.steps.length, tasks, events, null, undefined, blockedSet);
       // distributeDatesByLoad spreads steps evenly across the whole window rather than
       // packing from the front, so shifting the window's start to tomorrow isn't enough
       // by itself — force the actual first step onto it (same fix as Tasks' AI breakdown).
@@ -169,12 +180,12 @@ export default function EducationView({
     // studyRampMinutes) instead of staying flat; an assignment still spreads across your
     // least-busy days either way, at one flat base length.
     if (type === "Assessment") {
-      const dates = assessmentStudyDates(dueDate, schedule, tasks, events);
+      const dates = assessmentStudyDates(dueDate, schedule, tasks, events, blockedSet);
       const rampBase = dates.map((_, i) => studyRampMinutes(i, dates.length));
       const minutes = sessionMinutesByLoad(dates, tasks, events, rampBase, { min: 30, max: 90 });
       return dates.map((d, i) => ({ title: `${workVerb}: ${title.trim()}`, date: d, notes: null, duration: minutes[i] }));
     }
-    const dates = schedule === "everyday" ? dateRangeISO(startISO, endISO) : distributeDatesByLoad(startISO, endISO, schedule, tasks, events);
+    const dates = schedule === "everyday" ? filterBlocked(dateRangeISO(startISO, endISO)) : distributeDatesByLoad(startISO, endISO, schedule, tasks, events, null, undefined, blockedSet);
     const minutes = sessionMinutesByLoad(dates, tasks, events, 60, stepMinutesOpts);
     return dates.map((d, i) => ({ title: `${workVerb}: ${title.trim()}`, date: d, notes: null, duration: minutes[i] }));
   };

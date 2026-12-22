@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { uid } from "../lib/id";
 import { addDays, dayBefore, distributeDatesByLoad, toISO } from "../lib/dateHelpers";
@@ -113,7 +113,12 @@ const goalFromRow = (row) => ({
     .map(milestoneFromRow),
 });
 
-export function useGoals(userId, tasks, events) {
+export function useGoals(userId, tasks, events, blockedDates) {
+  // A plain array prop (from profile.blockedDates) turned into the Set every
+  // distributeDatesByLoad call below actually wants — memoized on the array itself so
+  // the callbacks that close over it below only get recreated when blockedDates
+  // actually changes, not on every render.
+  const blockedSet = useMemo(() => new Set(blockedDates || []), [blockedDates]);
   const [goals, setGoals] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -252,7 +257,7 @@ export function useGoals(userId, tasks, events) {
       const lastWorkDay = dayBefore(dueDateForM);
       const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
       const weights = active.map((a) => a.daysNeeded || 1);
-      const autoDates = distributeDatesByLoad(startISO, endISO, active.length, [...tasks, ...otherGoalsLoad, ...settled], events, null, weights);
+      const autoDates = distributeDatesByLoad(startISO, endISO, active.length, [...tasks, ...otherGoalsLoad, ...settled], events, null, weights, blockedSet);
       active.forEach((a, i) => {
         dateForAction.set(a.id, autoDates[i]);
         settled.push({ date: autoDates[i], duration: 30 });
@@ -285,7 +290,7 @@ export function useGoals(userId, tasks, events) {
     const resolved = await Promise.all(results);
     const firstError = resolved.find((r) => r.error)?.error;
     if (firstError) fail("setMilestoneDueDate", firstError);
-  }, [goals, tasks, events]);
+  }, [goals, tasks, events, blockedSet]);
 
   // One end date for the whole goal, and everything undated underneath cascades from it:
   // any milestone that doesn't already have its own due date gets one spread evenly (load-
@@ -304,7 +309,7 @@ export function useGoals(userId, tasks, events) {
       const startISO = deadline > todayISO ? todayISO : deadline;
       const lastWorkDay = dayBefore(deadline);
       const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
-      const autoDates = distributeDatesByLoad(startISO, endISO, undatedMilestones.length, tasks, events);
+      const autoDates = distributeDatesByLoad(startISO, endISO, undatedMilestones.length, tasks, events, null, undefined, blockedSet);
       undatedMilestones.forEach((m, i) => milestoneDateFor.set(m.id, autoDates[i]));
     }
 
@@ -328,7 +333,7 @@ export function useGoals(userId, tasks, events) {
       const lastWorkDay = dayBefore(mDueDate);
       const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
       const weights = undatedActions.map((a) => a.daysNeeded || 1);
-      const autoDates = distributeDatesByLoad(startISO, endISO, undatedActions.length, [...tasks, ...goalActionLoad(goals), ...justAssigned], events, null, weights);
+      const autoDates = distributeDatesByLoad(startISO, endISO, undatedActions.length, [...tasks, ...goalActionLoad(goals), ...justAssigned], events, null, weights, blockedSet);
       undatedActions.forEach((a, i) => {
         actionDateFor.set(a.id, autoDates[i]);
         justAssigned.push({ date: autoDates[i], duration: 30 });
@@ -356,7 +361,7 @@ export function useGoals(userId, tasks, events) {
     }
     const firstError = results.find((r) => r.error)?.error;
     if (firstError) fail("setGoalDeadline", firstError);
-  }, [goals, tasks, events]);
+  }, [goals, tasks, events, blockedSet]);
 
   const addAction = useCallback(
     async (goalId, milestoneId, title, dueDate, daysNeeded) => {
@@ -581,7 +586,7 @@ export function useGoals(userId, tasks, events) {
         const lastWorkDay = dayBefore(dueDate);
         const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
         const weights = active.map((a) => a.daysNeeded || 1);
-        const autoDates = distributeDatesByLoad(startISO, endISO, active.length, [...tasks, ...settled], events, null, weights);
+        const autoDates = distributeDatesByLoad(startISO, endISO, active.length, [...tasks, ...settled], events, null, weights, blockedSet);
         active.forEach((a, i) => {
           dateForAction.set(a.id, autoDates[i]);
           settled.push({ date: autoDates[i], duration: 30 });
@@ -605,7 +610,7 @@ export function useGoals(userId, tasks, events) {
     ]);
     const firstError = results.find((r) => r.error)?.error;
     if (firstError) fail("redistributeActionDates", firstError);
-  }, [goals, tasks, events]);
+  }, [goals, tasks, events, blockedSet]);
 
   // Runs the cleanup above by itself, once, instead of waiting for her to find and press
   // a button for it. Gated on a per-user localStorage flag so it fires exactly once per

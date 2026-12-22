@@ -1,17 +1,66 @@
 import { BORDER, serifFont } from "../../lib/constants";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
+import { useLongPress } from "../../hooks/useLongPress";
 import { addMonths, monthLabel, monthMatrix, toISO } from "../../lib/dateHelpers";
 import { ghostBtn } from "../../lib/styles";
 
 const DOTS_SHOWN = 4;
 
+// One day cell — its own component purely so useLongPress, a hook, can be called once
+// per cell instead of once per render of the whole month grid.
+function MonthDayCell({ iso, isToday, inMonth, dateNum, shown, extra, dotColor, dotLabel, isBlocked, onSelect, onToggleBlocked }) {
+  const longPress = useLongPress(() => onToggleBlocked(iso));
+  return (
+    <button
+      {...longPress}
+      onClick={() => onSelect(iso)}
+      title={isBlocked ? "Blocked — hold to unblock, tap to zoom in" : "Hold to block this day, tap to zoom in"}
+      style={{
+        border: "1px solid #F4F6F8", background: isBlocked ? "#F4EDED" : "none", textAlign: "left", padding: "6px 6px",
+        display: "flex", flexDirection: "column", gap: 3, cursor: "pointer", minWidth: 0, minHeight: 0, touchAction: "none",
+      }}
+    >
+      {/* Only the date number itself is muted for a leading/trailing day from
+          another month — items on that day (events, due chips) stay at full
+          opacity/color so they're never harder to read just for falling on one
+          of these days. */}
+      <div style={{
+        fontSize: 12, fontWeight: 600, width: 22, height: 22, lineHeight: "22px", textAlign: "center", borderRadius: "50%",
+        background: isToday ? "var(--primary, #7B6EF0)" : "transparent",
+        color: isToday ? "#fff" : inMonth ? "#000000" : "#C4CAD2", flexShrink: 0,
+      }}>{dateNum}</div>
+      {isBlocked && <div style={{ fontSize: 8.5, color: "#A3544C", fontWeight: 600 }}>Blocked</div>}
+      <div className="mv-pills" style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+        {shown.map((it, i) => (
+          <div key={i} title={dotLabel(it)} style={{
+            display: "flex", alignItems: "center", gap: 4,
+            fontSize: 9.5, fontWeight: 600, color: "#1A1A2E",
+            whiteSpace: "nowrap", overflow: "hidden", width: "100%",
+          }}>
+            <span style={{ width: 5, height: 5, borderRadius: "50%", background: dotColor(it).accent || dotColor(it).border, flexShrink: 0 }} />
+            <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{dotLabel(it)}</span>
+          </div>
+        ))}
+        {extra > 0 && <div style={{ fontSize: 9.5, color: "#B4BCC5", fontWeight: 600 }}>+{extra} more</div>}
+      </div>
+      <div className="mv-dots" style={{ display: "none", flexWrap: "wrap", gap: 3, minWidth: 0 }}>
+        {shown.map((it, i) => (
+          <div key={i} title={dotLabel(it)} style={{ width: 6, height: 6, borderRadius: "50%", background: dotColor(it).accent || dotColor(it).border, flexShrink: 0 }} />
+        ))}
+        {extra > 0 && <div style={{ fontSize: 8.5, color: "#B4BCC5", fontWeight: 600, lineHeight: "6px" }}>+{extra}</div>}
+      </div>
+    </button>
+  );
+}
+
 // A zoomed-out month grid — deliberately light on detail. Only events and things that
 // are actually due (goal deadlines/milestones, education items) show up as small dots;
 // tasks and small actions are left off since at this zoom level they'd just be noise.
-// Click a day to jump into Day view for it.
-export default function MonthView({ monthDate, setMonthDate, events, dueChips, onSelectDay, onExitMonth, educationCategory }) {
+// Click a day to jump into Day view for it; hold one to block/unblock it.
+export default function MonthView({ monthDate, setMonthDate, events, dueChips, onSelectDay, onExitMonth, educationCategory, blockedDates, onToggleBlockedDay }) {
   const CATEGORY_COLORS = useCategoryColors();
   const todayISO = toISO(new Date());
+  const blockedSet = new Set(blockedDates || []);
   const cells = monthMatrix(monthDate);
 
   const dotColor = (item) => {
@@ -67,58 +116,31 @@ export default function MonthView({ monthDate, setMonthDate, events, dueChips, o
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gridTemplateRows: "repeat(6, minmax(0, 1fr))", flex: 1, minHeight: 0 }}>
           {cells.map(({ date, inMonth }) => {
             const iso = toISO(date);
-            const isToday = iso === todayISO;
             const items = itemsForDay(iso);
             const shown = items.slice(0, DOTS_SHOWN);
             const extra = items.length - shown.length;
             return (
-              <button
+              <MonthDayCell
                 key={iso}
-                onClick={() => onSelectDay(iso)}
-                style={{
-                  border: "1px solid #F4F6F8", background: "none", textAlign: "left", padding: "6px 6px",
-                  display: "flex", flexDirection: "column", gap: 3, cursor: "pointer", minWidth: 0, minHeight: 0,
-                }}
-              >
-                {/* Only the date number itself is muted for a leading/trailing day from
-                    another month — items on that day (events, due chips) stay at full
-                    opacity/color so they're never harder to read just for falling on one
-                    of these days. */}
-                <div style={{
-                  fontSize: 12, fontWeight: 600, width: 22, height: 22, lineHeight: "22px", textAlign: "center", borderRadius: "50%",
-                  background: isToday ? "var(--primary, #7B6EF0)" : "transparent",
-                  color: isToday ? "#fff" : inMonth ? "#000000" : "#C4CAD2", flexShrink: 0,
-                }}>{date.getDate()}</div>
-                <div className="mv-pills" style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-                  {shown.map((it, i) => {
-                    const col = dotColor(it);
-                    return (
-                      <div key={i} title={dotLabel(it)} style={{
-                        display: "flex", alignItems: "center", gap: 4,
-                        fontSize: 9.5, fontWeight: 600, color: "#1A1A2E",
-                        whiteSpace: "nowrap", overflow: "hidden", width: "100%",
-                      }}>
-                        <span style={{ width: 5, height: 5, borderRadius: "50%", background: col.accent || col.border, flexShrink: 0 }} />
-                        <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{dotLabel(it)}</span>
-                      </div>
-                    );
-                  })}
-                  {extra > 0 && <div style={{ fontSize: 9.5, color: "#B4BCC5", fontWeight: 600 }}>+{extra} more</div>}
-                </div>
-                <div className="mv-dots" style={{ display: "none", flexWrap: "wrap", gap: 3, minWidth: 0 }}>
-                  {shown.map((it, i) => (
-                    <div key={i} title={dotLabel(it)} style={{ width: 6, height: 6, borderRadius: "50%", background: dotColor(it).accent || dotColor(it).border, flexShrink: 0 }} />
-                  ))}
-                  {extra > 0 && <div style={{ fontSize: 8.5, color: "#B4BCC5", fontWeight: 600, lineHeight: "6px" }}>+{extra}</div>}
-                </div>
-              </button>
+                iso={iso}
+                isToday={iso === todayISO}
+                inMonth={inMonth}
+                dateNum={date.getDate()}
+                shown={shown}
+                extra={extra}
+                dotColor={dotColor}
+                dotLabel={dotLabel}
+                isBlocked={blockedSet.has(iso)}
+                onSelect={onSelectDay}
+                onToggleBlocked={onToggleBlockedDay}
+              />
             );
           })}
         </div>
       </div>
       <div style={{ fontSize: 11.5, color: "#93A0AD", marginTop: 6, marginRight: 56, flexShrink: 0 }}>
-        <span className="cal-hint-desktop">Click any day to zoom in. Tasks aren't shown at this zoom level: switch to Day or Week to see them.</span>
-        <span className="cal-hint-mobile">Tap any day to zoom in. Tasks aren't shown at this zoom level.</span>
+        <span className="cal-hint-desktop">Click any day to zoom in, hold one to block/unblock it. Tasks aren't shown at this zoom level: switch to Day or Week to see them.</span>
+        <span className="cal-hint-mobile">Tap any day to zoom in, hold one to block/unblock it. Tasks aren't shown at this zoom level.</span>
         <style>{`
           .cal-hint-mobile { display: none; }
           @media (max-width: 640px) {

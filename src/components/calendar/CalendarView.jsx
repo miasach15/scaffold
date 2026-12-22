@@ -4,12 +4,36 @@ import { BORDER, CARD, FIELD_TINT, MUTED, PRIMARY, PRIMARY_ON_FILL, ROW_H, serif
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { useDragReschedule } from "../../hooks/useDragReschedule";
 import { useDragResize } from "../../hooks/useDragResize";
+import { useLongPress } from "../../hooks/useLongPress";
 import { addDays, dayLabel, dateLabel, decimalToTimeLabel, layoutOverlaps, monthLabel, hourLabel, startOfWeek, toISO } from "../../lib/dateHelpers";
 import CalBlock from "./CalBlock";
 import StripRow from "./StripRow";
 import { ghostBtn } from "../../lib/styles";
 
-export default function CalendarView({ days, weekStart, setWeekStart, dayView, onSetDayView, onEnterMonth, events, dueChips, tasks, onCellClick, onChipClick, onRescheduleTask, onRescheduleEvent, onResizeEvent, onEditEvent, onOpenTaskDetail, onSetTaskDone, educationCategory }) {
+// One day header cell — its own component (not inlined in the days.map below) purely so
+// useLongPress, a hook, can be called once per cell instead of once per render of the
+// whole week row.
+function DayHeaderCell({ iso, isDay, isToday, isBlocked, onZoom, onToggleBlocked }) {
+  const longPress = useLongPress(() => onToggleBlocked(iso));
+  return (
+    <div
+      {...longPress}
+      onClick={isDay ? undefined : () => onZoom(iso)}
+      title={isDay ? (isBlocked ? "Blocked — hold to unblock" : "Hold to block this day") : isBlocked ? "Blocked — hold to unblock, tap to zoom in" : "Hold to block this day, tap to zoom in"}
+      style={{ padding: "12px 6px", textAlign: "center", borderLeft: "1px solid #E8EBEF", cursor: isDay ? "default" : "pointer", touchAction: "none", background: isBlocked ? "#F4EDED" : undefined }}
+    >
+      <div style={{ fontSize: 11, color: "#9CA3AF", fontWeight: 600, letterSpacing: 0.6 }}>{dayLabel(new Date(iso + "T00:00:00")).toUpperCase()}</div>
+      <div style={{
+        fontFamily: "'DM Sans', sans-serif", fontSize: 15, fontWeight: 600, marginTop: 3, width: 32, height: 32, lineHeight: "32px",
+        borderRadius: "50%", margin: "3px auto 0",
+        background: isToday ? PRIMARY : "transparent", color: isToday ? PRIMARY_ON_FILL : "#000000",
+      }}>{dateLabel(new Date(iso + "T00:00:00"))}</div>
+      {isBlocked && <div style={{ fontSize: 9, color: "#A3544C", fontWeight: 600, marginTop: 2 }}>Blocked</div>}
+    </div>
+  );
+}
+
+export default function CalendarView({ days, weekStart, setWeekStart, dayView, onSetDayView, onEnterMonth, events, dueChips, tasks, onCellClick, onChipClick, onRescheduleTask, onRescheduleEvent, onResizeEvent, onEditEvent, onOpenTaskDetail, onSetTaskDone, educationCategory, blockedDates, onToggleBlockedDay }) {
   const CATEGORY_COLORS = useCategoryColors();
   const eduCol = CATEGORY_COLORS[educationCategory] || CATEGORY_COLORS.Personal;
   const onDropItem = (kind, id, iso, hour) => (kind === "event" ? onRescheduleEvent(id, iso, hour) : onRescheduleTask(id, iso, hour ?? null));
@@ -21,6 +45,7 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
   // time fields.
   const { resize, beginResize } = useDragResize((id, minutes) => onResizeEvent(id, minutes));
   const todayISO = toISO(new Date());
+  const blockedSet = new Set(blockedDates || []);
   const now = new Date();
   const nowDecimal = now.getHours() + now.getMinutes() / 60;
   const scrollRef = useRef(null);
@@ -158,21 +183,16 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
               <div />
               {days.map((d) => {
                 const iso = toISO(d);
-                const isToday = iso === todayISO;
                 return (
-                  <div
+                  <DayHeaderCell
                     key={iso}
-                    onClick={isDay ? undefined : () => onSetDayView(iso)}
-                    title={isDay ? undefined : "Click to zoom into this day"}
-                    style={{ padding: "12px 6px", textAlign: "center", borderLeft: "1px solid #E8EBEF", cursor: isDay ? "default" : "pointer" }}
-                  >
-                    <div style={{ fontSize: 11, color: "#9CA3AF", fontWeight: 600, letterSpacing: 0.6 }}>{dayLabel(d).toUpperCase()}</div>
-                    <div style={{
-                      fontFamily: "'DM Sans', sans-serif", fontSize: 15, fontWeight: 600, marginTop: 3, width: 32, height: 32, lineHeight: "32px",
-                      borderRadius: "50%", margin: "3px auto 0",
-                      background: isToday ? PRIMARY : "transparent", color: isToday ? PRIMARY_ON_FILL : "#000000",
-                    }}>{dateLabel(d)}</div>
-                  </div>
+                    iso={iso}
+                    isDay={isDay}
+                    isToday={iso === todayISO}
+                    isBlocked={blockedSet.has(iso)}
+                    onZoom={onSetDayView}
+                    onToggleBlocked={onToggleBlockedDay}
+                  />
                 );
               })}
             </div>
@@ -213,8 +233,9 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
               <div style={{ display: "grid", gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))`, position: "relative" }}>
                 {days.map((d) => {
                   const iso = toISO(d);
+                  const isBlocked = blockedSet.has(iso);
                   return (
-                    <div key={iso} style={{ position: "relative", borderLeft: "1px solid #E8EBEF", height: 24 * ROW_H }}>
+                    <div key={iso} style={{ position: "relative", borderLeft: "1px solid #E8EBEF", height: 24 * ROW_H, background: isBlocked ? "rgba(163,84,76,0.045)" : undefined }}>
                       {Array.from({ length: 24 }, (_, h) => (
                         <div
                           key={h}

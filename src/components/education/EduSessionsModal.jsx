@@ -14,17 +14,22 @@ import ModalPortal from "../shared/ModalPortal";
 // Subject can be left unset at creation and picked up here later — same free-text
 // field, same "No subject" default, just not locked in at add-time. `col` is your
 // actual School category color (see EducationView).
-export default function EduSessionsModal({ item, col, sessions, onClose, onMarkDone, onToggleSession, onSetSessionNotes, onRemoveSession, onAddSession, onUpdateDeadline, onSetFlexible, onSetSubject, knownSubjects, onBreakDown, breakingDown, breakdownError, onResetSchedule }) {
+export default function EduSessionsModal({ item, col, sessions, onClose, onMarkDone, onToggleSession, onSetSessionNotes, onRemoveSession, onAddSession, onUpdateDeadline, onSetFlexible, onSetSubject, knownSubjects, onBreakDown, breakingDown, breakdownError, onResetSchedule, blockedDates }) {
   const todayISOlocal = toISO(new Date());
+  const blockedSet = useMemo(() => new Set(blockedDates || []), [blockedDates]);
   // A study session for an Assessment is only ever offered a day from the same
   // never-more-than-a-week-out window assessmentStudyDates itself would choose from
   // (see dateHelpers) — manually adding one here used to allow ANY day between today
   // and the test, which could land a session weeks out, well before studying should
-  // actually start. An Assignment's own sub-tasks have no such ceiling.
-  const dateOptions = useMemo(
-    () => (item.type === "Assessment" ? assessmentStudyWindow(item.dueDate) : dateRangeISO(todayISOlocal, item.dueDate)),
-    [item.dueDate, item.type, todayISOlocal]
-  );
+  // actually start. An Assignment's own sub-tasks have no such ceiling. Either way, a
+  // day the student's marked fully off-limits (see Calendar's long-press) never shows
+  // up as an option here, same as it's excluded from every automatic schedule.
+  const dateOptions = useMemo(() => {
+    const raw = item.type === "Assessment" ? assessmentStudyWindow(item.dueDate, blockedSet) : dateRangeISO(todayISOlocal, item.dueDate);
+    if (item.type === "Assessment" || blockedSet.size === 0) return raw;
+    const open = raw.filter((d) => !blockedSet.has(d));
+    return open.length > 0 ? open : raw;
+  }, [item.dueDate, item.type, todayISOlocal, blockedSet]);
   const [newDate, setNewDate] = useState(dateOptions[0] || todayISOlocal);
   const [showAI, setShowAI] = useState(false);
   const [details, setDetails] = useState("");

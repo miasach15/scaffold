@@ -185,7 +185,12 @@ export const studyRampMinutes = (i, count) => {
 // session" day picker included — can only ever offer a day from this same window,
 // instead of silently allowing one further back than assessmentStudyDates itself would
 // ever actually choose.
-export const assessmentStudyWindow = (dueISO) => {
+// blockedDates: optional Set of ISO date strings the student has marked fully off-limits
+// (see Calendar's long-press) — dropped from the window outright, "night before is
+// non-negotiable" included; if she's blocked the night before a test, that's not a
+// session to force in anyway. Falls back to not excluding anything if every day in the
+// window would otherwise be blocked, same as distributeDatesByLoad's own fallback.
+export const assessmentStudyWindow = (dueISO, blockedDates) => {
   const todayISOStr = toISO(new Date());
   const lastWorkDay = dayBefore(dueISO);
   if (lastWorkDay < todayISOStr) return [todayISOStr];
@@ -193,7 +198,12 @@ export const assessmentStudyWindow = (dueISO) => {
   const MAX_LEAD_DAYS = 7;
   const earliestCandidate = toISO(addDays(new Date(lastWorkDay + "T00:00:00"), -(MAX_LEAD_DAYS - 1)));
   const windowStart = earliestCandidate < todayISOStr ? todayISOStr : earliestCandidate;
-  return dateRangeISO(windowStart, lastWorkDay); // ascending; lastWorkDay is always the final entry
+  const candidates = dateRangeISO(windowStart, lastWorkDay); // ascending; lastWorkDay is always the final entry
+  if (blockedDates && blockedDates.size > 0) {
+    const open = candidates.filter((d) => !blockedDates.has(d));
+    if (open.length > 0) return open;
+  }
+  return candidates;
 };
 
 // An assessment's actual study dates: the day right before it is never optional — that's
@@ -207,8 +217,8 @@ export const assessmentStudyWindow = (dueISO) => {
 // the workload evenly matters more here than exactly which day inside an already-short,
 // already-close-to-the-test window a given session lands on, so load wins ties, with the
 // day nearer the test preferred only when two candidates are equally loaded.
-export const assessmentStudyDates = (dueISO, count, existingTasks, existingEvents) => {
-  const candidates = assessmentStudyWindow(dueISO);
+export const assessmentStudyDates = (dueISO, count, existingTasks, existingEvents, blockedDates) => {
+  const candidates = assessmentStudyWindow(dueISO, blockedDates);
   // The due date's already today or past — assessmentStudyWindow collapses to just
   // today either way, so there's nothing left to distribute a requested `count` across;
   // ignore it entirely rather than packing several copies of today into the result.

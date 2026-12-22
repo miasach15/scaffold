@@ -726,6 +726,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
           educationCategory={profile?.educationCategory}
           onGoToEducation={() => { setShowBrainDump(false); setView("education"); }}
           stressLightened={!!profile?.stressLightenedUntil && profile.stressLightenedUntil >= toISO(new Date())}
+          blockedDates={profile?.blockedDates}
         />
       )}
 

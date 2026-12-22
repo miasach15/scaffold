@@ -37,7 +37,7 @@ function loadByDate(tasks, events, todayISO) {
 // it elsewhere read as the app losing track of its own plan, not as helpful
 // load-balancing; Education's own work sessions keep this behavior since that's a
 // separate, already-working system.
-export function planOverloadRebalance(tasks, events, eduItems, capacityMinutes, todayISO, manualPins) {
+export function planOverloadRebalance(tasks, events, eduItems, capacityMinutes, todayISO, manualPins, blockedDates) {
   if (!capacityMinutes || capacityMinutes <= 0) return [];
   const load = loadByDate(tasks, events, todayISO);
   const eduDueById = new Map((eduItems || []).map((e) => [e.id, e.dueDate]));
@@ -95,7 +95,10 @@ export function planOverloadRebalance(tasks, events, eduItems, capacityMinutes, 
     let bestDate = null;
     let bestLoad = Infinity;
     while (cursor <= lastWorkDay) {
-      if (cursor !== date && !occupied.has(cursor)) {
+      // A day the student's marked fully off-limits (see Calendar's long-press) is never
+      // a destination — same exclude-outright treatment every other scheduler here gives
+      // it, not just deprioritized alongside ordinary load.
+      if (cursor !== date && !occupied.has(cursor) && !(blockedDates && blockedDates.has(cursor))) {
         const l = load[cursor] || 0;
         if (l < bestLoad) { bestLoad = l; bestDate = cursor; }
       }
