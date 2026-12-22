@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useState } from "react";
 import { Calendar } from "lucide-react";
 import { FIELD_TINT, INK, MUTED, PRIMARY, PRIMARY_TEXT_ON_TINT, PRIMARY_TINT, SURFACE, serifFont } from "../../lib/constants";
 import { formatShortDate } from "../../lib/dateHelpers";
@@ -38,54 +38,49 @@ export function Monogram({ size = 28, recolor = false }) {
 // A date field that shows only a calendar icon (plus the picked date once there is one)
 // instead of a typeable mm/dd/yyyy box — a lot of people don't realize that box has a
 // clickable picker and just try to type the date out, which is slower and easy to get
-// wrong. The real `<input type="date">` stays in the DOM (still needed for the native
-// picker and for form semantics) but is fully invisible and un-clickable; the button
-// calls `showPicker()` on it directly. Falls back to focusing it on browsers without
-// `showPicker` (older Safari/Firefox) — typing is still blocked there too via
-// `noTypeDateProps`, so at worst you fall back to the icon-only look without the popup.
-export function DatePickerButton({ value, onChange, title, placeholder = "Add date", style, inputRef }) {
-  const ownRef = useRef(null);
-  const ref = inputRef || ownRef;
-  const open = () => {
-    const el = ref.current;
-    if (!el) return;
-    if (typeof el.showPicker === "function") {
-      try { el.showPicker(); } catch { el.focus(); }
-    } else {
-      el.focus();
-    }
-  };
+// wrong. Tapping it swaps the button for a real, visible, auto-focused
+// `<input type="date">` in its place — same reveal-a-real-input pattern every other
+// date field in the app already uses (see GroupedTaskRow/MilestoneBlock's own due-date
+// editors) — rather than calling `showPicker()`/`focus()` on an invisible decoy input
+// sitting underneath the button. That used to flat-out not open on phone: a hidden,
+// zero-opacity input is exactly the kind of element iOS Safari's native date picker
+// silently refuses to attach to, even once it's sized to cover the whole button, and
+// even when showPicker() reports no error. A real input the finger is actually touching
+// doesn't have that problem on any platform.
+export function DatePickerButton({ value, onChange, title, placeholder = "Add date", style }) {
+  const [editing, setEditing] = useState(false);
+  if (editing) {
+    return (
+      <input
+        type="date"
+        autoFocus
+        value={value || ""}
+        onChange={onChange}
+        onBlur={() => setEditing(false)}
+        {...noTypeDateProps}
+        title={title}
+        style={{
+          padding: "8px 10px", borderRadius: 8, border: "none", background: FIELD_TINT,
+          fontSize: 13, color: value ? INK : MUTED, whiteSpace: "nowrap",
+          ...style,
+        }}
+      />
+    );
+  }
   return (
     <button
       type="button"
-      onClick={open}
+      onClick={() => setEditing(true)}
       title={title}
       style={{
-        position: "relative", display: "inline-flex", alignItems: "center", gap: 6,
+        display: "inline-flex", alignItems: "center", gap: 6,
         padding: "8px 10px", borderRadius: 8, border: "none", background: FIELD_TINT,
-        fontSize: 13, color: value ? "#1A1A2E" : MUTED, cursor: "pointer", whiteSpace: "nowrap",
+        fontSize: 13, color: value ? INK : MUTED, cursor: "pointer", whiteSpace: "nowrap",
         ...style,
       }}
     >
       <Calendar size={14} strokeWidth={2.2} color={PRIMARY_TEXT_ON_TINT} style={{ flexShrink: 0 }} />
       {value ? formatShortDate(value) : placeholder}
-      <input
-        ref={ref}
-        type="date"
-        value={value || ""}
-        onChange={onChange}
-        {...noTypeDateProps}
-        tabIndex={-1}
-        aria-hidden="true"
-        // Sized to cover the whole button (not a 1x1px speck) — showPicker() needs a
-        // real, rendered anchor to position its popup against, and on iOS Safari it
-        // silently no-ops instead of throwing when the input it's called on is
-        // effectively zero-size, which is why tapping this button did nothing on phone.
-        // pointerEvents stays "none" so the tap is still handled by the button itself
-        // (and opens the picker from anywhere in it, not just wherever a real date
-        // input's own tiny calendar-icon hit area happens to be).
-        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", margin: 0, opacity: 0, pointerEvents: "none", border: "none", padding: 0 }}
-      />
     </button>
   );
 }
