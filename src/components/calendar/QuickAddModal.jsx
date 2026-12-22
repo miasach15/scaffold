@@ -6,7 +6,7 @@ import { ghostBtn, inputStyle, labelStyle, modalStyle, overlayStyle, primaryBtn 
 import { DatePickerButton } from "../shared/Misc";
 import ModalPortal from "../shared/ModalPortal";
 
-export default function QuickAddModal({ initial, event, hasFollowing, onClose, onSave, onUpdate, onDelete }) {
+export default function QuickAddModal({ initial, event, hasFollowing, onClose, onSave, onUpdate, onDelete, blockedDates, onToggleBlockedDay }) {
   const CATEGORY_COLORS = useCategoryColors();
   const categoryKeys = useCategoryKeys();
   const isEdit = !!event;
@@ -102,6 +102,17 @@ export default function QuickAddModal({ initial, event, hasFollowing, onClose, o
           <input type="checkbox" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} />
           All-day event (shows in the "All day" row instead of a time slot)
         </label>
+        {onToggleBlockedDay && (
+          // Right here, not off in Calendar somewhere else — this is where she's already
+          // looking at the date and thinking about what goes on it, so it's where
+          // "actually, block this whole day instead" naturally comes up. Takes effect the
+          // moment it's checked, independent of Save, same as toggling it from Calendar
+          // itself would.
+          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "#4A5568", marginTop: 8 }}>
+            <input type="checkbox" checked={(blockedDates || []).includes(date)} onChange={() => onToggleBlockedDay(date)} />
+            Block this day (no tasks or sessions will schedule onto it)
+          </label>
+        )}
         <label style={{ ...labelStyle, marginTop: 10 }}>{isEdit ? "Repeat going forward" : "Repeat"}</label>
         <select value={repeat} onChange={(e) => setRepeat(e.target.value)} style={inputStyle}>
           <option value="None">Doesn't repeat</option>

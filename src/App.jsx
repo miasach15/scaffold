@@ -1830,6 +1830,8 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             addEvents(occurrences.map((d) => ({ title: item.title, date: d, start: item.start, duration: item.duration, category: item.category || "Personal" })));
             setModal(null);
           }}
+          blockedDates={profile?.blockedDates}
+          onToggleBlockedDay={toggleBlockedDay}
         />
       )}
 
@@ -1863,6 +1865,8 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             }
             setEditingEvent(null);
           }}
+          blockedDates={profile?.blockedDates}
+          onToggleBlockedDay={toggleBlockedDay}
         />
       )}
 
