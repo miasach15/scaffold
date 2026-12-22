@@ -37,6 +37,7 @@ import { useDarkMode } from "./hooks/useDarkMode";
 import { usePushNotifications } from "./hooks/usePushNotifications";
 import WeeklyReviewModal from "./components/review/WeeklyReviewModal";
 import EduSessionsModal from "./components/education/EduSessionsModal";
+import CanvasImportModal from "./components/nav/CanvasImportModal";
 import SettingsModal from "./components/nav/SettingsModal";
 import TourOverlay from "./components/nav/TourOverlay";
 import { CategoryColorsProvider } from "./hooks/CategoryColorsContext";
@@ -1026,12 +1027,19 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
 
   // Pulls in Canvas assignments/quizzes with due dates (see Settings' Canvas section,
   // the sync-canvas edge function) — a manual, tap-whenever sync, never automatic.
-  // Anything new becomes a normal Education item with its usual auto-scheduled work/
-  // study sessions, same as adding one by hand, tagged with canvasAssignmentId so a
-  // repeat sync recognizes it next time instead of creating a duplicate; an
-  // already-imported item just gets its due date refreshed if Canvas's own changed.
+  // An already-imported item (matched by canvasAssignmentId) just gets its due date
+  // refreshed, silently, if Canvas's own changed — nothing to decide there. Anything
+  // NEW stops at a review step instead (see CanvasImportModal) rather than committing
+  // on its own: Canvas's own "assignment" label covers plenty of announcements/reading
+  // reminders with nothing to actually submit, course names don't always match whatever
+  // a class is already called here, and there's no one universal "how often to work on
+  // this" that fits every item — all three are real decisions, not something to guess
+  // silently on her behalf.
   const [canvasSyncing, setCanvasSyncing] = useState(false);
   const [canvasSyncResult, setCanvasSyncResult] = useState(null); // { added, updated } | { error } | null
+  const [canvasPendingItems, setCanvasPendingItems] = useState(null); // review-modal items, or null when none pending
+  const [canvasUpdatedCount, setCanvasUpdatedCount] = useState(0);
+  const [canvasImporting, setCanvasImporting] = useState(false);
   const syncCanvas = async () => {
     if (canvasSyncing) return;
     if (!profile?.canvasDomain || !profile?.canvasToken) {
@@ -1047,7 +1055,7 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       const items = data?.items || [];
-      let added = 0;
+      const toReview = [];
       let updated = 0;
       for (const item of items) {
         const dueDate = toISO(new Date(item.dueAt));
@@ -1058,20 +1066,45 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
             updated++;
           }
         } else {
-          const workDays = item.type === "Assessment" ? 3 : "everyday";
-          const rows = await addEduItem(item.title, item.type, item.subject || "", dueDate, null, "None", workDays, false);
-          if (rows && rows[0]) {
-            await setCanvasId(rows[0].id, item.externalId);
-            added++;
-          }
+          toReview.push({ ...item, dueDate, selected: true });
         }
       }
-      setCanvasSyncResult({ added, updated });
+      setCanvasUpdatedCount(updated);
+      if (toReview.length > 0) setCanvasPendingItems(toReview);
+      else setCanvasSyncResult({ added: 0, updated });
     } catch (e) {
       setCanvasSyncResult({ error: e.message || "Couldn't reach Canvas." });
     } finally {
       setCanvasSyncing(false);
     }
+  };
+
+  // The review modal's confirm — `reviewed` is its own edited copy of canvasPendingItems
+  // (title/subject/type/selected, per item, plus the one shared work-schedule choice for
+  // Assignments and one for Assessments — see CanvasImportModal). Only ever reached for
+  // items that aren't already imported, so this is always a fresh addEduItem per item,
+  // same path (and same auto-scheduled sessions) a manual add already goes through.
+  const confirmCanvasImport = async (reviewed, assignmentWorkDays, assessmentWorkDays) => {
+    setCanvasImporting(true);
+    let added = 0;
+    for (const item of reviewed) {
+      if (!item.selected) continue;
+      const workDays = item.type === "Assessment" ? assessmentWorkDays : assignmentWorkDays;
+      const rows = await addEduItem(item.title, item.type, item.subject || "", item.dueDate, null, "None", workDays, false);
+      if (rows && rows[0]) {
+        await setCanvasId(rows[0].id, item.externalId);
+        added++;
+      }
+    }
+    setCanvasImporting(false);
+    setCanvasPendingItems(null);
+    setCanvasSyncResult({ added, updated: canvasUpdatedCount });
+    setCanvasUpdatedCount(0);
+  };
+  const cancelCanvasImport = () => {
+    setCanvasPendingItems(null);
+    setCanvasSyncResult(canvasUpdatedCount > 0 ? { added: 0, updated: canvasUpdatedCount } : null);
+    setCanvasUpdatedCount(0);
   };
 
   // Same idea as updateEduDeadline above, for a "break it down" group's own overall due
@@ -1695,6 +1728,16 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
           onSignOut={onSignOut}
           onDeleteAccount={deleteAccount}
           onClose={() => { setShowSettings(false); if (postTourStep === "events") setView("calendar"); }}
+        />
+      )}
+
+      {canvasPendingItems && (
+        <CanvasImportModal
+          items={canvasPendingItems}
+          knownSubjects={knownEduSubjects}
+          onConfirm={confirmCanvasImport}
+          onCancel={cancelCanvasImport}
+          importing={canvasImporting}
         />
       )}
 

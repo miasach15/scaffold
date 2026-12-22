@@ -37,6 +37,7 @@ type CanvasAssignment = {
   name?: string;
   due_at?: string | null;
   submission_types?: string[];
+  points_possible?: number | null;
   workflow_state?: string;
 };
 
@@ -84,6 +85,14 @@ serve(async (req) => {
         if (!a.name || !a.name.trim()) continue;
 
         const types = a.submission_types || [];
+        // A due date alone doesn't mean real work — some instructors put one on a pure
+        // announcement/reading reminder with nothing to actually submit and no points
+        // attached. submission_types of exactly "none" with no points is Canvas's own
+        // signal for that; skip it here rather than importing a fake "assignment" with
+        // nothing to do. The reviewer on the client side (see App.jsx's syncCanvas) is
+        // still the real safety net for anything this heuristic doesn't catch.
+        const isRealWork = !(types.length === 1 && types[0] === "none" && !a.points_possible);
+        if (!isRealWork) continue;
         const isQuiz = types.includes("online_quiz");
         items.push({
           externalId: String(a.id),
