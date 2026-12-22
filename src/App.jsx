@@ -1240,12 +1240,21 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
       const lastWorkDay = dayBefore(item.dueDate);
       const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
       const dates = distributeDatesByLoad(startISO, endISO, steps.length, tasks, events);
-      tasks.filter((t) => t.eduId === item.id).forEach((t) => requestRemoveTask(t.id));
-      // Each step's own minutes estimate (see generate-assignment-plan), clamped to the
-      // same real-sitting range the prompt itself asks for.
+      // The real delete (removeTask), not the undo-toast-wrapped requestRemoveTask —
+      // this replaces a whole batch of sessions at once, and awaited so every old one
+      // is actually gone before any new one goes in, instead of racing a delete that's
+      // still in flight against an add landing right after it (which is what used to
+      // leave old sessions still sitting there alongside the new plan).
+      await Promise.all(tasks.filter((t) => t.eduId === item.id).map((t) => removeTask(t.id)));
+      // Every session of the same assignment shares one uniform title (see addEduItem's
+      // own isAiSteps branch) — what actually makes one step's own content show up (the
+      // EduSessionsModal row, the StepNotes "Next: X" line) is its NOTES, not its title.
+      // This used to put the step's own description straight into the title instead,
+      // which is why it never showed up anywhere a session's title isn't displayed.
+      const workVerb = item.type === "Assessment" ? "Study" : "Work on";
       steps.forEach((s, i) => {
         const minutes = Math.round(Math.min(90, Math.max(45, s.minutes ?? 60)) / 5) * 5;
-        addEduSession(item.id, s.title, dates[i], "17:00", minutes, true);
+        addTask({ title: `${workVerb}: ${item.title}`, date: dates[i], start: null, duration: minutes, eduId: item.id, category: profile.educationCategory, notes: s.title });
       });
     } catch (e) {
       setEduSessionBreakdownError(e.message || "Couldn't reach the planner. It may not be set up yet.");
