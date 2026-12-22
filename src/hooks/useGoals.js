@@ -79,6 +79,11 @@ function spaceMilestonesForActions(todayISO, orderedMilestones) {
 const actionFromRow = (row) => ({
   id: row.id, title: row.title, dueDate: row.due_date, done: row.done, orderIndex: row.order_index, daysNeeded: row.days_needed,
   dashboardOrderIndex: row.dashboard_order_index, dashboardOrderSetDate: row.dashboard_order_set_date,
+  // True once the student herself picked this action's date (see setActionDueDate) —
+  // the auto-redistribution in setMilestoneDueDate/redistributeActionDates skips any
+  // action carrying this, rather than treating her choice as just another auto-assigned
+  // date it's free to move around the moment something else in the milestone changes.
+  dateManual: !!row.date_manual,
 });
 const milestoneFromRow = (row) => ({
   id: row.id,
@@ -252,13 +257,20 @@ export function useGoals(userId, tasks, events, blockedDates) {
     orderedMilestones.forEach((m) => {
       const dueDateForM = finalDueDateFor.get(m.id);
       const active = m.actions.filter((a) => !a.done);
-      if (active.length === 0) { previousDue = dueDateForM; return; }
+      // A manually-dated action (see setActionDueDate) is never swept back into this
+      // auto-distribution just because something ELSE in the milestone changed — it
+      // still counts as load everything else steers around, via `settled`, same as any
+      // other already-placed session.
+      const manual = active.filter((a) => a.dateManual && a.dueDate);
+      const toSchedule = active.filter((a) => !(a.dateManual && a.dueDate));
+      manual.forEach((a) => settled.push({ date: a.dueDate, duration: 30 }));
+      if (toSchedule.length === 0) { previousDue = dueDateForM; return; }
       const startISO = milestoneWindowStart(todayISO, dueDateForM, previousDue ? [previousDue] : []);
       const lastWorkDay = dayBefore(dueDateForM);
       const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
-      const weights = active.map((a) => a.daysNeeded || 1);
-      const autoDates = distributeDatesByLoad(startISO, endISO, active.length, [...tasks, ...otherGoalsLoad, ...settled], events, null, weights, blockedSet);
-      active.forEach((a, i) => {
+      const weights = toSchedule.map((a) => a.daysNeeded || 1);
+      const autoDates = distributeDatesByLoad(startISO, endISO, toSchedule.length, [...tasks, ...otherGoalsLoad, ...settled], events, null, weights, blockedSet);
+      toSchedule.forEach((a, i) => {
         dateForAction.set(a.id, autoDates[i]);
         settled.push({ date: autoDates[i], duration: 30 });
       });
@@ -371,7 +383,7 @@ export function useGoals(userId, tasks, events, blockedDates) {
       const orderIndex = milestone ? milestone.actions.length : 0;
       const row = {
         id: uid(), user_id: userId, milestone_id: milestoneId, title: title.trim(), due_date: dueDate || null, done: false, order_index: orderIndex,
-        days_needed: daysNeeded > 0 ? Math.round(daysNeeded) : null,
+        days_needed: daysNeeded > 0 ? Math.round(daysNeeded) : null, date_manual: !!dueDate,
       };
       setGoals((gs) => gs.map((g) => g.id !== goalId ? g : {
         ...g,
@@ -529,15 +541,21 @@ export function useGoals(userId, tasks, events, blockedDates) {
     if (error) fail("removeAction", error);
   }, []);
 
+  // A date set here is the student's own deliberate choice — marked dateManual so
+  // setMilestoneDueDate/redistributeActionDates leave it alone from now on instead of
+  // sweeping it back into their auto-distribution the next time anything else in the
+  // milestone changes. Clearing the date back to none (dueDate falsy) lifts the lock
+  // too, so an emptied action goes back to being eligible for auto-scheduling.
   const setActionDueDate = useCallback(async (goalId, milestoneId, actionId, dueDate) => {
+    const dateManual = !!dueDate;
     setGoals((gs) => gs.map((g) => g.id !== goalId ? g : {
       ...g,
       milestones: g.milestones.map((m) => m.id !== milestoneId ? m : {
         ...m,
-        actions: m.actions.map((a) => (a.id === actionId ? { ...a, dueDate: dueDate || null } : a)),
+        actions: m.actions.map((a) => (a.id === actionId ? { ...a, dueDate: dueDate || null, dateManual } : a)),
       }),
     }));
-    const { error } = await supabase.from("goal_actions").update({ due_date: dueDate || null }).eq("id", actionId);
+    const { error } = await supabase.from("goal_actions").update({ due_date: dueDate || null, date_manual: dateManual }).eq("id", actionId);
     if (error) fail("setActionDueDate", error);
   }, []);
 
@@ -581,13 +599,16 @@ export function useGoals(userId, tasks, events, blockedDates) {
         const dueDate = spacedDueDates[i];
         if (dueDate !== m.dueDate) milestoneDateFor.set(m.id, dueDate);
         const active = m.actions.filter((a) => !a.done);
-        if (active.length === 0) { previousDue = dueDate; return; }
+        const manual = active.filter((a) => a.dateManual && a.dueDate);
+        const toSchedule = active.filter((a) => !(a.dateManual && a.dueDate));
+        manual.forEach((a) => settled.push({ date: a.dueDate, duration: 30 }));
+        if (toSchedule.length === 0) { previousDue = dueDate; return; }
         const startISO = milestoneWindowStart(todayISO, dueDate, previousDue ? [previousDue] : []);
         const lastWorkDay = dayBefore(dueDate);
         const endISO = lastWorkDay < startISO ? startISO : lastWorkDay;
-        const weights = active.map((a) => a.daysNeeded || 1);
-        const autoDates = distributeDatesByLoad(startISO, endISO, active.length, [...tasks, ...settled], events, null, weights, blockedSet);
-        active.forEach((a, i) => {
+        const weights = toSchedule.map((a) => a.daysNeeded || 1);
+        const autoDates = distributeDatesByLoad(startISO, endISO, toSchedule.length, [...tasks, ...settled], events, null, weights, blockedSet);
+        toSchedule.forEach((a, i) => {
           dateForAction.set(a.id, autoDates[i]);
           settled.push({ date: autoDates[i], duration: 30 });
         });
