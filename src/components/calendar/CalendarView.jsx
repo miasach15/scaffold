@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Ban, ChevronLeft, ChevronRight } from "lucide-react";
 import { BORDER, CARD, FIELD_TINT, MUTED, PRIMARY, PRIMARY_ON_FILL, ROW_H, serifFont } from "../../lib/constants";
 import { useCategoryColors } from "../../hooks/CategoryColorsContext";
 import { useDragReschedule } from "../../hooks/useDragReschedule";
@@ -20,8 +20,26 @@ function DayHeaderCell({ iso, isDay, isToday, isBlocked, onZoom, onToggleBlocked
       {...longPress}
       onClick={isDay ? undefined : () => onZoom(iso)}
       title={isDay ? (isBlocked ? "Blocked — hold to unblock" : "Hold to block this day") : isBlocked ? "Blocked — hold to unblock, tap to zoom in" : "Hold to block this day, tap to zoom in"}
-      style={{ padding: "12px 6px", textAlign: "center", borderLeft: "1px solid #E8EBEF", cursor: isDay ? "default" : "pointer", touchAction: "none", background: isBlocked ? "#F4EDED" : undefined }}
+      style={{ position: "relative", padding: "12px 6px", textAlign: "center", borderLeft: "1px solid #E8EBEF", cursor: isDay ? "default" : "pointer", touchAction: "none", background: isBlocked ? "#F4EDED" : undefined }}
     >
+      {/* An explicit click target for the same toggle the hold-gesture above already
+          does — holding works fine once you know it's there, but a mouse/trackpad user
+          has no reason to expect that from looking at this cell. This is the actual
+          "mark this day off-limits" button a desktop user goes looking for. */}
+      <button
+        type="button"
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => { e.stopPropagation(); onToggleBlocked(iso); }}
+        title={isBlocked ? "Unblock this day" : "Block this day — no tasks will schedule onto it"}
+        aria-label={isBlocked ? "Unblock this day" : "Block this day"}
+        style={{
+          position: "absolute", top: 2, right: 2, width: 20, height: 20, display: "flex", alignItems: "center", justifyContent: "center",
+          border: "none", borderRadius: "50%", background: isBlocked ? "#A3544C" : "transparent", color: isBlocked ? "#FFFFFF" : "#C3CBD4",
+          cursor: "pointer", padding: 0,
+        }}
+      >
+        <Ban size={12} strokeWidth={2.2} />
+      </button>
       <div style={{ fontSize: 11, color: "#9CA3AF", fontWeight: 600, letterSpacing: 0.6 }}>{dayLabel(new Date(iso + "T00:00:00")).toUpperCase()}</div>
       <div style={{
         fontFamily: "'DM Sans', sans-serif", fontSize: 15, fontWeight: 600, marginTop: 3, width: 32, height: 32, lineHeight: "32px",
@@ -324,7 +342,7 @@ export default function CalendarView({ days, weekStart, setWeekStart, dayView, o
         </div>
       </div>
       <div style={{ fontSize: 11.5, color: "#93A0AD", marginTop: 4, flexShrink: 0 }}>
-        Hold a day's name at the top to block it off (or unblock it).
+        Click the ⊘ icon on a day's name at the top to block it off (or unblock it).
       </div>
     </div>
   );
