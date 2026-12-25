@@ -16,11 +16,14 @@ export function mergeMoves(previous, ops, tasks) {
   return [...byId.values()];
 }
 
-export function movesLabel(moves) {
+export function movesLabel(moves, todayISO) {
+  // Say why when a missed day is what set it off, since the steps after it shift too.
+  if (moves.length > 1 && moves.some((m) => m.fromDate < todayISO)) return `A step was missed, so ${moves.length} steps moved`;
   if (moves.length !== 1) return `Moved ${moves.length} steps to other days`;
   const { title, toDate } = moves[0];
   return `Moved "${title.length > 40 ? title.slice(0, 40).trim() + "..." : title}" to ${formatShortDate(toDate)}`;
 }
 
-// Work left over from a day that's already gone has nowhere to go back to.
-export const canUndoMoves = (moves, todayISO) => moves.length > 0 && moves.every((m) => m.fromDate && m.fromDate >= todayISO);
+// Work left over from a day that's already gone has nowhere to go back to, but the steps
+// that shifted to make room for it do.
+export const undoableMoves = (moves, todayISO) => moves.filter((m) => m.fromDate && m.fromDate >= todayISO);

@@ -12,7 +12,7 @@ import { useUsageTracking } from "./hooks/useUsageTracking";
 import { useFeedback } from "./hooks/useFeedback";
 import { supabase } from "./lib/supabase";
 import { askAI, daySchedule, photosForAI } from "./lib/ai";
-import { canUndoMoves, mergeMoves, movesLabel } from "./lib/autoMoves";
+import { undoableMoves, mergeMoves, movesLabel } from "./lib/autoMoves";
 
 import AuthScreen from "./components/auth/AuthScreen";
 import ResetPasswordScreen from "./components/auth/ResetPasswordScreen";
@@ -383,9 +383,10 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   // rest of that day is left alone for this visit too: otherwise the day is over capacity
   // once more and a different step would get moved the moment this one came back.
   const undoAutoMoves = () => {
-    const days = new Set(autoMoves.map((m) => m.fromDate));
+    const moves = undoableMoves(autoMoves, toISO(new Date()));
+    const days = new Set(moves.map((m) => m.fromDate));
     tasks.forEach((t) => { if (days.has(t.date)) manualTaskDatePins.current.set(t.id, t.date); });
-    autoMoves.forEach((m) => {
+    moves.forEach((m) => {
       const t = tasks.find((x) => x.id === m.taskId);
       if (t && !t.done && t.date === m.toDate) setTaskDate(m.taskId, m.fromDate, true);
     });
@@ -404,16 +405,46 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
   // the very next day no matter how full it already is, combining into an
   // already-scheduled session for the same assignment if the target day has one instead
   // of ever leaving two rows for it on the same day.
+  //
+  // It takes one tap on a small arrow, so it always says what it did and can be undone. The
+  // short pause between pushes is for a double tap: the next row slides up into the same
+  // spot, and the second tap used to push that one too.
+  const pushUndo = useUndoableDelete(10);
+  const lastPushRef = useRef(null); // { task, target, saved }
+  const lastPushAtRef = useRef(0);
+  const { requestDelete: showPushNote } = pushUndo;
   const pushTaskForward = useCallback(
     async (taskId) => {
+      if (Date.now() - lastPushAtRef.current < 800) return;
       const ops = planPushTaskToNextDay(tasksRef.current, taskId);
       if (ops.length === 0) return;
+      lastPushAtRef.current = Date.now();
+      const op = ops[0];
+      const task = tasksRef.current.find((t) => t.id === taskId);
+      const target = op.type === "absorb" ? tasksRef.current.find((t) => t.id === op.targetTaskId) : null;
+      showPushNote(movesLabel([{ title: task.title, fromDate: task.date, toDate: target ? target.date : op.toDate }], toISO(new Date())), () => {});
       // Pushing a step off today is the student choosing its day, so it's pinned there.
       const moveByHand = (id, date) => setTaskDate(id, date, true);
-      await applyOverdueSessionOps(ops, tasksRef.current, { setTaskDate: moveByHand, setTaskNotes, setTaskCheckedSteps, removeTask });
+      const saved = applyOverdueSessionOps(ops, tasksRef.current, { setTaskDate: moveByHand, setTaskNotes, setTaskCheckedSteps, removeTask });
+      lastPushRef.current = { task, target, saved };
+      await saved;
     },
-    [setTaskDate, setTaskNotes, setTaskCheckedSteps, removeTask]
+    [setTaskDate, setTaskNotes, setTaskCheckedSteps, removeTask, showPushNote]
   );
+  const undoPush = async () => {
+    if (!pushUndo.undo() || !lastPushRef.current) return;
+    const { task, target, saved } = lastPushRef.current;
+    lastPushRef.current = null;
+    await saved; // the push has to finish saving first, or it could land after the undo
+    if (!target) {
+      setTaskDate(task.id, task.date, !!task.dateManual);
+      return;
+    }
+    // The next day already had a session for the same thing, so the two were combined.
+    restoreTasks([task]);
+    setTaskNotes(target.id, target.notes);
+    setTaskCheckedSteps(target.id, target.checkedSteps || []);
+  };
 
   // "Not sure where to start" on the stale-task "What's in the way?" picker — the one
   // that actually breaks initiation paralysis: runs the SAME AI breakdown pipeline
@@ -2130,11 +2161,14 @@ function ScaffoldApp({ userId, onSignOut, darkMode, onToggleDarkMode, onSetDarkM
       {eduDeleteUndo.pending && <UndoToast label={eduDeleteUndo.pending.label} onUndo={undoEduDelete} />}
       {stepDoneUndo.pending && <UndoToast label={stepDoneUndo.pending.label} onUndo={undoStepDone} />}
       {noteStepDoneUndo.pending && <UndoToast label={noteStepDoneUndo.pending.label} onUndo={undoNoteStepDone} />}
-      {autoMoves.length > 0 && !taskDeleteUndo.pending && !eduDeleteUndo.pending && !stepDoneUndo.pending && !noteStepDoneUndo.pending && (
+      {pushUndo.pending && !taskDeleteUndo.pending && !eduDeleteUndo.pending && !stepDoneUndo.pending && !noteStepDoneUndo.pending && (
+        <UndoToast label={pushUndo.pending.label} onUndo={undoPush} />
+      )}
+      {autoMoves.length > 0 && !pushUndo.pending && !taskDeleteUndo.pending && !eduDeleteUndo.pending && !stepDoneUndo.pending && !noteStepDoneUndo.pending && (
         <UndoToast
-          label={movesLabel(autoMoves)}
+          label={movesLabel(autoMoves, toISO(new Date()))}
           // No undo onto a blocked day: unblocking it is what puts those back.
-          onUndo={canUndoMoves(autoMoves, toISO(new Date())) && !autoMoves.some((m) => (profile?.blockedDates || []).includes(m.fromDate)) ? undoAutoMoves : null}
+          onUndo={undoableMoves(autoMoves, toISO(new Date())).length > 0 && !autoMoves.some((m) => (profile?.blockedDates || []).includes(m.fromDate)) ? undoAutoMoves : null}
         />
       )}
       {hwFollowUp && (

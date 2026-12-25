@@ -982,7 +982,7 @@ export default function DashboardView({ profile, events, tasks, habits, eduItems
                                 <button
                                   onClick={() => onPushTomorrow(t.id)}
                                   title="Not getting to this tonight? Push it to tomorrow."
-                                  style={{ background: "none", border: "none", cursor: "pointer", color: MUTED, padding: 9, margin: -9, display: "flex", flexShrink: 0 }}
+                                  style={{ background: "none", border: "none", cursor: "pointer", color: MUTED, padding: 9, margin: "-9px -3px", display: "flex", flexShrink: 0 }}
                                 >
                                   <SkipForward size={14} strokeWidth={2.2} />
                                 </button>
